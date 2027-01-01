@@ -944,7 +944,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t07",
-      "name_zh": "酸式盐弱酸根（$\\text{HCO}_3^-/\\text{HS}^-/\\text{HSO}_3^-$）与强酸/强碱均互斥的共存边界判定",
+      "name_zh": "酸式酸根在不同酸碱条件下的共存判断与质子转移",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,

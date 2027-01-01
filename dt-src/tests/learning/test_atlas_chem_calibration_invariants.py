@@ -39,7 +39,10 @@ from deeptutor.learning.atlas.kit_v2.geom_schema import assert_valid_geom_scene
 from deeptutor.learning.atlas.kit_v2.param_schemas import validate_params_strict
 from deeptutor.learning.atlas.loader import AtlasRegistry, get_atlas_registry
 from deeptutor.learning.atlas.quality_gate import run_quality_gate
-from deeptutor.learning.atlas.validator import misconception_reuse_ceiling
+from deeptutor.learning.atlas.validator import (
+    misconception_reuse_ceiling,
+    validate_misconception_metadata,
+)
 from deeptutor.learning.models import StepScaffoldProblemSpec
 from deeptutor.services.practice.misconceptions import (
     MISCONCEPTION_TAXONOMY,
@@ -199,11 +202,11 @@ _CONDITIONS = {
     k: condition
     for condition, keys in (
         ("高温", "FeS2/O2 C/SiO2 C/CuO Fe/H2O CO/Fe2O3 Al/Fe2O3"),
-        ("通电", "MgCl2 CuCl2 CuSO4/H2O H2O/NaCl"),
+        ("通电", "CuSO4/H2O H2O/NaCl"),
         ("点燃", "Cl2/Fe Fe/O2 CH4/O2 Mg/O2 O2/S O2/P"),
         (
             "加热",
-            "KMnO4 Cu/O2 Cu/S Cu(OH)2 Cu2(OH)2CO3 CO/CuO Fe/S NaHCO3 Ag2O NH4+/OH- HCl/MnO2 Ca(OH)2/NH4Cl FeCl3/H2O Cu/H2SO4 C/H2SO4 C/HNO3 CH3CHO/Cu(OH)2/NaOH C6H12O6/Cu(OH)2/NaOH CH3CH2OH/CuO CH3CONH2/NaOH CH3COOC2H5/NaOH CH3COOC6H5/NaOH",
+            "KMnO4 Cu/O2 Cu/S Cu(OH)2 Cu2(OH)2CO3 CO/CuO Fe/S Ag2O NH4+/OH- HCl/MnO2 Ca(OH)2/NH4Cl FeCl3/H2O Cu/H2SO4 C/H2SO4 C/HNO3 CH3CHO/Cu(OH)2/NaOH C6H12O6/Cu(OH)2/NaOH CH3CH2OH/CuO CH3CONH2/NaOH CH3COOC2H5/NaOH CH3COOC6H5/NaOH",
         ),
         ("催化剂、加热", "CH3CHO/H2 CH2=CH2/H2 NH3/O2"),
         ("二氧化锰", "H2O2"),
@@ -226,6 +229,7 @@ def _verify_notation(text, *, fuel_cell=False):
         lhs in _REVERSIBLE_LEFT
         or (lhs in {"C/CO2", "CaCO3"} and a.get("C", a.get("CaCO3"))[1] == "(s)")
         or (lhs == "H2O" and "H+" in b and "OH-" in b)
+        or (lhs == "HCO3-" and set(b) == {"H+", "CO3^2-"})
     )
     assert (arrow == "⇌") == equilibrium, text
     if "H+" in a and "OH-" in a:
@@ -258,6 +262,21 @@ def _verify_notation(text, *, fuel_cell=False):
                 expect = ""
         assert mark == expect, (text, name, mark, expect)
     need = _CONDITIONS.get(lhs, "")
+    if lhs in {"MgCl2", "CuCl2"}:
+        metal = lhs.removesuffix("Cl2")
+        if "Cl-" in b:
+            assert set(b) == {metal + "^2+", "Cl-"} and not condition, text
+        else:
+            assert set(b) == {metal, "Cl2"}, text
+            if metal == "Mg":
+                assert a[lhs][1] == "(l)", text
+            need = "通电"
+    if lhs == "NaHCO3":
+        if "Na+" in b:
+            assert set(b) == {"Na+", "HCO3-"} and not condition, text
+        else:
+            assert set(b) == {"Na2CO3", "H2O", "CO2"}, text
+            need = "加热"
     if lhs in {"H2/O2", "C/O2", "CO/O2"} and not a["O2"][1] and not fuel_cell:
         need = "点燃"
     if lhs in {"C/CO2", "CaCO3"} and not equilibrium:
@@ -795,6 +814,8 @@ def test_chem_choices_target_a_chemical_decision(subject):
     irrelevant = re.compile(
         r"标签字体颜色|容器颜色|玻璃器皿的颜色|仪器标签的颜色|气瓶颜色|玻璃壁的颜色|包装图案的配色"
         r"|画面的颜色深浅|甲醇的颜色|仪器颜色是否相同|催化剂颜色|包装颜色|反应器颜色|甘油的颜色"
+        r"|瓶身标签大小|书写时笔画的顺序|绘制曲线所用颜色|指示剂的容器大小|试管外壁的颜色"
+        r"|瓶壁各处厚度|金属内部不再有原子|容器的颜色与形状|监测站点的名称|包装袋的容积"
     )
     for layer in ("banks", "variants", "boss"):
         specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
@@ -1163,7 +1184,7 @@ def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
     assert "金刚石在适当高压下熔化" in raw
     assert "熔融氯化铯" in raw
 
-    # One question also appears in generated pairs, review tables and hints.
+    # Check the actual answers in both the pairs and transfers. No hint may repeat the question.
     prompt = "在适当高压下，金刚石直接熔化时主要破坏哪种作用？"
     counts = Counter()
     for layer, records in [
@@ -1177,13 +1198,17 @@ def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
                 assert "金刚石熔化需" not in value
                 counts[layer] += value.count(prompt)
             for step in item["steps"] + item["unseen_transfer"]["steps"]:
-                for hint in step["hints"]:
-                    if hint.get("prompt_zh") == prompt:
-                        opts = hint["sub_options"]
-                        expected = hint["sub_expected"]
-                        assert (opts[expected] if isinstance(opts, dict) else expected) == "共价键"
-                        counts["hints"] += 1
-    assert counts["bank"] == 3 and counts["variants"] == 51 and counts["hints"] > 0
+                assert all(prompt not in hint.get("prompt_zh", "") for hint in step["hints"])
+            for case in [*item["variant_pool"].get("scenarios", []), item["unseen_transfer"]]:
+                stem = case["sc"] if "sc" in case else case["stem_zh"]
+                if prompt not in stem:
+                    continue
+                answer = case["ok"] if "sc" in case else case["final_answer"]
+                questions = [q.strip() for q in re.split("[①②③④]", stem)[1:]]
+                answers = [v.strip() for v in re.split("[①②③④]", answer)[1:]]
+                assert answers[questions.index(prompt)] == "共价键"
+                counts["pair" if "sc" in case else layer + "_transfer"] += 1
+    assert counts == Counter(bank=1, variants=47, pair=39, bank_transfer=1, variants_transfer=4)
 
     trees = set()
     for tree in _pack(HIGH, "trees"):
@@ -1913,6 +1938,1451 @@ def test_required_equation_rubrics_match_the_assigned_reaction_and_conditions():
     assert checked == {JUNIOR: 38, HIGH: 88}
 
 
+def test_shared_equation_and_matrix_branches_keep_each_reaction_in_view():
+    expected = {
+        "j_chem.u05.t04.s1": {"jc_eq_atom_unbalanced": ("镁", "红磷", "氢原子", "氧原子")},
+        "h_chem.u01.t10.s1": {
+            "hc_atom_not_balanced": ("高锰酸根", "硝酸铜", "一氧化氮", "氢原子"),
+            "hc_redox_e_not_balanced": ("亚铁离子", "锰", "铜原子", "氮原子", "电子"),
+        },
+    }
+    for k, shared in expected.items():
+        subject = k.split(".")[0]
+        bank = next(x for x in _banks(subject) if x["sub_kc_id"] == k)
+        tree = next(x for x in _pack(subject, "trees") if x["sub_kc_id"] == k)
+        matrix = bank["steps"][-1]
+        assert matrix["step_id"] == "s_matrix_blank"
+        for code, terms in shared.items():
+            assert code in matrix["distractor_misconceptions"].values()
+            branch = offline_tutor_store.get_misconception_branch(k, code)
+            assert branch == tree["misconception_index"][code]
+            assert branch in tree["misconception_socratic_branches"]
+            question = branch["socratic_zh"]
+            assert question.endswith("？") and all(term in question for term in terms), (
+                k,
+                code,
+                question,
+            )
+            assert matrix["expected_answer"] not in question
+
+
+def test_hydrogen_matrix_requires_balancing_before_mass_conversion():
+    k = "j_chem.u05.t04.s1"
+    bank = next(sp for sp in _banks(JUNIOR) if sp["sub_kc_id"] == k)
+    raw = bank["steps"][-1]
+    shown = get_atlas_registry().get_sub_kc_bank_spec(k, seed=17).steps[-1]
+    for prompt in (raw["prompt_zh"], shown.prompt_zh):
+        lead, box = prompt.split(r"\begin{bmatrix}")
+        assert not _MATH_REACTION.search(lead)
+        assert set(_find_unresolved_placeholders(prompt)) == {"n1", "n2", "m1", "m3"}
+        assert not re.search(r"2\s*[:∶]\s*1\s*[:∶]\s*2", lead)
+        assert all(t in lead for t in ("点燃", "氢气", "氧气", "水", "分子个数比", "质量比"))
+        assert re.findall(r"\{\{(\w+)\}\}", box) == ["n1", "n2", "m1", "m3"]
+        assert " & 2 " in box and " & 32 & " in box
+    assert raw["step_id"] == shown.step_id == "s_matrix_blank"
+    assert set(raw["options"]) == {"n1", "n2", "m1", "m3"}
+    assert all(a in raw["hints"][0]["text_zh"] for a in ("氢原子", "氧原子"))
+    assert raw["hints"][1]["sub_expected"] not in raw["hints"][0]["text_zh"]
+    assert "2:1:2" in raw["action_zh"] and "4:32:36" in raw["action_zh"]
+
+
+def test_numeric_feedback_before_matrix_stays_with_current_reactants():
+    cases = {
+        "j_chem.u05.t04.s1": (
+            (2, 1, 3, 4),
+            [
+                ("hc_atom_not_balanced", "镁原子"),
+                ("jc_quant_ratio_unit_err", "反应物总数"),
+                ("formula_misapplied", "氧气的下标"),
+            ],
+        ),
+        "h_chem.u01.t10.s1": (
+            (5, 2, 7, 8),
+            [
+                ("hc_ox_state_assign_err", "最终价态"),
+                ("formula_misapplied", "零价"),
+                ("hc_material_proton_bal_err", "氢离子系数"),
+            ],
+        ),
+    }
+    for k, (factors, paths) in cases.items():
+        subject = k.split(".")[0]
+        sp = next(x for x in _banks(subject) if x["sub_kc_id"] == k)
+        tree = next(x for x in _pack(subject, "trees") if x["sub_kc_id"] == k)
+        matrix = sp["steps"][-1]
+        assert matrix["step_id"] == "s_matrix_blank"
+        required = {"s1", "s2", "s_matrix_blank"}
+        if subject == JUNIOR:
+            required.add("s3")  # The boss lesson also uses this tree.
+        assert set(tree["step_branch_index"]) == required
+        assert len(matrix["distractor_misconceptions"]) == 80
+        assert set(matrix["distractor_misconceptions"].values()).isdisjoint(
+            code for code, _ in paths
+        )
+        assert all(term in tree["misconception_index"][code]["socratic_zh"] for code, term in paths)
+        assert {
+            row["answer_value"]: row["misconception_code"]
+            for row in sp["eedi_choices"]
+            if not row["is_correct"]
+        } == sp["steps"][1]["distractor_misconceptions"]
+
+        def check(step, quantity):
+            assert step["step_id"] == "s2" and step["answer_type"] == "numeric"
+            assert float(step["expected_answer"]) == quantity * factors[0]
+            assert {float(x): c for x, c in step["distractor_misconceptions"].items()} == {
+                f * quantity: c for f, (c, _) in zip(factors[1:], paths, strict=True)
+            }
+
+        for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            check(AtlasRegistry._format_bank_nested(sp["steps"][1], params, env), params["qty"])
+        hold = sp["unseen_transfer"]
+        check(hold["steps"][1], hold["instantiated_params"]["qty"])
+
+
+def _equation_lesson_pairs(subject, selected):
+    trees = {x["sub_kc_id"]: x for x in _pack(subject, "trees")}
+    seen = set()
+    for spec in _banks(subject):
+        k = spec["sub_kc_id"]
+        if not selected(k):
+            continue
+        main = next((st for st in spec["steps"] if st["answer_type"] == "equation"), None)
+        if not main:
+            continue
+        transfer = next(
+            st for st in spec["unseen_transfer"]["steps"] if st["answer_type"] == "equation"
+        )
+        assert main["expected_answer"] == transfer["expected_answer"]
+        for field in ("prompt_zh", "why_zh", "action_zh"):
+            assert main[field] != transfer[field], (k, field)
+        assert trees[k]["step_branch_index"]["s1"]["why_this_step_zh"] == main["why_zh"]
+        for part, step in ((spec, main), (spec["unseen_transfer"], transfer)):
+            assert part["concept_rubric"][0]["point_zh"] == step["action_zh"], k
+            first, mini, worked = step["hints"]
+            key = step["expected_answer"]
+            assert key not in step["prompt_zh"] + first["prompt_zh"] + mini["prompt_zh"]
+            assert first["prompt_zh"] not in step["why_zh"]
+            if _parse_reaction(key)[-1]:
+                assert "==条件==" in first["prompt_zh"]
+            assert worked["text_zh"] == step["action_zh"] and key in worked["text_zh"]
+            assert mini["prompt_zh"] not in seen, (k, mini)
+            seen.add(mini["prompt_zh"])
+            _choice(mini["sub_options"], mini["sub_expected"], k)
+            if _helper_answer(step) in first["prompt_zh"]:
+                assert all(v in first["prompt_zh"] for v in mini["sub_options"].values()), (
+                    k,
+                    first,
+                )
+        yield k, main, transfer
+
+
+def _helper_answer(step):
+    hint = step["hints"][1]
+    return hint["sub_options"][hint["sub_expected"]]
+
+
+def test_junior_equation_transfer_checks_a_new_part_of_the_same_reaction():
+    cases = {k: (a, b) for k, a, b in _equation_lesson_pairs(JUNIOR, lambda k: True)}
+    assert len(cases) == 19
+    for k, (a, b) in cases.items():
+        left, right, atoms, *_ = _verify_reaction(a["expected_answer"])
+        if "CaCO3" in left and len(left) == 1:
+            assert _helper_answer(a) == "氧化钙" and _helper_answer(b) == "两个"
+            assert "CaO" in right and atoms["O"] - _formula("CaO")["O"] == 2
+        elif "Fe2O3" in left and "HCl" in left:
+            assert _helper_answer(a) == "正三价" and _helper_answer(b) == "六个"
+            assert left["HCl"][0] == 6 and "FeCl3" in right
+        elif "Fe2O3" in left and "CO" in left:
+            assert _helper_answer(b) == "三个" and left["CO"][0] == 3
+        elif set(left) == {"H2O"}:
+            assert _helper_answer(b) == "氢气和氧气后" and all(v[2] == "↑" for v in right.values())
+        elif "NaOH" in left:
+            assert _helper_answer(a) == _helper_answer(b) == "两个" and left["NaOH"][0] == 2
+        elif k == "j_chem.u07.t02.s3":
+            assert left["Mg"][0] == right["MgO"][0] == 2 and _helper_answer(a) == "两个"
+            assert _helper_answer(b) == "固体增加的质量"
+        elif k == "j_chem.u07.t04.s2":
+            assert "铁粉" in a["prompt_zh"] and "铁粉" in b["prompt_zh"]
+            assert _helper_answer(a) == "铜" and _helper_answer(b) == "硫酸亚铁"
+        elif k == "j_chem.u05.t04.s1":
+            assert _helper_answer(a) == "正二价" and _helper_answer(b) == "前面的系数"
+        elif k == "j_chem.u06.t02.s1":
+            assert right["CO2"][2] != "↑" and _helper_answer(b) == "不需要"
+        elif k == "j_chem.u05.t08.s2":
+            assert right["CO2"][2] == "↑" and _helper_answer(b) == "二氧化碳"
+
+
+def _ionic_written_ids():
+    ids = set()
+    for k, step in _written_equations(HIGH):
+        a, b, *_ = _verify_reaction(step["expected_answer"])
+        if any(_formula(term)["charge"] for term in a.keys() | b.keys()):
+            ids.add(k)
+    return ids
+
+
+def test_ionic_equation_transfer_preserves_ionic_species_and_reaction_scope():
+    ionic = _ionic_written_ids()
+    cases = {k: (a, b) for k, a, b in _equation_lesson_pairs(HIGH, ionic.__contains__)}
+    assert len(cases) == len(ionic) == 23
+    for k, (main, transfer) in cases.items():
+        left, right, _, _, direction, _ = _verify_reaction(main["expected_answer"])
+        prompt = transfer["prompt_zh"]
+        if "HCO3-" in left:
+            assert "钙离子尚充足" in prompt and "碳酸根" == _helper_answer(transfer)
+        elif "MnO4-" in left:
+            assert left["Fe^2+"][0] == 5 and right["H2O"][0] == 4
+            assert "酸性" in prompt and "五" in main["why_zh"]
+        elif "Cr2O7^2-" in left:
+            assert _helper_answer(main) == "两个" and _helper_answer(transfer) == "三个"
+            assert 2 * 3 == left["Fe^2+"][0]
+        elif "Br-" in left:
+            assert left["Br-"][0] == 4 and right["Br2"][0] == 2
+            assert left["Fe^2+"][0] + left["Br-"][0] == 2 * left["Cl2"][0]
+            assert "各失去一个电子形成一个溴分子" in main["why_zh"]
+        elif "CH3COOH" in left:
+            assert direction == "→" and _helper_answer(main) == "醋酸"
+        elif "CH3COO-" in left:
+            assert direction == "⇌" and _helper_answer(transfer) == "可逆箭头"
+        elif "e-" in left:
+            assert "正极" in main["prompt_zh"] or "阴极" in main["prompt_zh"]
+            assert "电子" in transfer["why_zh"]
+        elif "CuO" in left:
+            assert "不参与" in prompt and _helper_answer(main) == "水"
+
+
+def test_molecular_equation_transfer_separates_reactant_use_from_redox_and_yield():
+    ionic = _ionic_written_ids()
+    cases = {k: (a, b) for k, a, b in _equation_lesson_pairs(HIGH, lambda k: k not in ionic)}
+    assert len(cases) == 21
+    for k, (main, transfer) in cases.items():
+        left, right, _, _, _, condition = _verify_reaction(main["expected_answer"])
+        if "HNO3" in left and "Cu" in left:
+            retained = right["Cu(NO3)2"][0] * 2
+            reduced = right["NO"][0]
+            assert retained + reduced == left["HNO3"][0] == 8
+            assert "六份" in transfer["why_zh"] and "两份" in transfer["why_zh"]
+            assert all("稀硝酸" in st["why_zh"] for st in (main, transfer))
+        if "MnO2" in left:
+            assert condition == "加热" and left["HCl"][0] == 4
+            assert all("浓盐酸" in st["why_zh"] for st in (main, transfer))
+        if "CH3COOC6H5" in left:
+            assert _helper_answer(transfer) == "两份" and left["NaOH"][0] == 2
+            assert "苯酚钠" in transfer["why_zh"] or "两种钠盐" in transfer["why_zh"]
+        if "CH3CONH2" in left:
+            assert _helper_answer(main) == "乙酸钠" and right["NH3"] == (1, None, "↑")
+            assert condition == "加热"
+        if "CuCl2" in left or set(left) == {"H2O"}:
+            assert "后" in transfer["why_zh"] and condition == "通电"
+
+
+def _numeric_error_cases(k):
+    """Render the whole numeric family, including the fixed transfer with its own givens."""
+    subject = k.split(".")[0]
+    sp = next(sp for sp in _banks(subject) if sp["sub_kc_id"] == k)
+    tree = next(tr for tr in _pack(subject, "trees") if tr["sub_kc_id"] == k)
+
+    def inspect(part, params, transfer):
+        for st in part["steps"]:
+            for code in set(st["distractor_misconceptions"].values()):
+                validate_misconception_metadata(code, context_id=k)
+                assert tree["misconception_index"][code]["socratic_zh"].endswith("？")
+        step = next(st for st in reversed(part["steps"]) if st["step_id"] != "s_matrix_blank")
+        assert step["answer_type"] == "numeric"
+        codes = step["distractor_misconceptions"]
+        by_value = {}
+        for value, code in codes.items():
+            assert by_value.setdefault(Fraction(value), code) == code, (k, value, code)
+            assert code in MISCONCEPTION_TAXONOMY
+            assert tree["misconception_index"][code]["socratic_zh"].endswith("？")
+        assert len(by_value) == len(set(by_value.values())) == 3, (k, by_value)
+        assert Fraction(step["expected_answer"]) not in by_value
+        assert part["concept_rubric"][1]["point_zh"] == step["why_zh"]
+        assert (
+            part["concept_rubric"][2]["point_zh"]
+            == step["action_zh"]
+            == step["hints"][2]["text_zh"]
+        )
+        if transfer:
+            assert part["why_zh"] == step["why_zh"] and part["action_zh"] == step["action_zh"]
+        else:
+            choices = {
+                Fraction(o["text_zh"]): o["misconception_code"]
+                for o in part["eedi_choices"]
+                if not o["is_correct"]
+            }
+            assert choices == by_value, (k, choices, by_value)
+        return (
+            params["qty"],
+            params.get("aux"),
+            part["stem_zh" if transfer else "stem_zh_template"],
+            step,
+            by_value,
+        )
+
+    fields = {
+        key: sp[key] for key in ("stem_zh_template", "steps", "concept_rubric", "eedi_choices")
+    }
+    for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+        assert valid, error
+        yield inspect(AtlasRegistry._format_bank_nested(fields, params, env), params, False)
+    transfer = sp["unseen_transfer"]
+    yield inspect(transfer, transfer["instantiated_params"], True)
+
+
+def test_ph_distance_distractors_distinguish_reading_neutral_point_and_reflection():
+    k = "j_chem.u09.t02.s1"
+    readings = {}
+    ranks = set()
+    for q, _, stem, step, errors in _numeric_error_cases(k):
+        assert "25 °C" in stem and "干燥" in stem and "约为" in stem
+        answer = int(step["expected_answer"])
+        assert answer == abs(q - 7)
+        assert errors == {
+            q: "jc_quant_ratio_unit_err",
+            7: "jc_indicator_acid_alkali_swap",
+            14 - q: "formula_misapplied",
+        }
+        readings[q] = answer
+        ranks.add(sum(x < answer for x in errors))
+    assert set(readings) == set(range(1, 14)) - {7} and len(ranks) > 1
+    assert all(readings[q] == readings[14 - q] for q in readings)
+    tree = next(tr for tr in _pack(JUNIOR, "trees") if tr["sub_kc_id"] == k)
+    for code, term in [
+        ("formula_misapplied", "对称"),
+        ("jc_quant_ratio_unit_err", "从零点"),
+        ("jc_indicator_acid_alkali_swap", "距离"),
+    ]:
+        assert term in tree["misconception_index"][code]["socratic_zh"]
+    sp = next(sp for sp in _banks(JUNIOR) if sp["sub_kc_id"] == k)
+    step = sp["unseen_transfer"]["steps"][0]
+    assert "中性" in step["prompt_zh"] and "多少" in step["prompt_zh"]
+    assert step["options"][step["expected_answer"]] == "7"
+    assert "中性点" in step["why_zh"] and "pH约为7" in step["why_zh"]
+    assert "7" not in sp["unseen_transfer"]["stem_zh"] + step["hints"][0]["text_zh"]
+    assert "润湿" in step["hints"][1]["prompt_zh"] and _helper_answer(step) == "向中性点靠近"
+    assert "pH升高" in step["why_zh"] and "不一定" in step["why_zh"]
+    assert all(
+        "小于7显酸性" not in p["steps"][0]["hints"][0]["text_zh"]
+        for p in (sp, sp["unseen_transfer"])
+    )
+
+
+def test_decimal_distractors_round_only_once_from_the_original_measurements():
+    from decimal import ROUND_HALF_UP, Decimal
+
+    # Round the final ratio, including exact ties in the third decimal place.
+    models = {
+        "j_chem.u02.t07.s1": lambda q, a: (q * a, q, q / (a * 60)),
+        "j_chem.u03.t06.s3": lambda q, a: (q * 24 / 64, q, q * 64),
+        "h_chem.u04.t04.s2": lambda q, a: (500 / q, 2000 / q, 100 / q),
+        "h_chem.u07.t11.s1": lambda q, a: (q / a, a / (10 * q), 100 * q / a),
+        "h_chem.u13.t08.s3": lambda q, a: (q / a, 50 * q / a, 10 * q / a),
+    }
+    cases = Counter()
+    ties = set()
+    for k, model in models.items():
+        for q, a, _, step, errors in _numeric_error_cases(k):
+            raw = model(Decimal(q), Decimal(a or 1))
+            if any(100 * x % 1 == Decimal("0.5") for x in raw):
+                ties.add(k)
+            expected = [str(x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)) for x in raw]
+            visible = list(step["distractor_misconceptions"])[:3]
+            assert visible == expected, (k, q, a, visible, expected)
+            assert set(errors) == set(map(Fraction, expected))
+            cases[k] += 1
+    assert ties == set(models)
+    assert sum(cases.values()) == 571
+
+
+def test_stp_hydrogen_volume_distinguishes_solution_gas_and_report_precision():
+    k = "h_chem.u02.t09.s3"
+    sp = next(raw for raw in _banks(HIGH) if raw["sub_kc_id"] == k)
+    stems = {get_atlas_registry().get_sub_kc_bank_spec(k, seed=seed).stem_zh for seed in range(50)}
+    assert len(stems) == sp["unique_stems"]
+    ranks = set()
+    seen = set()
+    for v, c, stem, st, errors in _numeric_error_cases(k):
+        assert all(s in stem for s in ("0 °C", "1 atm", "22.4 L/mol", "干燥", "稀盐酸", "修约前"))
+        assert f"{v:.2f} mL" in stem
+        printed = f"{c:.4f}" if c < 0.1 else f"{c:.3f}"
+        assert f"{printed} mol/L" in stem and "修约前" in st["prompt_zh"]
+        mmol = Fraction(v) * Fraction(str(c)) / 2
+        answer = mmol * Fraction("22.4")
+        assert Fraction(st["expected_answer"]) == answer
+        assert errors == {
+            2 * answer: "hc_atom_not_balanced",
+            Fraction(v, 2): "hc_stp_224_non_gas",
+            answer / 1000: "hc_conc_dilute_vol_mix",
+        }
+        ranks.add(sum(err < answer for err in errors))
+        report = f"{float(answer/1000):#.3g}"
+        assert "三位有效数字" in st["why_zh"] and f"{report} L" in st["why_zh"]
+        assert "盐酸溶液不能" in st["why_zh"]
+        seen.add((v, c))
+    assert len(seen) == 221 and (105, 2) in seen and (5, 0.025) in seen and len(ranks) > 1
+    tree = next(tr for tr in _pack(HIGH, "trees") if tr["sub_kc_id"] == k)
+    for tag, term in [
+        ("hc_atom_not_balanced", "氢分子"),
+        ("hc_conc_dilute_vol_mix", "毫升"),
+        ("hc_stp_224_non_gas", "盐酸溶液"),
+    ]:
+        assert term in tree["misconception_index"][tag]["socratic_zh"]
+
+
+def _signed_energy_mistakes(shown):
+    aliases = shown.copy()
+    for value, code in shown.items():
+        assert re.fullmatch(r"[+-]\d+", value)
+        if value.startswith("+"):
+            aliases[value[1:]] = code
+    return aliases
+
+
+def test_bond_energies_cover_both_signs_and_diagnose_which_term_was_reversed():
+    k = "h_chem.u05.t01.s2"
+    wrong_sign = "hc_bond_energy_sign_swap"
+    sign_counts = Counter()
+    stems = {get_atlas_registry().get_sub_kc_bank_spec(k, seed=seed).stem_zh for seed in range(50)}
+    assert len(stems) == next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)["unique_stems"]
+    for absorbed, released, _, step, errors in _numeric_error_cases(k):
+        delta = absorbed - released
+        assert step["expected_answer"] == f"{delta:+d}" and delta != 0
+        labels = {
+            -delta: "hc_hess_law_rev_sign",
+            absorbed + released: "formula_misapplied",
+            -absorbed - released: wrong_sign,
+        }
+        assert errors == labels
+        assert step["distractor_misconceptions"] == _signed_energy_mistakes(
+            {f"{w:+d}": code for w, code in labels.items()}
+        )
+        sign_counts[delta > 0] += 1
+    assert sign_counts == Counter({True: 132, False: 133})  # Transfer has a net release.
+    sp = next(s for s in _banks(HIGH) if s["sub_kc_id"] == k)
+    for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+        assert valid, error
+        term = AtlasRegistry._format_bank_nested(sp["steps"][0], params, env)
+        assert int(term["expected_answer"]) == -params["aux"]
+        assert term["distractor_misconceptions"] == {
+            f"{params['aux']:+d}": wrong_sign,
+            str(params["aux"]): wrong_sign,
+        }
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for code, word in [
+        ("hc_hess_law_rev_sign", "反过来"),
+        ("formula_misapplied", "成键也"),
+        (wrong_sign, "断键也"),
+    ]:
+        assert word in tree["misconception_index"][code]["socratic_zh"]
+
+
+def test_cation_counts_offer_distinct_shell_neutral_and_sign_errors():
+    k = "h_chem.u03.t05.s2"
+    shells = {
+        3: (2, 1),
+        4: (2, 2),
+        11: (2, 8, 1),
+        12: (2, 8, 2),
+        13: (2, 8, 3),
+        19: (2, 8, 8, 1),
+        20: (2, 8, 8, 2),
+    }
+    seen = set()
+    for z, _, stem, step, errors in _numeric_error_cases(k):
+        lost = shells[z][-1]
+        remaining = sum(shells[z][:-1])
+        assert z == sum(shells[z]) and int(step["expected_answer"]) == remaining
+        assert errors == {
+            z: "jc_ion_diagram_neutral_mix",
+            z - (2 if lost == 1 else 1): "jc_electron_shell_rule_err",
+            z + lost: "hc_nuclide_mass_num_err",
+        }
+        assert "基态" in stem and "全部最外层" in stem
+        assert sum(0 < n < z for n in errors) == 1
+        seen.add(z)
+    assert seen == shells.keys()
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for code, fragment in [
+        ("jc_ion_diagram_neutral_mix", "相等"),
+        ("jc_electron_shell_rule_err", "内层"),
+        ("hc_nuclide_mass_num_err", "加上正电荷数"),
+        ("jc_electron_shell_rule_err", "最外层"),
+    ]:
+        assert fragment in tree["misconception_index"][code]["socratic_zh"]
+    sp = next(s for s in _banks(HIGH) if s["sub_kc_id"] == k)
+    for p in (sp, sp["unseen_transfer"]):
+        assert set(p["steps"][0]["distractor_misconceptions"].values()) == {
+            "jc_electron_shell_rule_err"
+        }
+
+
+def test_mean_molar_mass_errors_are_interior_weightings_not_pure_gases():
+    k = "h_chem.u02.t07.s2"
+    ranks = set()
+    count = 0
+
+    def hundredths(n, d):
+        return Fraction((200 * n + d) // (2 * d), 100)
+
+    for h, o, stem, step, errors in _numeric_error_cases(k):
+        assert "未发生反应" in stem and "保留两位小数" in stem
+        correct = hundredths(2 * h + 32 * o, h + o)
+        assert Fraction(step["expected_answer"]) == correct
+        wrong_weights = Fraction(17) if h != o else hundredths(2 * 2 + 32 * 32, 2 + 32)
+        moles_from_grams = Fraction(h, 2) + Fraction(o, 32)
+        wrong_units = hundredths((h + o) * moles_from_grams.denominator, moles_from_grams.numerator)
+        assert errors == {
+            wrong_weights: "formula_misapplied",
+            wrong_units: "jc_quant_ratio_unit_err",
+            hundredths(2 * h + 16 * o, h + o): "hc_molar_mass_na_unit",
+        }
+        assert all(2 < x < 32 for x in errors)
+        ranks.add(sum(x < correct for x in errors))
+        count += 1
+    assert count == 91 and len(ranks) > 1
+    tree = next(tr for tr in _pack(HIGH, "trees") if tr["sub_kc_id"] == k)
+    for code, term in [
+        ("formula_misapplied", "算术平均数"),
+        ("jc_quant_ratio_unit_err", "克数"),
+        ("hc_molar_mass_na_unit", "氧分子"),
+    ]:
+        assert term in tree["misconception_index"][code]["socratic_zh"]
+
+
+def test_gas_scaling_checks_given_volume_instead_of_assuming_one_mole():
+    k = "h_chem.u02.t07.s3"
+    count = 0
+    ranks = set()
+    for volume, n, stem, st, errors in _numeric_error_cases(k):
+        assert ("相同温度和压强" in stem or "同温同压" in stem) and "理想气体" in stem
+        answer = Fraction(st["expected_answer"])
+        assert answer * Fraction(str(n)) == 12 * volume
+        assert all(value.denominator == 1 for value in errors)
+        assert "标准状况" in st["why_zh"] and "22.4 L/mol" in st["why_zh"]
+        assert all(re.fullmatch(r"\d+", label) for label in st["distractor_misconceptions"])
+        assert errors == {
+            12 * volume: "jc_quant_ratio_unit_err",
+            volume * (12 - Fraction(str(n))): "formula_misapplied",
+            volume: "hc_avogadro_tp_cond_miss",
+        }
+        ranks.add(sum(x < answer for x in errors))
+        count += 1
+    assert count == 136 and len(ranks) > 1
+    sp = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+        assert valid, error
+        st = AtlasRegistry._format_bank_nested(sp["steps"][0], params, env)
+        n = Fraction(str(params["aux"]))
+        assert Fraction(st["expected_answer"]) * n == 12
+        assert {Fraction(x): tag for x, tag in st["distractor_misconceptions"].items()} == {
+            12 - n: "formula_misapplied"
+        }
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for code, word in [
+        ("jc_quant_ratio_unit_err", "全部气体"),
+        ("formula_misapplied", "差值"),
+        ("hc_avogadro_tp_cond_miss", "总体积"),
+    ]:
+        assert word in tree["misconception_index"][code]["socratic_zh"]
+
+
+def _check_chemistry_combination_clues(subject):
+    """Check the first hint before the learner sees the worked comparison."""
+    seen = Counter()
+
+    def exposed(k, clue, answer):
+        parts = re.split("[①②③④]", answer)[1:]
+        assert 2 <= len(parts) <= 4 and len(clue.strip()) >= 6
+        for raw in parts:
+            label = raw.strip()
+            if len(label) >= 2:
+                assert label not in clue, (k, label, clue)
+
+    for layer in ("banks", "variants", "boss"):
+        items = (
+            _banks(subject) if layer == "banks" else (row["spec"] for row in _pack(subject, layer))
+        )
+        for sp in items:
+            pool = sp["variant_pool"]
+            if not pool.get("scenarios"):
+                continue
+            k = sp["sub_kc_id"]
+            first = sp["steps"][-1]["hints"][0]
+            assert first["text_zh"] == first["prompt_zh"] == "{clue}"
+            if layer == "variants":
+                assert pool["derived"]["clue"] == "clue_by_note[note]"
+                (by_note,) = pool["params"]["clue_by_note"]
+            for case in pool["scenarios"]:
+                clue = by_note[case["note"]] if layer == "variants" else case["clue"]
+                exposed(k, clue, case["ok"])
+                seen[layer] += 1
+            hold = sp["unseen_transfer"]
+            hint = hold["steps"][-1]["hints"][0]
+            assert hint["text_zh"] == hint["prompt_zh"]
+            exposed(k, hint["prompt_zh"], hold["final_answer"])
+            seen[layer] += 1
+    return seen
+
+
+def test_junior_combination_clues_do_not_repeat_an_answer_component():
+    assert _check_chemistry_combination_clues(JUNIOR) == Counter(banks=5486, boss=1820)
+
+
+def test_senior_combination_clues_do_not_repeat_an_answer_component():
+    assert _check_chemistry_combination_clues(HIGH) == Counter(
+        banks=7982, variants=25792, boss=2860
+    )
+
+
+def test_dilute_water_product_separates_total_hydrogen_from_water_contribution():
+    counts = Counter()
+    for acid, k in [(True, "h_chem.u07.t02.s3"), (False, "h_chem.u07.t03.s1")]:
+        sp = next(item for item in _banks(HIGH) if item["sub_kc_id"] == k)
+        for part in (sp, sp["unseen_transfer"]):
+            first = part["steps"][0]
+            assert first["why_zh"] == part["concept_rubric"][0]["point_zh"]
+            assert set(first["distractor_misconceptions"].values()) == {"hc_kw_temp_neutral_ph7"}
+        for ph, _, stem, step, errors in _numeric_error_cases(k):
+            assert "25 °C" in stem and "10⁻¹⁴" in stem and "浓度近似" in stem
+            oh = Fraction(1, 10**14) / Fraction(1, 10**ph)
+            answer = int(step["expected_answer"])
+            assert Fraction(1, 10**answer) == oh
+            assert (answer > 7) == acid
+            assert errors == {
+                ph: "hc_water_ion_suppress_err" if acid else "hc_ph_mix_no_neutralize",
+                7: "hc_kw_temp_neutral_ph7",
+                (ph + 14 if acid else ph - 7): "formula_misapplied",
+            }
+            if acid:
+                assert "氢离子总浓度" in step["why_zh"] and "等于氢氧根浓度" in step["why_zh"]
+            else:
+                assert "小于7" in step["why_zh"]
+            counts[acid] += 1
+        tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+        assert ("相除" if acid else "距离") in tree["misconception_index"]["formula_misapplied"][
+            "socratic_zh"
+        ]
+        assert "pH 为" not in tree["step_branch_index"]["s1"]["everyday_analogy_zh"]
+    assert counts == Counter({True: 5, False: 6})
+
+
+def test_nonstandard_neutral_ph_uses_ion_product_then_titrant_volume():
+    k = "h_chem.u07.t03.s4"
+    sp = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for part in (sp, sp["unseen_transfer"]):
+        st = part["steps"][0]
+        assert set(st["distractor_misconceptions"].values()) == {"jc_quant_ratio_unit_err"}
+        assert "毫" in st["hints"][1]["prompt_zh"]
+        assert st["why_zh"] == part["concept_rubric"][0]["point_zh"]
+    assert "小数点" in tree["misconception_index"]["jc_quant_ratio_unit_err"]["socratic_zh"]
+    assert "20 毫升" not in tree["step_branch_index"]["s1"]["everyday_analogy_zh"]
+    volumes = set()
+    for q, _, stem, st, errors in _numeric_error_cases(k):
+        assert "保持该温度" in stem and "10⁻¹²" in stem and "pH为6" in stem
+        assert "0.020 mol/L" in stem and "0.010 mol/L" in stem
+        pkw = int(
+            re.search(r"离子积为10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", stem)[1].translate(
+                str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+            )
+        )
+        endpoint = int(re.search(r"pH为(\d+)", stem)[1])
+        assert 2 * endpoint == pkw
+        assert Fraction(20, 1000) * q == Fraction(10, 1000) * Fraction(st["expected_answer"])
+        assert errors == {
+            q: "hc_ph_mix_no_neutralize",
+            Fraction(q, 2): "formula_misapplied",
+            3 * q: "hc_conc_dilute_vol_mix",
+        }
+        for value, term in [(q, "等体积"), (Fraction(q, 2), "颠倒"), (3 * q, "总体积")]:
+            assert term in tree["misconception_index"][errors[value]]["socratic_zh"]
+        assert "为12" in st["why_zh"] and "中性" in st["why_zh"] and "1∶1" in st["why_zh"]
+        volumes.add(q)
+    assert volumes == set(range(1, 13))
+
+
+def _check_independent_chemistry_scaffolds(subject):
+    """Neither a preparatory hint nor the comparison may recycle a component verbatim."""
+    total = Counter()
+    examples = set()
+    assessed = set()
+    all_probes = set()
+
+    def pieces(text):
+        return {item.strip() for item in re.split("[①②③④]", text)[1:]}
+
+    def check(k, part, q, a, mini):
+        questions = pieces(q)
+        answers = pieces(a)
+        assert questions and answers
+        seen = set()
+        for step in part["steps"][:-1]:
+            questions.add(step["prompt_zh"])
+        assessed.update(questions)
+        answers.update(st["options"][st["expected_answer"]] for st in part["steps"][:-1])
+        for step in part["steps"]:
+            h = mini if step is part["steps"][-1] else step["hints"][1]
+            prompt = h["prompt_zh"]
+            expected = h["sub_options"][h["sub_expected"]]
+            all_probes.add(prompt)
+            assert answers.isdisjoint(h["sub_options"].values()), (k, h, answers)
+            assert prompt == h["text_zh"] and prompt not in questions | seen, (k, prompt, q)
+            assert prompt != step["prompt_zh"], (k, prompt)
+            assert "{" not in prompt + expected and "}" not in prompt + expected, (
+                k,
+                prompt,
+                expected,
+            )
+            seen.add(prompt)
+        examples.add(mini["prompt_zh"])
+
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
+        for sp in specs:
+            pool = sp["variant_pool"]
+            if not pool.get("scenarios"):
+                continue
+            k = sp["sub_kc_id"]
+            template = sp["steps"][-1]["hints"][1]
+            for case in pool["scenarios"]:
+                mini = AtlasRegistry._format_bank_nested(template, case, {})
+                check(k, sp, case["sc"], case["ok"], mini)
+                total[layer] += 1
+            transfer = sp["unseen_transfer"]
+            check(
+                k,
+                transfer,
+                transfer["stem_zh"],
+                transfer["final_answer"],
+                transfer["steps"][-1]["hints"][1],
+            )
+            total[layer] += 1
+    assert all_probes.isdisjoint(assessed), sorted(all_probes & assessed)[:4]
+    return total, len(examples)
+
+
+def test_junior_scaffolds_use_separate_examples_at_every_step():
+    total, examples = _check_independent_chemistry_scaffolds(JUNIOR)
+    assert total == Counter(banks=5486, boss=1820)
+    assert examples >= 300
+
+
+def test_senior_scaffolds_use_separate_examples_at_every_step():
+    total, examples = _check_independent_chemistry_scaffolds(HIGH)
+    assert total == Counter(banks=7982, variants=25792, boss=2860)
+    assert examples >= 1200
+
+
+def _chemistry_component_records(subject, topic):
+    """Yield each question with its keyed answer, including dormant lookup rows."""
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
+        for sp in specs:
+            if not sp["sub_kc_id"].startswith(topic + "."):
+                continue
+            pool = sp["variant_pool"]
+            if not pool.get("scenarios"):
+                continue
+            params = pool.get("params", {})
+            if "review_by_follow" in params:
+                for prompt, answer in zip(
+                    params["review_by_follow"][0], params["right_by_follow"][0], strict=True
+                ):
+                    yield layer, "lookup", prompt, answer
+            for item in (sp, sp["unseen_transfer"]):
+                for step in item["steps"][:-1]:
+                    yield layer, "step", step["prompt_zh"], step["options"][step["expected_answer"]]
+            for item in [*pool["scenarios"], sp["unseen_transfer"]]:
+                if "sc" in item:
+                    group, prompt, answer = "case", item["sc"], item["ok"]
+                else:
+                    group, prompt, answer = "transfer", item["stem_zh"], item["final_answer"]
+                questions = re.split("[①②③④]", prompt)[1:]
+                answers = re.split("[①②③④]", answer)[1:]
+                for q, label in zip(questions, answers, strict=True):
+                    yield layer, group, q.strip(), label.strip()
+
+
+def test_diamond_neighbor_projection_specifies_a_conventional_cell_and_a_pair():
+    topic = "h_chem.u10.t06"
+    k = topic + ".s4"
+    counts = Counter()
+    for layer, group, q, answer in _chemistry_component_records(HIGH, topic):
+        if "投影长度各占" in q or "以顶点为原点，最近邻" in q:
+            assert "金刚石的常规立方晶胞" in q and "顶点" in q and "体对角线" in q
+            assert answer == "四分之一"
+            counts[layer, group] += 1
+        if "616 pm" in q:
+            assert "常规立方晶胞" in q and answer == f"{616//2//2} pm"
+        if "金刚石" in q and "最近邻" in q and "体对角线" in q and "几分之一" in q:
+            assert "常规立方晶胞" in q and "体对角线的四分之一" in answer
+    assert counts == Counter(
+        {
+            ("banks", "transfer"): 1,
+            ("variants", "case"): 38,
+            ("variants", "lookup"): 5,
+            ("variants", "transfer"): 4,
+        }
+    )
+    bank = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    for sp in [bank, *(v["spec"] for v in _pack(HIGH, "variants") if v["sub_kc_id"] == k)]:
+        for part in (sp, sp["unseen_transfer"]):
+            st = part["steps"][0]
+            hint = st["hints"][0]["text_zh"]
+            assert "四分之一" not in hint and "154" not in hint
+            assert st["why_zh"] == part["concept_rubric"][0]["point_zh"]
+            if "空隙" in st["prompt_zh"]:
+                assert "四面体空隙" in st["why_zh"] and "金刚石" not in st["why_zh"]
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    assert tree["step_branch_index"]["s1"]["why_this_step_zh"] == bank["steps"][0]["why_zh"]
+    last = bank["unseen_transfer"]["steps"][-1]
+    assert "616 ÷ 2 ÷ 2" in last["why_zh"]
+    for letter, code in last["distractor_misconceptions"].items():
+        s = tree["misconception_index"][code]["socratic_zh"]
+        assert ("体心" if "308 pm" in last["options"][letter] else "均摊权重") in s
+
+
+def test_starch_glucose_evidence_distinguishes_conversion_from_non_detection():
+    topic = "h_chem.u12.t08"
+    k = topic + ".s3"
+    checks = Counter()
+    for layer, group, q, answer in _chemistry_component_records(HIGH, topic):
+        if "原淀粉水解到" in q or "按教材检验可判断到" in q:
+            assert "数据无误" in q and "定量" in q
+            start, mass, percent = map(Fraction, re.findall(r"[0-9]+\.[0-9]+", q))
+            assert start == mass * percent / 100 and answer == "充分水解"
+            checks["carbon", group] += 1
+        if answer == "已生成还原糖":
+            assert "原样对照" in q and "砖红色" in q and "检出还原糖" not in q
+            checks["copper", group] += 1
+    assert checks == Counter(
+        {
+            ("carbon", "case"): 41,
+            ("carbon", "lookup"): 4,
+            ("carbon", "transfer"): 3,
+            ("copper", "case"): 32,
+            ("copper", "lookup"): 4,
+            ("copper", "transfer"): 1,
+            ("copper", "step"): 1,
+        }
+    )
+    for layer in ("banks", "variants", "trees", "feynman"):
+        entries = (
+            _banks(HIGH) if layer == "banks" else (r.get("spec", r) for r in _pack(HIGH, layer))
+        )
+        for row in entries:
+            if not row["sub_kc_id"].startswith(topic + "."):
+                continue
+            assert all(
+                "就能区分未水解" not in text and "尚未开始水解" not in text
+                for _, text in _fields(row)
+            )
+            if layer in ("trees", "feynman"):
+                if row["sub_kc_id"] == k:
+                    note = (
+                        row["why_invent_zh"]
+                        if layer == "feynman"
+                        else row["step_branch_index"]["s2"]["why_this_step_zh"]
+                    )
+                    assert "较短糖链" in note
+                continue
+            pool = row["variant_pool"]
+            for sc in pool.get("scenarios", []):
+                if "原淀粉水解到" in sc["sc"]:
+                    assert "7.20 g" in pool["params"]["reason_by_note"][0][sc["note"]]
+            if row["sub_kc_id"] == k and layer == "banks":
+                st = row["unseen_transfer"]["steps"][-1]
+                assert "碳守恒" in st["why_zh"] and "碱性" in st["why_zh"]
+                assert len(set(st["distractor_misconceptions"].values())) == 3
+                for a, tag in st["distractor_misconceptions"].items():
+                    question = offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+                    assert {"A": "水当成干扰", "B": "残酸", "D": "碳"}[a] in question
+
+
+def test_carbonate_titration_endpoints_compare_incremental_volumes():
+    topic = "h_chem.u07.t05"
+    k = topic + ".s3"
+    counts = Counter()
+    for _, _, q, answer in _chemistry_component_records(HIGH, topic):
+        if answer == "碳酸氢根":
+            assert "酚酞终点" in q and "碳酸钠" in q
+            counts["ion"] += 1
+        if answer not in ("第一段", "第二段", "碳酸钠分段耗酸比为1∶1"):
+            continue
+        assert "同一浓度" in q and "单独" in q
+        assert q.index("酚酞") < q.index("甲基橙") and "忽略终点误差" in q
+        for carbonate, extra in ((1, 1), (2, 3), (5, 1)):
+            early = carbonate + (extra if "氢氧化钠" in q else 0)
+            late = carbonate + (extra if "碳酸氢钠" in q else 0)
+            if early == late:
+                assert "纯碳酸钠" in q and "1∶1" in answer
+            else:
+                assert answer == ("第一段" if early > late else "第二段")
+        counts[answer] += 1
+    assert counts == Counter({"第一段": 28, "第二段": 39, "碳酸钠分段耗酸比为1∶1": 35, "ion": 44})
+    s = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    for sp in [s, *(v["spec"] for v in _pack(HIGH, "variants") if v["sub_kc_id"] == k)]:
+        part = sp["unseen_transfer"]
+        st = part["steps"][0]
+        assert "碳酸氢根" not in st["hints"][0]["text_zh"]
+        assert "酚酞终点" in st["why_zh"] == part["concept_rubric"][0]["point_zh"]
+        assert set(st["distractor_misconceptions"].values()) == {"hc_titration_indicator_err"}
+        assert "①" in part["why_zh"] and "②" in part["why_zh"]
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    assert tree["step_branch_index"]["s1"]["why_this_step_zh"] == s["steps"][0]["why_zh"]
+    assert "累计" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
+
+
+def test_charge_balance_counts_valence_and_separates_hydrolysis_from_neutral_titration():
+    charge = "hc_charge_not_balanced"
+    units = "jc_quant_ratio_unit_err"
+    omitted = "hc_conc_dilute_vol_mix"
+    counts = Counter()
+    for i in (1, 2, 3):
+        k = f"h_chem.u07.t08.s{i}"
+        for q, a, stem, st, errors in _numeric_error_cases(k):
+            assert "25 °C" in stem
+            result = Fraction(st["expected_answer"])
+            if i == 1:
+                assert "中性" in stem and result - a == 2 * q
+                assert errors == {
+                    q + a: charge,
+                    2 * (q + a): "formula_misapplied",
+                    a: "hc_hydrolysis_ion_order",
+                }
+            elif i == 2:
+                assert "仅由醋酸钠和水" in stem and "500 mL" in stem
+                assert result * Fraction(500, 1000) == q
+                assert errors == {
+                    q: omitted,
+                    4 * q: "hc_material_proton_bal_err",
+                    Fraction(q, 500): units,
+                }
+                assert "物料守恒" in st["why_zh"] and "电荷守恒" in st["why_zh"]
+            else:
+                assert "中性" in stem and "100 mL" in stem
+                assert result * Fraction(100, 1000) == q
+                assert errors == {q: omitted, Fraction(q, 100): units, 20 * q: charge}
+                assert (
+                    "总体积" in st["hints"][1]["prompt_zh"] or "体积" in st["hints"][0]["text_zh"]
+                )
+            assert min(errors) < result < max(errors)
+            counts[i] += 1
+        tree = next(r for r in _pack(HIGH, "trees") if r["sub_kc_id"] == k)
+        if i == 3:
+            assert "化学计量点" in tree["step_branch_index"]["s1"]["why_this_step_zh"]
+        if i in (2, 3):
+            assert "毫升" in tree["misconception_index"][units]["socratic_zh"]
+        sp = next(r for r in _banks(HIGH) if r["sub_kc_id"] == k)
+        for part in (sp, sp["unseen_transfer"]):
+            first = part["steps"][0]
+            if i == 2:
+                assert "<=>" in first["expected_answer"]
+            else:
+                assert set(first["distractor_misconceptions"].values()) == {charge}
+    assert counts == Counter({1: 109, 2: 12, 3: 13})
+
+
+def test_piston_expansion_requires_a_moving_boundary_and_water_column_pressure_drop():
+    k = "j_chem.u01.t07.s2"
+    tr = next(sp for sp in _banks(JUNIOR) if sp["sub_kc_id"] == k)["unseen_transfer"]
+    stem = tr["stem_zh"]
+    first, second = stem.split("②")
+    assert all(term in first for term in ("一定量", "活塞可自由滑动", "外界压强不变", "升温"))
+    assert "松手冷却" in second and "水沿导管上升" in second
+    step = tr["steps"][-1]
+    assert (
+        step["options"][step["expected_answer"]] == tr["final_answer"] == "① 膨胀　② 管内压强减小"
+    )
+    assert "体积不变" in tr["why_zh"] and "刚性" in tr["why_zh"] and "大气压" in tr["why_zh"]
+    assert tr["why_zh"] == tr["concept_rubric"][1]["point_zh"] == step["why_zh"]
+    tree = next(row for row in _pack(JUNIOR, "trees") if row["sub_kc_id"] == k)
+    assert "活塞" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
+    texts = {row["key"]: row["text"] for row in tr["final_options"]}
+    assert texts == step["options"]
+    errors = step["distractor_misconceptions"]
+    assert len(set(errors.values())) == 3
+    for key, code in errors.items():
+        option = texts[key]
+        bridge = validate_misconception_metadata(code, context_id=k)["bridge_zh"]
+        if "体积不变" in option and "压强增大" in option:
+            assert "变量" in bridge
+        elif "体积不变" in option:
+            assert "热胀冷缩" in bridge
+        else:
+            assert "气密性" in bridge and "液面差" in bridge
+        clue = tree["misconception_index"][code]["socratic_zh"]
+        if "体积不变" in option:
+            assert "活塞" in clue
+        if "压强增大" in option:
+            assert "水柱" in clue
+        assert code == next(r["misconception_code"] for r in tr["final_options"] if r["key"] == key)
+
+
+def _chemistry_explanations(subject, unit):
+    """Pair each component with the same explanation across combinations and transfers."""
+    notes = {}
+    early = []
+
+    def record(k, stem, answer, reason):
+        def split(text):
+            return tuple(v.strip() for v in re.split("[①②③④]", text)[1:])
+
+        questions = split(stem)
+        labels = split(answer)
+        points = split(reason)
+        assert len(questions) == len(labels) == len(points) >= 2, (k, stem, reason)
+        for q, label, point in zip(questions, labels, points, strict=True):
+            assert point and point != label and point.endswith("。"), (k, q, point)
+            assert notes.setdefault(q, (label, point)) == (label, point), (k, q, point)
+
+    for sp in _all_chem_questions(subject):
+        k = sp["sub_kc_id"]
+        pool = sp["variant_pool"]
+        if not k.startswith(subject + "." + unit + ".") or not pool.get("scenarios"):
+            continue
+        step = sp["steps"][-1]
+        assert step["why_zh"] == sp["concept_rubric"][1]["point_zh"] == "{reason}"
+        assert "{reason}" in step["action_zh"] == step["hints"][2]["text_zh"]
+        for scenario in pool["scenarios"]:
+            if "reason" in scenario:
+                reason = scenario["reason"]
+            else:
+                assert pool["derived"]["reason"] == "reason_by_note[note]"
+                reason = pool["params"]["reason_by_note"][0][scenario["note"]]
+            record(k, scenario["sc"], scenario["ok"], reason)
+        transfer = sp["unseen_transfer"]
+        step = transfer["steps"][-1]
+        assert step["why_zh"] == transfer["concept_rubric"][1]["point_zh"] == transfer["why_zh"]
+        assert step["why_zh"] in step["action_zh"] == step["hints"][2]["text_zh"]
+        record(k, transfer["stem_zh"], transfer["final_answer"], step["why_zh"])
+        for part in (sp, transfer):
+            early.extend((k, st) for st in part["steps"][:-1])
+    for k, step in early:
+        q = step["prompt_zh"]
+        if q in notes:
+            label, point = notes[q]
+            assert step["options"][step["expected_answer"]] == label, (k, q, label)
+            assert (
+                point == step["why_zh"]
+                and label in step["action_zh"]
+                and point in step["action_zh"] == step["hints"][2]["text_zh"]
+            ), (k, q, step)
+    return {q: point for q, (_, point) in notes.items()}
+
+
+def test_junior_intro_observations_explain_each_component():
+    notes = _chemistry_explanations(JUNIOR, "u01")
+    assert len(notes) == 128
+    for q, terms in (
+        ("用铜制作导线主要利用什么性质？", ("电流", "发热")),
+        ("只观察到两种有色液体混合后颜色改变，能否直接确认发生化学变化？", ("叠加", "新物质")),
+        ("用烧杯检验蜡烛燃烧产物时，烧杯原先潮湿会干扰对哪种产物的判断？", ("水珠", "原来")),
+        (
+            "量筒先仰视读数，倒出液体后俯视读数，实际倒出量比读数之差怎样？",
+            ("初读数偏小", "终读数偏大", "偏小"),
+        ),
+        ("物码放反，砝码20 g、游码1 g，物体实际质量是多少？", ("右盘", "19 g")),
+        (
+            "一定量空气封在水平放置的活塞筒内，活塞可自由滑动，外界压强不变。用手捂暖筒身使空气升温，重新平衡后空气的体积怎样变化？",
+            ("膨胀", "体积不变", "压强"),
+        ),
+    ):
+        assert all(term in notes[q] for term in terms), (q, notes[q])
+
+
+def test_catalyst_direction_questions_state_the_naming_convention():
+    found = Counter()
+    for layer, kind, q, answer in _chemistry_component_records(JUNIOR, "j_chem.u02.t06"):
+        assert "催化剂是否只能加快" not in q
+        if "广义" in q:
+            assert "改变反应速率" in q and answer == "广义用法也包括减慢"
+            found[layer, kind] += 1
+    assert found == Counter({("banks", "case"): 15, ("boss", "step"): 1})
+    k = "j_chem.u02.t06.s2"
+    boss = next(r["spec"] for r in _pack(JUNIOR, "boss") if r["spec"]["sub_kc_id"] == k)
+    st = next(
+        step
+        for part in (boss, boss["unseen_transfer"])
+        for step in part["steps"]
+        if "广义" in step["prompt_zh"]
+    )
+    assert "抑制剂" in st["why_zh"] and "催化剂加快" in st["why_zh"]
+    assert not any(word in st["hints"][0]["text_zh"] for word in ("加快", "减慢"))
+    for sp in _banks(JUNIOR):
+        for sc in sp["variant_pool"].get("scenarios", ()):
+            if "广义" in sc["sc"]:
+                assert "抑制剂" in sc["reason"] and "催化剂也可能减慢" not in sc["ok"]
+
+
+def test_air_volume_loss_controls_gas_balance_pressure_and_temperature():
+    variants = Counter()
+    for _, _, q, a in _chemistry_component_records(JUNIOR, "j_chem.u02.t02"):
+        if "250 mL" in q:
+            assert "五分之一" in q and "原温和原压" in q
+            assert a == f"{250//5} mL"
+            variants["estimate"] += 1
+        if a == "五分之一":
+            assert "氧气完全消耗" in q and "其他气体" in q and "气压" in q
+            variants["fraction"] += 1
+        if a == "21 mL":
+            assert "同温同压" in q and 100 - 79 == int(a.split()[0])
+            variants["measured"] += 1
+        if "逸出一部分" in q:
+            assert "没有空气漏入" in q and "偏大" in a
+            variants["escape"] += 1
+        if "冷却时外界空气漏入" in q:
+            assert "反应结束" in q and "偏小" in a
+            variants["entry"] += 1
+        if a == "反应前":
+            assert "相同压强" in q and "温度" in q
+            variants["read"] += 1
+    assert set(variants) == {
+        "estimate",
+        "fraction",
+        "measured",
+        "escape",
+        "entry",
+        "read",
+    }, variants
+    for tree in _pack(JUNIOR, "trees"):
+        k = tree["sub_kc_id"]
+        if k.startswith("j_chem.u02.t02.") and not k.endswith("s4"):
+            assert (
+                "进水量" in tree["misconception_index"]["jc_red_p_water_level_err"]["socratic_zh"]
+            )
+
+
+def test_oxygen_comparisons_do_not_give_away_the_property_or_the_method():
+    checks = Counter()
+    for _, _, q, a in _chemistry_component_records(JUNIOR, "j_chem.u02"):
+        if a == "燃烧":
+            assert "火星四射" in q and "哪一种进行得快" not in q
+            checks["rate"] += 1
+        if a == "氢气燃烧有1种产物":
+            assert "水" not in q and "点燃" in q
+            checks["product"] += 1
+        if a == "高锰酸钾法":
+            assert "常温" not in q and "二氧化锰" in q
+            checks["method"] += 1
+        if a == "先移导管":
+            assert "排水法" in q
+            checks["collection"] += 1
+        if a == "最终氧气体积":
+            assert "同温同压" in q and "充分反应" in q
+            checks["yield"] += 1
+        if a == "二氧化硫":
+            assert "产物" in q
+            checks["sulfur"] += 1
+    assert len(checks) == 6, checks
+    for sp in _all_chem_questions(JUNIOR):
+        if not sp["sub_kc_id"].startswith("j_chem.u02."):
+            continue
+        for case in sp["variant_pool"].get("scenarios", []):
+            for key in ("w1", "w2", "w3"):
+                assert not any(
+                    bait in case[key]
+                    for bait in (
+                        "过氧化氢常温法",
+                        "使氧气变成液体",
+                        "空气中没有水蒸气",
+                        "铁的元素种类",
+                    )
+                )
+
+
+def test_air_and_oxygen_items_match_physical_conditions_to_each_explanation():
+    notes = _chemistry_explanations(JUNIOR, "u02")
+    assert len(notes) == 157
+    for term, words in (
+        ("250 mL", ("五分之一", "50 mL", "200 mL")),
+        ("外界空气漏入", ("进水体积减小", "偏小")),
+        ("广义的催化剂", ("抑制剂", "加快")),
+        ("100 mL干燥空气", ("21 mL", "79 mL")),
+        ("液态空气分离制氧", ("氧分子", "物理变化")),
+        ("主要改变什么", ("过氧化氢", "理论产氧量")),
+        ("每克制氧剂", ("分母", "投入")),
+    ):
+        assert any(term in q and all(w in t for w in words) for q, t in notes.items()), term
+    for name, condition in (("KClO3", "加热"), ("H2O2", "二氧化锰"), ("KMnO4", "加热")):
+        assert any(
+            name in value and condition in value and r"\uparrow" in value
+            for value in notes.values()
+        )
+
+
+def _check_first_chemistry_clues(subject, unit):
+    """An L1 prompt follows the specific question even when neighboring prompts change."""
+    hints = {}
+
+    def add(k, stem, clue):
+        qs = [v.strip() for v in re.split("[①②③④]", stem)[1:]]
+        tips = [v.strip() for v in re.split("[①②③④]", clue)[1:]]
+        assert len(qs) == len(tips) >= 2, (k, stem, clue)
+        assert len(tips) == len(set(tips)), (k, tips)
+        for q, tip in zip(qs, tips, strict=True):
+            assert tip.endswith(("。", "？")) and len(tip) >= 8 and q != tip, (k, q, tip)
+            assert hints.setdefault(q, tip) == tip, (k, q, tip)
+
+    for sp in _all_chem_questions(subject):
+        k = sp["sub_kc_id"]
+        pool = sp["variant_pool"]
+        if not k.startswith(subject + "." + unit + ".") or not pool.get("scenarios"):
+            continue
+        for sc in pool["scenarios"]:
+            c = sc["clue"] if "clue" in sc else pool["params"]["clue_by_note"][0][sc["note"]]
+            add(k, sc["sc"], c)
+        tr = sp["unseen_transfer"]
+        add(k, tr["stem_zh"], tr["steps"][-1]["hints"][0]["prompt_zh"])
+    return hints
+
+
+def test_intro_laboratory_first_clues_follow_the_shuffled_pairings():
+    hints = _check_first_chemistry_clues(JUNIOR, "u01")
+    assert len(hints) == 128
+    for key, terms in (
+        ("用铜制作导线", ("导线", "热量")),
+        ("用金刚石划玻璃", ("划痕",)),
+        ("倒出液体后俯视读数", ("初读数", "终读数", "相减")),
+        ("物码放反，砝码", ("物体", "砝码", "游码")),
+        ("活塞可自由滑动", ("内外", "静止")),
+        ("另用带导管", ("运动方向", "水面")),
+    ):
+        assert any(key in q and all(term in tip for term in terms) for q, tip in hints.items()), key
+
+
+def test_air_reaction_hints_separate_rates_volumes_and_observations():
+    hints = _check_first_chemistry_clues(JUNIOR, "u02")
+    assert len(hints) == 157
+    for q, terms in (
+        ("气体温度仍高", ("空间", "水")),
+        ("每秒通过的气泡数", ("气泡", "体积")),
+        ("液态空气分离制氧", ("微粒", "新物质")),
+        ("观察仓内", ("每秒", "大小")),
+        ("回收固体后未干燥", ("称到", "湿")),
+        ("起初气泡多", ("最初", "累计")),
+    ):
+        assert any(
+            q in prompt and all(term in tip for term in terms) for prompt, tip in hints.items()
+        ), q
+
+
+def test_intro_property_distractors_compare_physical_explanations_without_revealing_evidence():
+    cases = {
+        "用金刚石划玻璃": ("韧性大", "断裂"),
+        "用铜制作导线": ("导热性", "热量"),
+        "铁能被加工成铁丝": ("硬度大", "刻划"),
+        "一缕白色的痕迹": ("蒸气", "散射"),
+        "白烟中悬浮的细小固体颗粒": ("炭黑", "黑色"),
+    }
+    seen = set()
+    for sp in _all_chem_questions(JUNIOR):
+        if not sp["sub_kc_id"].startswith(("j_chem.u01.", "j_chem.u02.")):
+            continue
+        if not sp["variant_pool"].get("scenarios"):
+            continue
+        tr = sp["unseen_transfer"]
+        step = tr["steps"][-1]
+        alternatives = [
+            text for key, text in step["options"].items() if key != step["expected_answer"]
+        ]
+        transfer = {
+            "sc": tr["stem_zh"],
+            "ok": tr["final_answer"],
+            "reason": tr["why_zh"],
+            "w1": alternatives[0],
+            "w2": alternatives[1],
+            "w3": alternatives[2],
+        }
+        for sc in [*sp["variant_pool"]["scenarios"], transfer]:
+            qs = re.split("[①②③④]", sc["sc"])[1:]
+            reasons = re.split("[①②③④]", sc["reason"])[1:]
+            for i, q in enumerate(qs):
+                if "灯丝" in q:
+                    assert "未生成新物质" not in q and "组成不变" not in q
+                for term, (negative, point) in cases.items():
+                    if term not in q:
+                        continue
+                    right = re.split("[①②③④]", sc["ok"])[i + 1].strip()
+                    offered = {re.split("[①②③④]", sc[f"w{n}"])[i + 1].strip() for n in range(1, 4)}
+                    assert offered - {right} == {negative}, (q, offered, right, negative)
+                    assert point in reasons[i], (q, reasons[i], point)
+                    seen.add(term)
+    assert seen == cases.keys(), (seen, cases.keys() - seen)
+
+
+def test_dispersion_classification_uses_particle_sizes_and_selective_permeability():
+    seen = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, "h_chem.u01.t01"):
+        if "淀粉胶体" in q and a == "淀粉胶体":
+            assert "侧面" in q and "光" in q
+            seen.add("light")
+        elif "液氧" in q:
+            assert "共存" in q and "只含" not in q and a == "汽化后有一种单质"
+            seen.add("phases")
+        elif "0.5 nm" in q:
+            assert "均" in q and "分散系" in q and a == "溶液"
+            seen.add("size")
+        elif "红褐色" in q and a == "停止加热":
+            assert "无沉淀" in q
+            seen.add("heating")
+        elif "氯化钾" in q and "半透膜" in q:
+            # Both K+ and Cl- can pass. Restrict the comparison to the options.
+            assert "所列" in q and "蒸馏水" in q and a == "氯离子"
+            seen.add("ions")
+    assert seen == {"light", "phases", "size", "heating", "ions"}
+
+
+def test_oxide_classification_and_conversion_conditions_exclude_competing_readings():
+    seen = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, "h_chem.u01"):
+        if "七氧化二锰" in q and a.startswith("七氧化二锰"):
+            assert "高锰酸" not in q and "酸性氧化物" in a
+            seen.add("Mn")
+        elif "二氧化硅" in q and a == "酸性氧化物":
+            assert "硅酸钠和水" in q
+            seen.add("Si")
+        elif "二氧化锰" in q and "碱性氧化物" in q:
+            assert "加热" in q and "浓盐酸" in q and "不能" in a
+            seen.add("Cl")
+        elif "三氧化硫" in q and "二氧化硫" in q and a in {"由+4升至+6", "硫的化合价升高"}:
+            assert all(t in q for t in ("加热", "催化剂", "氧气"))
+            assert "部分" in q or "可逆" in q
+            seen.add(a)
+        elif "碳酸钙" in q and "化合价" in q and a == "保持+4":
+            assert "高温" in q and "氧化钙" in q
+            seen.add("C")
+        elif "煅烧" in q and a == "不可":
+            assert "实际" in q and "生石灰" in q and "用一个反应表示" not in q
+            seen.add("Ca")
+        elif "硫酸锌" in q and a == "一步":
+            assert "直接" not in q and "稀硫酸" in q
+            seen.add("Zn")
+    assert seen == {"Mn", "Si", "Cl", "由+4升至+6", "硫的化合价升高", "C", "Ca", "Zn"}
+
+
+def test_bisulfate_dissociation_distinguishes_the_melt_from_the_aqueous_approximation():
+    topic = "h_chem.u01.t03"
+    k = topic + ".s3"
+    seen = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, topic):
+        if "硫酸氢钠" in q:
+            if "熔融" in q:
+                assert "忽略受热分解" in q and "模型" in q
+                assert a == ("熔融时保留该氢原子" if "是否" in q else "硫酸氢根")
+            else:
+                assert "稀水溶液" in q and "完全电离近似" in q and a == "硫酸根"
+            seen.add(a)
+        if "碳酸氢根" in q and "进一步电离" in q:
+            assert "水中" in q and a == "继续电离用可逆符号"
+            seen.add(a)
+    assert seen == {"硫酸根", "硫酸氢根", "熔融时保留该氢原子", "继续电离用可逆符号"}
+    for row in _pack(HIGH, "variants"):
+        s = row["spec"]
+        if not s["sub_kc_id"].startswith(topic + "."):
+            continue
+        p = s["variant_pool"].get("params", {})
+        if "review_by_follow" in p:
+            for q, wrong in zip(
+                p["review_by_follow"][0], p["alternative_by_follow"][0], strict=True
+            ):
+                if "硫酸氢钠" in q and "稀水溶液" in q:
+                    assert wrong == "硫酸氢根"
+    note = next(row for row in _pack(HIGH, "feynman") if row["sub_kc_id"] == k)
+    assert "受热分解" in note["intuition_30s_zh"] and "平衡" in note["boundary_counterexample_zh"]
+    cue = offline_tutor_store.get_misconception_branch(k, "hc_electrolyte_self_ion")["socratic_zh"]
+    assert "熔融" in cue and "稀水溶液" in cue
+
+
+def test_hydrosulfide_conjugate_base_is_not_a_claim_of_complete_aqueous_conversion():
+    k = "h_chem.u01.t07.s3"
+    unit = _read(ATLAS / "subjects" / HIGH / "units" / "u01.json")
+    entry = next(v for v in unit["sub_kcs"] if v["sub_kc_id"] == k)
+    assert "均互斥" not in entry["name_zh"]
+    note = next(row for row in _pack(HIGH, "feynman") if row["sub_kc_id"] == k)
+    assert entry["name_zh"] == note["name_zh"]
+    assert "很弱" in note["intuition_30s_zh"]
+    found = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, "h_chem.u01.t07"):
+        if "硫氢根" in q:
+            if a == "硫化氢":
+                assert "稀盐酸" in q and "氧化还原" in q
+            else:
+                assert "形式上" in q and "失去一个质子" in q and "容易" not in q
+                assert a == "硫氢根转化为硫离子"
+            found.add(a)
+        if a == "二氧化硫":
+            assert "稀盐酸" in q
+            found.add(a)
+            if "+4价" in q:
+                found.add("valence")
+    assert found == {"硫化氢", "硫氢根转化为硫离子", "二氧化硫", "valence"}
+    cue = offline_tutor_store.get_misconception_branch(k, "hc_acid_salt_ratio_err")["socratic_zh"]
+    assert "化合价" in cue and "大量转化" in cue
+
+
+def test_gold_foil_deflection_separates_the_diffuse_and_nuclear_models():
+    seen = set()
+    for _, _, q, answer in _chemistry_component_records(JUNIOR, "j_chem.u03"):
+        assert "原子内部处处密实" not in q and "方向不变" not in q, q
+        if "金原子的正电荷" in q:
+            assert all(v in q for v in ("均匀分散", "大角度偏转", "实测值"))
+            assert answer == "小得多"
+            seen.add("diffuse")
+        elif "α粒子" in q and "弹回" in q:
+            assert "多数" in q and "极少数" in q
+            seen.add(answer)
+        elif "α粒子" in q and "排斥" in q:
+            assert "带正电" in q and answer == "原子核带正电"
+            seen.add("charge")
+    assert seen == {"diffuse", "charge", "很小", "很小的区域"}
+
+
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_numeric_feedback_bridges_refer_to_science_or_arithmetic(subject):
+    """Inspect the learner's immediate feedback as well as the offline question."""
+    expected = {
+        "j_chem.u05.t04.s1": {"hc_atom_not_balanced": "原子总数"},
+        "h_chem.u02.t07.s3": {"jc_quant_ratio_unit_err": "基准"},
+        "h_chem.u03.t05.s2": {
+            "hc_nuclide_mass_num_err": "阳离子",
+            "jc_electron_shell_rule_err": "最外层",
+        },
+        "h_chem.u05.t01.s2": {
+            "hc_bond_energy_sign_swap": "断键",
+            "hc_hess_law_rev_sign": "目标方程",
+        },
+        "h_chem.u07.t03.s1": {"hc_ph_mix_no_neutralize": "OH"},
+        "h_chem.u07.t03.s4": {"hc_ph_mix_no_neutralize": "酸碱混合"},
+        "h_chem.u07.t08.s1": {"hc_hydrolysis_ion_order": "多价离子"},
+        "h_chem.u07.t08.s2": {"hc_conc_dilute_vol_mix": "体积"},
+        "h_chem.u07.t08.s3": {"hc_conc_dilute_vol_mix": "体积"},
+    }
+    off_topic = re.compile(r"求导|导数|(?<!体)积分|换元|定义域|端点开闭|根号非负|\\varphi|du=")
+    checked = Counter()
+    for sp in _banks(subject):
+        k = sp["sub_kc_id"]
+        routes = expected.get(k, {})
+        for part in (sp, sp["unseen_transfer"]):
+            labels = set()
+            for st in part["steps"]:
+                if st["answer_type"] != "numeric":
+                    continue
+                for code in set(st["distractor_misconceptions"].values()):
+                    meta = validate_misconception_metadata(code, context_id=k)
+                    bridge = meta["bridge_zh"]
+                    assert bridge and not off_topic.search(bridge), (k, code, bridge)
+                    if code in routes:
+                        assert routes[code] in bridge, (k, code, bridge)
+                        labels.add(code)
+            assert labels == routes.keys(), (k, labels, routes)
+            if routes:
+                checked[k] += 1
+    assert checked == Counter({k: 2 for k in expected if k.startswith(subject + ".")})
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
@@ -2424,6 +3894,8 @@ def _check_exercise(review, layer, k, data, holdout):
         if step["answer_type"] == "numeric" and "保留两位小数" in stem:
             assert set(expected_codes) == set(list(codes)[:3]), k
             expected_codes = _decimal_misconceptions(expected_codes)
+        elif k == "h_chem.u05.t01.s2" and step["answer_type"] == "numeric":
+            expected_codes = _signed_energy_mistakes(expected_codes)
         assert expected_codes == codes, k
         if options:
             assert {e["answer_value"]: e["text_zh"] for e in eedi} == options, k
@@ -2748,6 +4220,7 @@ def test_offline_coaching_replies_are_keyed_and_not_worked_transfer_answers(subj
             used.add(text)
         for code, branch in tree["misconception_index"].items():
             question = branch["socratic_zh"]
+            validate_misconception_metadata(code, context_id=k)
             _ask(k, "misconception", question, code=code)
             assert question.endswith("？"), (k, code, question)
             if code in primary:
@@ -3122,7 +4595,7 @@ def _check_grading(exercise, binding, *, seed):
                     unit_suffix=step.unit_suffix,
                 )
                 assert result.is_correct == (letter == key), (k, step.step_id, answer, key, result)
-                if options:
+                if options or step.answer_type == "numeric":
                     assert result.misconception_code == errors.get(letter, ""), (k, letter, result)
     assert shown.final_answer == correct, k
     if options:
@@ -3759,6 +5232,49 @@ def test_twenty_seed_full_symbolic_no_exemptions(subject):
 def test_reaction_verifier_rejects_bad_atoms_charge_conditions_and_notation(error):
     with pytest.raises(AssertionError):
         _verify_notation(error)
+
+
+def test_chloride_notation_distinguishes_ions_from_electrode_products():
+    for metal in ("Mg", "Cu"):
+        salt = metal + "Cl2"
+        ions = metal + "^2+ + 2Cl-"
+        products = metal + " + Cl2↑"
+        _verify_notation(salt + " → " + ions)
+        _verify_notation(salt + "(aq) → " + ions)
+        _verify_notation(salt + "(l) —通电→ " + products)
+        for invalid in (
+            salt + " ⇌ " + ions,
+            salt + " —通电→ " + ions,
+            salt + "(l) → " + products,
+            salt + "(l) —加热→ " + products,
+            salt + "(l) —通电→ " + metal + " + Cl2",
+        ):
+            with pytest.raises(AssertionError):
+                _verify_notation(invalid)
+    _verify_notation(r"\ce{ MgCl2 -> Mg^2+ + 2Cl- }")
+    _verify_notation(r"\ce{ MgCl2(l) } \xrightarrow{\text{通电}} \ce{ Mg + Cl2 }\uparrow")
+    with pytest.raises(AssertionError):
+        _verify_notation("MgCl₂(aq) —通电→ Mg + Cl₂↑")
+
+
+def test_bicarbonate_notation_separates_dissociation_equilibrium_and_decomposition():
+    for good in (
+        r"\ce{ NaHCO3 -> Na+ + HCO3- }",
+        r"\ce{ HCO3- <=> H+ + CO3^2- }",
+        r"\ce{ HCO3- + H2O <=> H2CO3 + OH- }",
+        r"\ce{ 2NaHCO3 } \xrightarrow{\text{加热}} \ce{ Na2CO3 + H2O + CO2 }\uparrow",
+    ):
+        _verify_notation(good)
+    for bad in (
+        "NaHCO₃ —加热→ Na⁺ + HCO₃⁻",
+        "NaHCO₃ ⇌ Na⁺ + HCO₃⁻",
+        "NaHCO₃ → Na⁺ + H⁺ + CO₃²⁻",
+        "HCO₃⁻ → H⁺ + CO₃²⁻",
+        "2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑",
+        "2NaHCO₃ —加热→ Na₂CO₃ + H₂O + CO₂",
+    ):
+        with pytest.raises(AssertionError):
+            _verify_notation(bad)
 
 
 def test_reaction_parser_counts_groups_hydrates_and_electrons():

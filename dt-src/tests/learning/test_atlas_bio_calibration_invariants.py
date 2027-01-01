@@ -39,6 +39,7 @@ from deeptutor.learning.atlas.invariants import (
 )
 from deeptutor.learning.atlas.kc_templates.h_bio import TEMPLATES
 from deeptutor.learning.atlas.quality_gate import run_quality_gate
+from deeptutor.learning.atlas.validator import validate_misconception_metadata
 from deeptutor.learning.whiteboard_compiler import compile_whiteboard_deck
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.step_scaffold_runtime import (
@@ -580,7 +581,7 @@ def _transcription(sequence):
 def _chain_extension(template):
     assert set(template) == {3, 5}
     daughter = template[::-1]
-    return f"3′端、向{'右' if daughter.index(3) == 1 else '左'}"
+    return f"3′端、向{'右' if daughter.index(3)==1 else '左'}"
 
 
 def _template_oracle(code, sp, unseen):
@@ -717,7 +718,7 @@ def _shared_diagnostic_oracle(item):
         return
     elif check == "check_peptide_stoich":
         total, chains = numbers
-        assert a == f"均为 {total - chains}"
+        assert a == f"均为 {total-chains}"
         return
     elif check == "check_epistasis_and_linkage":
         ratio = re.search(r"\$(\d+(?::\d+)+)\$", q)[1]
@@ -748,7 +749,7 @@ def _shared_diagnostic_oracle(item):
         assert "C₃ 上升" in a and "C₅ 下降" in a
         return
     elif check == "check_trophic_energy_bounds":
-        assert a == f"{numbers[-1] / F(1, 5) ** 2} kJ"
+        assert a == f"{numbers[-1]/F(1,5)**2} kJ"
         return
     elif check == "check_pcr_cycles_and_primer":
         n = numbers[-1]
@@ -1080,15 +1081,24 @@ def test_cartesian_choices_and_worked_transfer_alignment(layer):
         ut = _normalize_raw_transfer_entry(transfer, atlas_kc_id=kid, subject_id="h_bio")
         assert ut is not None
         _aligned(ut)
+        main = [step for step in s["steps"] if step["step_id"] != "s_matrix_blank"]
+        conclusion_step = main[-1]
+        numeric = s["variant_pool"]["mode"] == "cartesian"
+        if numeric:
+            assert conclusion_step["answer_type"] == "numeric"
+            assert conclusion_step["expected_answer"] == "{ok}"
+            assert "{ok}" in conclusion_step["action_zh"] == s["concept_rubric"][1]["point_zh"]
+        else:
+            assert conclusion_step["answer_type"] == "choice"
+            assert conclusion_step["action_zh"] == "{reason}因此选择“{ok}”。"
         for env, _, valid, _ in _enumerate_full_variant_envs(s["variant_pool"])[0]:
             assert valid
             values = [str(env[k]) for k in ("ok", "w1", "w2", "w3")]
             _answers(values, values[0])
             assert not is_bare_letter_answer(values[0])
-            if "follow" in env:
+            if not numeric:
                 _answers([env["affirm"], env["alternate"]], env["affirm"])
-                main = [step for step in s["steps"] if step["step_id"] != "s_matrix_blank"]
-            assert main[-1]["action_zh"] == "{reason}因此选择“{ok}”。"
+                assert env["follow"] and env["reason"]
             count += 1
         reasons = {sc["sc"]: sc["reason"] for sc in s["variant_pool"].get("scenarios", [])}
         for seed in range(N_SEEDS):
@@ -1173,6 +1183,7 @@ def test_catalog_topic_tree_and_compiled_frame_links():
         for step_id, branch in tr["step_branch_index"].items():
             assert offline_tutor_store.get_step_branch(k, step_id) == branch
         for misc, branch in tr["misconception_index"].items():
+            validate_misconception_metadata(misc, context_id=k)
             assert offline_tutor_store.get_misconception_branch(k, misc) == branch
         assert set(tr["misconception_index"]) == {p["code"] for p in lesson["top3_pitfalls_zh"]}
         assert set(meta["misconception_codes"]) <= set(tr["misconception_index"])
@@ -1352,8 +1363,8 @@ def test_kit_controls_numbers_and_graphs():
             readings_n = readings(state)
             assert readings_n["dp-total"] == f"双链总数 {2**n}"
             if mode == "pcr":
-                assert readings_n["dp-class"] == f"目标长度双链 {_length_classes(n)[2, 2]}"
-                assert readings_n["dp-sum"] == f"累计引物 {2 * (2**n - 1)} 条"
+                assert readings_n["dp-class"] == f"目标长度双链 {_length_classes(n)[2,2]}"
+                assert readings_n["dp-sum"] == f"累计引物 {2*(2**n-1)} 条"
             else:
                 assert readings_n["dp-sum"].endswith(str(F(1, 2**n)))
                 assert readings_n["dp-class"].endswith(str(_fraction(_copy_labels(n), (1, 0))))
@@ -1396,7 +1407,7 @@ def test_kit_controls_numbers_and_graphs():
     for k, state in zip([200, 600, 850], curves, strict=True):
         vals = readings(state)
         assert vals["pef-k1"].endswith(str(k // 2))
-        assert vals["pef-k2"].split()[1] == f"{0.6 * k / 4:.1f}"
+        assert vals["pef-k2"].split()[1] == f"{0.6*k/4:.1f}"
         assert "20.3 kJ" in vals["pef-k3"]
     transport = states("membrane_transport_enzyme", {}, [("bte-atp", v) for v in ("true", "false")])
     a, b = [readings(s)["bte-k1"].rsplit(" / ", 1) for s in transport]
@@ -2519,7 +2530,7 @@ def test_offline_examples_use_the_same_denominator_they_describe():
         text = boundary(code, spoken=False)
         chromosomes, dna, sisters = _division(1)[stage]
         assert f"{chromosomes}n条染色体、{sisters}条染色单体和{dna}n个核DNA分子" in text
-    assert f"两极各得{_division(1)['M_ana'][0] // 2}n条染色体" in boundary("04041", False)
+    assert f"两极各得{_division(1)['M_ana'][0]//2}n条染色体" in boundary("04041", False)
     curve = boards["h_bio.u04.t04"]["formula_anatomy_card"]["hero_formula_latex"]
     for phase, part in zip(("S_end", "M_ana"), curve.split(r"\to"), strict=True):
         assert tuple(map(int, re.findall(r"\d+", part))) == _division(1)[phase]
@@ -3163,11 +3174,11 @@ def test_auxin_effect_uses_the_concurrent_control_even_below_peak():
         if len(mm) == 2:
             treated, control = mm
             assert 0 < treated < control and facts[q] == "抑制" and alternatives[q] == {"促进"}
-            assert f"少{control - treated} mm" in why[q]
+            assert f"少{control-treated} mm" in why[q]
         else:
             control, peak, treated = mm
             assert control < treated < peak and facts[q] == "不能" and alternatives[q] == {"能"}
-            assert f"多{treated - control} mm" in why[q] and "促进程度减弱" in why[q]
+            assert f"多{treated-control} mm" in why[q] and "促进程度减弱" in why[q]
     question = offline_tutor_store.get_misconception_branch(
         "h_bio.u09.t06.s2", "hb_auxin_high_inhib_vs_low_prom"
     )["socratic_zh"]
@@ -3226,12 +3237,1321 @@ def test_oxygen_diffusion_endpoints_do_not_relocate_the_respiratory_chain():
     facts, options, why = _scenario_choices()
     for start, layers in (("细胞质基质", 2), ("组织液", 3)):
         (q,) = [q for q in facts if q.startswith(f"氧分子从{start}") and "线粒体基质" in q]
-        assert facts[q] == f"{layers}层" and options[q] == {f"{layers * 2}层"}
-        assert f"{layers}层生物膜" in why[q] and f"{layers * 2}层磷脂分子" in why[q]
+        assert facts[q] == f"{layers}层" and options[q] == {f"{layers*2}层"}
+        assert f"{layers}层生物膜" in why[q] and f"{layers*2}层磷脂分子" in why[q]
         assert "外膜" in why[q] and "内膜" in why[q] and "氧" in why[q]
         assert "不表示" in why[q] or "不能由扩散终点" in why[q]
     card = offline_tutor_store.get_feynman_card("h_bio.u08.t02.s3")
     assert "2层生物膜" in card["why_invent_zh"] and "4层磷脂分子" in card["why_invent_zh"]
+
+
+def _check_bio_numeric_paths(k, oracle):
+    """Check every parameter combination, then grade a shuffled instance of each form."""
+    counts = Counter()
+    binding = get_atlas_registry().get_kc(k).verifier_binding
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            if sp["sub_kc_id"] != k:
+                continue
+            raw = sp["steps"][-1]
+            if raw["answer_type"] != "numeric":
+                continue
+            assert raw["expected_answer"] == "{ok}" and raw["prompt_zh"] == sp["stem_zh_template"]
+            assert (
+                raw["action_zh"]
+                == sp["concept_rubric"][1]["point_zh"]
+                == raw["hints"][2]["text_zh"]
+            )
+            codes = raw["distractor_misconceptions"]
+            for options, field in ((sp["eedi_choices"], "text_zh"), (sp["final_options"], "text")):
+                assert {
+                    o[field]: o["misconception_code"]
+                    for o in options
+                    if o.get("misconception_code")
+                } == codes
+            for params, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+                assert valid, error
+                correct, errors = oracle(layer, SimpleNamespace(**params))
+                assert params["ok"] == correct and correct not in errors
+                assert len(errors) == len(codes) == 3
+                assert {params[slot[1:-1]]: code for slot, code in codes.items()} == errors, (
+                    k,
+                    params,
+                    codes,
+                )
+                counts[layer] += 1
+            for seed in (1, 7, 19):
+                shown, _ = _prepare_problem_spec(_sample(row, seed), seed=seed)
+                step = shown.steps[-1]
+                assert step.answer_type == "numeric"
+                assert set(step.distractor_misconceptions.values()) == set(codes.values())
+                for value, code in [
+                    (step.expected_answer, ""),
+                    *step.distractor_misconceptions.items(),
+                ]:
+                    grade = _grade_step_answer(
+                        expected_answer=step.expected_answer,
+                        user_answer=value,
+                        answer_type=step.answer_type,
+                        options=step.options,
+                        distractor_misconceptions=step.distractor_misconceptions,
+                        step_checker=step.checker,
+                        kc_default_checker=binding["checker"],
+                        kc_default_plugin=binding["plugin"],
+                        subject_id=shown.subject_id,
+                        prompt_zh=step.prompt_zh,
+                        language="zh",
+                    )
+                    assert grade.is_correct == (not code) and grade.misconception_code == code, (
+                        k,
+                        value,
+                        grade,
+                    )
+    return counts
+
+
+def test_carbon_fixation_balances_count_only_the_unreduced_product():
+    k = "h_bio.u03.t07.s1"
+    carbon = "hb_photo_o2_source_isotope_err"
+    direction = "hb_photo_c3_c5_shift_err"
+    omitted = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            made = (5 + 1) * p.fixed // 3
+            return made - p.used, {
+                made + p.used: direction,
+                made: omitted,
+                p.fixed - p.used: carbon,
+            }
+        made = p.rise + p.reduced
+        return made * 3 // (5 + 1), {
+            made: carbon,
+            (p.reduced - p.rise) // 2: direction,
+            p.reduced // 2: omitted,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=63, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        step = sp["steps"][-1]
+        assert "还原前" in step["prompt_zh"] or "尚未被还原" in step["prompt_zh"]
+        assert "消耗" in step["why_zh"] and step["hints"][1]["sub_expected"] == "相等"
+    for code, word in [(carbon, "五碳受体"), (direction, "倒推生成量"), (omitted, "漏掉")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+
+
+def test_light_and_carbon_reactions_keep_energy_and_reducing_power_distinct():
+    facts, wrong, why = _scenario_choices()
+    k = "h_bio.u03.t07.s1"
+    raw = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = raw["unseen_transfer"]["steps"][-1]
+    coupling = transfer["prompt_zh"]
+    assert not re.search(r"ATP|NADPH", transfer["hints"][0]["text_zh"])
+    assert "能量和还原力分别" in coupling
+    (coenzyme,) = [q for q in facts if "供三碳化合物还原使用的还原型辅酶" in q]
+    (adp,) = [q for q in facts if "可再次用于光合磷酸化" in q]
+    membrane = "叶绿体中直接吸收光能并进行水光解的结构是什么？"
+    stroma = "菠菜叶肉细胞的卡尔文循环中固定二氧化碳的场所在哪里？"
+    water = "水在光反应中分解，释放哪种气体？"
+    assert facts[membrane] == "类囊体薄膜" and facts[stroma] == "叶绿体基质"
+    assert facts[water] == "氧气" and all("光系统Ⅱ" in why[q] for q in (water, membrane))
+    assert facts[adp] == "ADP" and wrong[adp] == {"AMP"} and "无机磷酸" in why[adp]
+    assert facts[coenzyme] == "NADPH" and wrong[coenzyme] == {"NADH"}
+    assert all(w in why[coenzyme] for w in ("辅酶Ⅰ", "辅酶Ⅱ", "还原力", "NADH"))
+    assert facts[coupling] == "ATP和NADPH"
+    assert all(
+        s in why[coupling] for s in ("ATP提供能量", "NADPH提供还原力", "NADH", "ADP", "氧气")
+    )
+    expected = {"ATP和氧气": "氧气", "ADP和NADPH": "ADP", "ATP和NADH": "辅酶"}
+    assert wrong[coupling] == set(expected)
+    seen = Counter()
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            for part in (sp, sp["unseen_transfer"]):
+                for st in part["steps"]:
+                    prompt = st["prompt_zh"]
+                    questions = (
+                        [sc["sc"] for sc in sp["variant_pool"].get("scenarios", ())]
+                        if prompt == "{sc}"
+                        else [prompt]
+                    )
+                    for q in (coupling, coenzyme, adp, stroma, membrane, water):
+                        if any(q in p for p in questions):
+                            seen[layer] += 1
+                            h = st["hints"][0]
+                            assert h["text_zh"] == h["prompt_zh"]
+                            assert facts[q] not in re.sub(r"\s+", "", h["text_zh"]), (q, h)
+                    if prompt == coupling:
+                        for key, code in st["distractor_misconceptions"].items():
+                            marker = expected[st["options"][key]]
+                            assert (
+                                marker
+                                in offline_tutor_store.get_misconception_branch(st["kc_id"], code)[
+                                    "socratic_zh"
+                                ]
+                            )
+    assert seen["banks"] == 3 and min(seen["variants"], seen["boss"]) >= 10
+
+
+def test_photosynthesis_tracers_separate_oxygen_origin_from_carbon_destination():
+    facts, options, reasons = _scenario_choices()
+    (carbon,) = [q for q in facts if q.startswith("卡尔文研究小球藻光合作用时")]
+    (pair,) = [q for q in facts if "只有第一组最初放出的氧气" in q]
+    (other,) = [
+        q for q in facts if q.startswith("两组的材料、光照和二氧化碳供应相同，甲组只标记水")
+    ]
+    hill = "希尔反应说明离体叶绿体放氧能否与二氧化碳固定分开？"
+    assert facts[carbon] == "3个" and "碳十四" in carbon and "整个产物" in reasons[carbon]
+    assert facts[hill] == "可以分开" and "示踪" in reasons[hill]
+    for q in (pair, other):
+        assert "氧交换" in q and "氧来自水" in facts[q]
+        assert all(w in reasons[q] for w in ("糖", "光照"))
+    assert options[pair] == {"释放的氧气来自二氧化碳", "放氧与碳固定必须同步", "糖中的氧全都来自水"}
+    assert options[other] == {
+        "光合放出的氧来自二氧化碳",
+        "在黑暗中也能持续光合放氧",
+        "二氧化碳未参与糖的形成",
+    }
+    k = "h_bio.u03.t07.s2"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    st = sp["unseen_transfer"]["steps"][-1]
+    assert st["prompt_zh"] == other and "氧来自水" not in st["hints"][0]["text_zh"]
+    for key, marker in [("B", "二氧化碳中的氧"), ("C", "黑暗"), ("D", "碳进入糖")]:
+        tag = st["distractor_misconceptions"][key]
+        assert marker in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+    scenario = next(sc for sc in sp["variant_pool"]["scenarios"] if sc["sc"] == pair)
+    dynamic = sp["steps"][-1]
+    for key, tag in dynamic["distractor_misconceptions"].items():
+        wrong = scenario[dynamic["options"][key][1:-1]]
+        marker = {
+            "释放的氧气来自二氧化碳": "二氧化碳中的氧",
+            "放氧与碳固定必须同步": "同步",
+            "糖中的氧全都来自水": "糖中氧",
+        }[wrong]
+        assert marker in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+    card = offline_tutor_store.get_feynman_card(k)
+    assert carbon in card["why_invent_zh"] and reasons[carbon] in card["why_invent_zh"]
+
+
+def test_short_photosynthetic_shifts_follow_separate_formation_and_use_rates():
+    facts, wrong, reasons = _scenario_choices()
+
+    def pick(fragment):
+        (q,) = [q for q in facts if fragment in q]
+        return q
+
+    first = pick("哪一环节首先受到直接影响")
+    light = pick("稳态叶片在二氧化碳充足时突然停止光照")
+    carbon = pick("骤减并限制固定")
+    acceptor = pick("五碳受体再生减慢而固定速率暂未明显改变")
+    pair = pick("甲组仅突然遮光")
+    assert facts[first] == "光反应供给ATP和NADPH"
+    assert wrong[first] == {
+        "碳反应利用ATP再生五碳受体",
+        "碳反应利用NADPH还原三碳产物",
+        "五碳受体结合二氧化碳",
+    }
+    assert "暂" in light and "暂" in carbon and "暂" in acceptor and "短时" in pair
+
+    # At steady state one fixation consumes one acceptor and supplies two products.
+    # Vary just one of the two rates, keeping the opposing rate at its former value.
+    def change(formation, consumption):
+        assert formation != consumption
+        return "增加" if formation > consumption else "减少"
+
+    for slower, normal in ((1, 2), (3, 5), (7, 8)):
+        assert facts[light] == change(2 * normal, 2 * slower)
+        assert facts[carbon] == change(2 * slower, 2 * normal)
+        a = change(slower, normal)
+        b = change(normal, slower)
+        short = {"减少": "降", "增加": "升"}
+        assert facts[acceptor] == a
+        assert facts[pair] == f"甲{short[a]}乙{short[b]}"
+    assert all(t in reasons[pair] for t in ("甲组再生先减慢", "乙组固定先减慢", "新稳态"))
+    k = "h_bio.u03.t07.s3"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = sp["unseen_transfer"]["steps"][-1]
+    assert transfer["prompt_zh"] == pair
+    assert "ATP" not in sp["steps"][0]["hints"][0]["text_zh"]
+    assert all(t not in transfer["hints"][0]["text_zh"] for t in ("增加", "减少", "上升", "下降"))
+    markers = {"两组均降": "乙组固定", "两组均升": "甲组光能", "甲升乙降": "颠倒"}
+    for key, tag in transfer["distractor_misconceptions"].items():
+        marker = markers[transfer["options"][key]]
+        assert marker in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
+def test_short_term_carbon_pools_diagnose_the_signed_change_and_coefficient():
+    k = "h_bio.u03.t07.s3"
+    direction = "hb_photo_c3_c5_shift_err"
+    cause = "hb_concept_wording_causal_gap"
+    over = "hb_exp_conclusion_overreach"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            made = p.fixed * (1 + 5) // 3
+            return p.start + made, {
+                p.start - made: direction,
+                p.start + p.fixed: cause,
+                p.start + 3 * p.fixed: over,
+            }
+        return p.start + p.regen - p.fix, {
+            p.start + p.fix - p.regen: direction,
+            p.start - p.fix: cause,
+            p.start + p.regen: over,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=63, variants=120)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        for env, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            wrong = [env[f"w{i}"] for i in range(1, 4)]
+            assert min(wrong) < env["ok"] < max(wrong)
+        st = sp["steps"][-1]
+        assert "起始量" in st["hints"][0]["text_zh"]
+        assert ("三碳产物" if layer == "banks" else "再生") in st["action_zh"]
+    for tag, terms in [
+        (direction, ("末态", "差值")),
+        (cause, ("几个三碳", "补回")),
+        (over, ("碳原子数", "只加再生量")),
+    ]:
+        question = offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+        assert all(term in question for term in terms)
+
+
+def test_carbon_records_support_a_limiting_step_without_identifying_a_unique_cause():
+    facts, wrong, why = _scenario_choices()
+
+    def pick(term):
+        (q,) = [q for q in facts if term in q]
+        return q
+
+    light = pick("哪一片叶会因还原力")
+    supply = pick("哪一片叶的五碳受体会因消耗")
+    assert facts[light] == "乙叶" and facts[supply] == "甲叶"
+    assert light.split("哪一片叶")[0] == supply.split("哪一片叶")[0]
+    stable = pick("只有生成与还原消耗两项收支")
+    assert facts[stable] == "相等" and wrong[stable] == {"生成速率更大"}
+    assert "大于零" in why[stable]
+    evidence = pick("只根据这两项记录能否唯一认定")
+    assert facts[evidence] == "不能唯一认定" and "还原过程本身受阻" in why[evidence]
+    treatment = pick("若只有一个环节先受限")
+    assert facts[treatment] == "五碳受体与二氧化碳结合" and "反而会积累" in why[treatment]
+    assert facts[pick("气孔部分关闭使叶内二氧化碳浓度降至")] == "二氧化碳固定"
+    assert facts[pick("固定生成三碳产物的速率最先")] == "降低"
+    k = "h_bio.u03.t07.s4"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = sp["unseen_transfer"]["steps"][-1]
+    assert transfer["prompt_zh"] == treatment
+    for key, word in [("A", "光反应"), ("B", "还原过程"), ("D", "再生")]:
+        assert (
+            word
+            in offline_tutor_store.get_misconception_branch(
+                k, transfer["distractor_misconceptions"][key]
+            )["socratic_zh"]
+        )
+    card = offline_tutor_store.get_feynman_card(k)
+    assert evidence in str(card) and why[evidence] in str(card)
+
+
+def test_net_exchange_uses_one_respiratory_term_for_the_same_interval():
+    facts, errors, reasons = _scenario_choices()
+
+    def unique(prefix):
+        (q,) = [q for q in facts if q.startswith(prefix)]
+        return q
+
+    co2 = unique("一片叶在光下每小时净吸收五毫克")
+    o2 = unique("一株植物在光下一小时对外净释放9")
+    comparison = unique("同一叶片在相同温度下分别测量明暗")
+    series = unique("一片叶在光下每小时净吸收6毫克二氧化碳，在黑暗中")
+    assert facts[co2] == f"{(5+3)*3}毫克"
+    assert errors[co2] == {f"{x*3}毫克" for x in (5, 5 - 3, 5 + 2 * 3)}
+    assert facts[o2] == str(9 + 3) and errors[o2] == {str(x) for x in (9, 9 - 3, 9 + 2 * 3)}
+    assert facts[comparison] == "两者近似相等" and errors[comparison] == {"光下呼吸更快"}
+    assert facts[series] == f"{6*2-2}毫克" and "无需假定" in reasons[series]
+    assert "时段" in o2 and "三小时" in co2
+    k = "h_bio.u03.t08.s1"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == co2]
+    targets = [
+        {"全天净吸收量": "全天", "总固定量": "净交换量", "呼吸释放量": "仅靠呼吸"},
+        {"15毫克": "漏掉", "6毫克": "再减一次", "33毫克": "重复计算"},
+        {"9": "漏掉", "6": "再减一次", "15": "重复计算"},
+    ]
+    for st, labels in zip([*sp["steps"], sp["unseen_transfer"]["steps"][-1]], targets, strict=True):
+        hint = st["hints"][0]["text_zh"]
+        assert "明暗呼吸近似相等" not in hint and "求总量时把" not in hint
+        for idx, code in st["distractor_misconceptions"].items():
+            wrong = st["options"][idx].format(**sc)
+            assert (
+                labels[wrong]
+                in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    assert "补回一次" in reasons[co2] and "补回一次" in reasons[o2]
+
+
+def test_light_hours_recover_respired_carbon_once_without_adding_dark_fixation():
+    k = "h_bio.u03.t08.s2"
+    gross = "hb_net_vs_gross_photo"
+    resp = "hb_resp_co2_o2_ratio"
+    duplicate = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            return p.net + p.resp, {
+                p.net - p.resp: gross,
+                p.net: resp,
+                p.net + 2 * p.resp: duplicate,
+            }
+        produced = 3 * p.net + 3 * p.resp
+        return produced, {
+            4 * (p.net + p.resp): duplicate,
+            3 * p.net: resp,
+            3 * p.net - p.resp: gross,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=65, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        step = sp["steps"][-1]
+        assert all(x in step["prompt_zh"] for x in ("明暗呼吸速率相等", "黑暗中无固定"))
+        assert "葡萄糖" not in step["why_zh"]
+        assert ("每平方分米每小时" if layer == "banks" else "3小时") in step["action_zh"]
+        if layer == "banks":
+            first = sp["steps"][0]
+            assert {
+                first["options"][x]: c for x, c in first["distractor_misconceptions"].items()
+            } == {
+                "加上同期呼吸耗氧量": resp,
+                "减去同期呼吸释放量": gross,
+                "加上两倍呼吸释放量": duplicate,
+            }
+            final = sp["unseen_transfer"]["steps"][-1]
+            assert {
+                int(final["options"][x]): c for x, c in final["distractor_misconceptions"].items()
+            } == {24 + 3: resp, 24 + 2 * 3 * 2: duplicate, 24 - 2 * 3: gross}
+            assert "暗呼吸速率" in final["hints"][1]["prompt_zh"]
+    for tag, word in [(gross, "再减一次"), (resp, "耗氧质量"), (duplicate, "重复加回")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
+def test_paired_light_dark_readings_distinguish_endpoint_change_and_rate():
+    k = "h_bio.u03.t08.s3"
+    gross = "hb_net_vs_gross_photo"
+    half = "hb_half_leaf_dark_light_calc"
+    unit = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            assert p.dark < p.start < p.light
+            return F(p.light - p.dark, 2), {
+                F(p.light - p.start, 2): gross,
+                p.light - p.dark: unit,
+                F(p.light, 2): half,
+            }
+        return p.light + p.dark, {
+            p.light - p.dark: half,
+            p.light: gross,
+            2 * (p.light + p.dark): unit,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=56, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        st = sp["steps"][-1]
+        assert "黑瓶" in sp["steps"][0]["hints"][1]["prompt_zh"]
+        assert "耗氧" in sp["steps"][0]["hints"][1]["prompt_zh"]
+        assert ("溶氧" if layer == "banks" else "半叶") in st["hints"][1]["prompt_zh"]
+        assert "遮光侧" in sp["unseen_transfer"]["steps"][-1]["hints"][1]["prompt_zh"]
+        if layer == "banks":
+            assert all(w in st["prompt_zh"] for w in ("密闭", "耗氧量相同", "平均", "2小时"))
+            trial = sp["unseen_transfer"]
+            assert (
+                "黑瓶" not in trial["concept_rubric"][0]["point_zh"]
+                and "叶片" in trial["concept_rubric"][0]["point_zh"]
+            )
+            last = trial["steps"][-1]
+            assert {
+                F(last["options"][x]): c for x, c in last["distractor_misconceptions"].items()
+            } == {5: unit, F(20 - 18, 2): half, F(23 - 20, 2): gross}
+            assert "干重变化" in last["hints"][0]["text_zh"]
+        else:
+            assert all(w in st["prompt_zh"] for w in ("无有机物转运", "呼吸消耗相同", "受光半叶"))
+            assert "遮光半叶" in st["why_zh"] and "黑瓶" not in st["why_zh"]
+    facts, errors, reasons = _scenario_choices()
+    (bottle,) = [q for q in facts if q.startswith("两份等量水样起始溶氧浓度均为8")]
+    assert facts[bottle] == "7" and errors[bottle] == {"4"}
+    assert "4＋3" in reasons[bottle]
+    assert bottle in offline_tutor_store.get_feynman_card(k)["why_invent_zh"]
+    for tag, term in [(half, "剩余量"), (gross, "净增加量"), (unit, "平均量")]:
+        assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
+def test_light_compensation_distinguishes_measured_gas_and_measured_organs():
+    facts, wrong, why = _scenario_choices()
+
+    def find(prefix):
+        (q,) = [q for q in facts if q.startswith(prefix)]
+        return q
+
+    leaf = find("某植株只有一片绿叶能光合固定")
+    oxygen = find("某植株的全部绿叶恰好达到按氧气")
+    plant = find("以二氧化碳交换量计，整株恰好")
+    green = find("光下整株与环境的二氧化碳净交换量为零。全部非绿色")
+    assert facts[leaf] == "净释放二氧化碳"
+    assert wrong[leaf] == {"净吸收二氧化碳", "二氧化碳净交换量为零", "还不能判断交换方向"}
+    assert "无需知道" in why[leaf] and facts[oxygen] == "净耗氧"
+    assert facts[plant] == "大于零" and int(facts[green]) - 4 == 0
+    k = "h_bio.u03.t08.s4"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == leaf]
+    for step, markers in [
+        (sp["steps"][0], {"A": "净吸收量", "B": "最大", "C": "漏掉"}),
+        (sp["steps"][-1], {"B": "总固定量", "C": "零读数", "D": "具体数值"}),
+        (sp["unseen_transfer"]["steps"][-1], {"A": "重复", "B": "测量范围", "C": "平分"}),
+    ]:
+        assert "为零" not in step["hints"][0]["text_zh"]
+        for key, code in step["distractor_misconceptions"].items():
+            assert (
+                markers[key] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    assert sc["w1"] == "净吸收二氧化碳" and sc["w2"] == "二氧化碳净交换量为零"
+
+
+def test_light_curve_uses_the_abscissa_for_both_compensation_and_saturation():
+    facts, wrong, why = _scenario_choices()
+    (weak,) = [q for q in facts if "弱光区内单独提高光强" in q]
+    assert facts[weak] == "光照强度" and wrong[weak] == {"二氧化碳浓度"}
+    (below,) = [q for q in facts if "光强低于光补偿点时，绿叶向外界" in q]
+    assert "一比一" in below and "氧气" in below and "二氧化碳" in below
+    assert facts[below] == "二氧化碳" and "净吸收氧气" in why[below]
+    (limit,) = [q for q in facts if "只提高二氧化碳浓度，净光合" in q]
+    assert facts[limit] == "二氧化碳供应" and "唯一" in why[limit]
+    pair = [q for q in facts if q.startswith("同一坐标系中，横轴为光照强度")]
+    assert len(pair) == 2 and {facts[q] for q in pair} == {"甲叶", "不足以"}
+    k = "h_bio.u03.t09.s1"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    st = sp["unseen_transfer"]["steps"][-1]
+    x0, x1, height = map(int, re.findall(r"\d+", st["prompt_zh"]))
+    assert st["options"][st["expected_answer"]] == f"{x0}和{x1}"
+    markers = {f"{height}和{x1}": "单位", f"0和{height}": "坐标轴", f"{x1}和{x0}": "颠倒"}
+    for key, code in st["distractor_misconceptions"].items():
+        assert (
+            markers[st["options"][key]]
+            in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        )
+    assert "补偿点" not in st["hints"][0]["text_zh"]
+    assert "纵坐标" in st["why_zh"]
+    (sc,) = [v for v in sp["variant_pool"]["scenarios"] if "①" not in v["ok"]]
+    assert sc["ok"] == "光补偿点和光饱和点" and "正值平台" in sc["sc"]
+    assert "水的沸点" not in str(sp)
+    dark = sp["unseen_transfer"]["steps"][0]
+    assert dark["options"]["A"] == "正值"
+    assert dark["distractor_misconceptions"] == {"A": "hb_graph_axis_unit_misread"}
+    assert (
+        "吸收为正"
+        in offline_tutor_store.get_misconception_branch(k, "hb_graph_axis_unit_misread")[
+            "socratic_zh"
+        ]
+    )
+    changed = set()
+    for row in _rows("variants"):
+        if row["sub_kc_id"] != k:
+            continue
+        first = row["spec"]["unseen_transfer"]["steps"][0]
+        changed.add(first["prompt_zh"])
+        assert first["distractor_misconceptions"] == {"A": "hb_concept_wording_causal_gap"}
+    assert changed == {weak, limit}
+    assert (
+        "单独改变"
+        in offline_tutor_store.get_misconception_branch(k, "hb_concept_wording_causal_gap")[
+            "socratic_zh"
+        ]
+    )
+
+
+def test_compensation_slope_changes_do_not_mimic_changes_in_respiration():
+    k = "h_bio.u03.t09.s2"
+    point = "hb_light_comp_sat_shift"
+    net = "hb_net_vs_gross_photo"
+    cause = "hb_concept_wording_causal_gap"
+
+    def oracle(_, p):
+        return F(p.rise, p.slope), {p.rise: point, p.slope: net, p.slope * p.rise: cause}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(variants=60)
+    facts, errors, reasons = _scenario_choices()
+    (compare,) = [q for q in facts if q.startswith("已知同一叶片的几种生理")]
+    assert facts[compare] == "总光合与呼吸速率"
+    assert errors[compare] == {"最大光合与呼吸速率", "净光合与呼吸速率", "总光合与净光合速率"}
+    (resp,) = [q for q in facts if q.startswith("弱光区内叶片总光合速率与光强成正比。处理后")]
+    (slope,) = [q for q in facts if q.startswith("在弱光区把叶片总光合速率视为")]
+    for r, m in [(12, 3), (15, 6)]:
+        before = F(r, m)
+        assert F(facts[resp]) * before == (F(r) / 2) / m
+        assert F(facts[slope].removesuffix("倍")) * before == r / (F(m) / 2)
+    (fixed,) = [q for q in facts if "若仍用原补偿点的光强" in q]
+    assert facts[fixed] == "负值" and "呼吸增强" in reasons[fixed]
+    (variant,) = [
+        r["spec"]
+        for r in _rows("variants")
+        if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+    ]
+    st = variant["steps"][-1]
+    assert "不随光强改变" in st["prompt_zh"] and "斜率" in st["why_zh"]
+    assert "降温" not in st["hints"][0]["text_zh"]
+    for tag, term in [(point, "呼吸增量"), (net, "用了两次"), (cause, "乘斜率")]:
+        assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
+def test_temperature_pairs_use_matched_rates_and_do_not_divide_hourly_data_again():
+    k = "h_bio.u03.t09.s3"
+    point = "hb_light_comp_sat_shift"
+    temp = "hb_enzyme_temp_ph_denat"
+    cause = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            before = p.gross - p.resp
+            return before + p.drop - 4, {
+                p.gross + p.drop: point,
+                before - 4: temp,
+                p.gross + p.drop + p.resp + 4: cause,
+            }
+        change = p.resp - p.inc
+        return change, {p.resp + p.inc: cause, p.resp: temp, F(change, 2): point}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=56, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        st = sp["steps"][-1]
+        assert "每小时" in st["prompt_zh"] and "每小时" in st["action_zh"]
+        assert "从20上升到22" not in st["hints"][0]["text_zh"]
+        if layer == "banks":
+            assert "30摄氏度" in st["why_zh"]
+            initial, tr = sp["unseen_transfer"]["steps"]
+            assert initial["options"]["B"] == "25" and initial["distractor_misconceptions"] == {
+                "B": cause
+            }
+            assert "二氧化碳" in sp["steps"][0]["prompt_zh"]
+            assert tr["options"][tr["expected_answer"]] == f"甲多{(16-3)-(19-8)}单位"
+        else:
+            assert "各观察2小时" in st["prompt_zh"] and "无需再除" in st["why_zh"]
+        for p, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            choices = [p[f"w{i}"] for i in (1, 2, 3)]
+            assert min(choices) < p["ok"] < max(choices)
+    for tag, word in [(point, "每小时"), (temp, "只改呼吸"), (cause, "方向")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
+def test_leaf_disk_observations_separate_the_halfway_time_from_gross_photosynthesis():
+    facts, errors, why = _scenario_choices()
+    pair = [q for q in facts if q.startswith("两组各有20片起初下沉")]
+    assert len(pair) == 2 and {facts[q] for q in pair} == {"不能", "第5分钟累计上浮片数"}
+    assert pair[0].rsplit("。", 1)[0] == pair[1].rsplit("。", 1)[0]
+    (q,) = [q for q in facts if "各有十片起初下沉" in q]
+    assert facts[q] == "甲达到半数上浮所用时间较短" and "末片" in why[q]
+    (light,) = [q for q in facts if "另一组处于黑暗中，叶片材料" in q]
+    assert facts[light] == "光照" and errors[light] == {"碳源"}
+    assert "保持一致" in why[light]
+    k = "h_bio.u03.t09.s4"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    first = sp["unseen_transfer"]["steps"][0]
+    assert "只改变光强" not in first["prompt_zh"]
+    assert first["distractor_misconceptions"] == {"A": "hb_control_var_multi_change"}
+    immediate = [
+        st
+        for r in _rows("variants")
+        if r["spec"]["sub_kc_id"] == k
+        for st in r["spec"]["unseen_transfer"]["steps"]
+        if "能否把上浮时间直接当成" in st["prompt_zh"] and "①" not in st["prompt_zh"]
+    ]
+    assert len(immediate) == 1
+    assert immediate[0]["distractor_misconceptions"] == {"A": "hb_concept_wording_causal_gap"}
+    step = sp["steps"][0]
+    assert "密度" in step["prompt_zh"] and "附着气泡" in step["prompt_zh"]
+    assert "轴" not in step["hints"][0]["text_zh"]
+    trial = sp["unseen_transfer"]["steps"][-1]
+    assert trial["options"][trial["expected_answer"]] == "甲组半数上浮用时较短"
+    assert "平均值" in trial["why_zh"] and "半数上浮" not in trial["hints"][0]["text_zh"]
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == q]
+    markers = {
+        "甲组最后一片更早上浮": "末片",
+        "甲组第一片更早上浮": "第一片",
+        "甲组碳固定速率是乙的一点五倍": "碳固定速率",
+        "甲组平均上浮时间较短": "平均用时",
+        "甲组总光合速率为乙组两倍": "呼吸耗氧",
+        "甲组二氧化碳吸收量较大": "二氧化碳",
+    }
+    for st in (trial, sp["steps"][-1]):
+        for idx, code in st["distractor_misconceptions"].items():
+            wrong = st["options"][idx].format(**sc)
+            assert (
+                markers[wrong]
+                in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+
+
+def test_diurnal_carbon_stock_depends_on_signed_area_not_peak_rate():
+    facts, errors, why = _scenario_choices()
+    (high,) = [q for q in facts if "四个小时的整点末值" in q]
+    (total,) = [q for q in facts if "以二氧化碳净吸收量表示，四小时" in q]
+    assert high.rsplit("。", 1)[0] == total.rsplit("。", 1)[0]
+    changes = (5, 3, 1, 4)
+    values = {10 + h: sum(changes[:h]) for h in range(1, 5)}
+    assert (
+        facts[high] == f"{max(values,key=values.get)}时" and facts[total] == f"{sum(changes)}个单位"
+    )
+    (noon,) = [q for q in facts if q.startswith("午间光照仍强")]
+    assert facts[noon] == "二氧化碳供应不足" and "不能排除" in why[noon]
+    assert errors[noon] == {"叶绿素含量下降", "呼吸耗氧速率升高", "光系统活性下降"}
+    k = "h_bio.u03.t10.s1"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if "①" not in s["ok"]]
+    assert sc["ok"] == f"{20-8}毫摩尔" and "合计" in sc["sc"]
+    tr = sp["unseen_transfer"]["steps"][-1]
+    assert tr["options"][tr["expected_answer"]] == "18时"
+    assert "24时高于0时" in tr["why_zh"] and "18时" not in tr["hints"][0]["text_zh"]
+    for step, markers in [
+        (sp["steps"][0], {"A": "叶绿素", "B": "呼吸耗氧", "C": "光系统"}),
+        (tr, {"B": "入夜", "C": "由负转正", "D": "增加最快"}),
+    ]:
+        for idx, code in step["distractor_misconceptions"].items():
+            assert (
+                markers[idx] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+
+
+def test_closed_chamber_daily_carbon_tracks_transfer_not_remaining_gas():
+    k = "h_bio.u03.t10.s2"
+    day = "hb_photo_diurnal_net_accum_err"
+    net = "hb_net_vs_gross_photo"
+    cause = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            assert p.start > p.end > 0
+            return p.start - p.end, {
+                p.start + p.end: cause,
+                p.end: net,
+                F(p.start - p.end, 24): day,
+            }
+        return 12 * (p.light - p.resp), {
+            12 * (p.light + p.resp): cause,
+            12 * p.light: net,
+            p.light - p.resp: day,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=63, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        assert "忽略其他碳交换" in sp["stem_zh_template"]
+        for p, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            assert p["w3"] < p["ok"] < p["w1"] and p["w3"] == int(p["w3"])
+        if layer == "banks":
+            assert (
+                len({_sample({"spec": sp}, seed).stem_zh for seed in range(50)})
+                == sp["unique_stems"]
+            )
+            assert "只据此趋势" in sp["steps"][0]["prompt_zh"]
+            tr = sp["unseen_transfer"]["steps"][-1]
+            assert "两株植物合计" in tr["prompt_zh"]
+            assert {
+                int(tr["options"][key]): tag for key, tag in tr["distractor_misconceptions"].items()
+            } == {500 + 420: cause, 420: net, (500 - 420) // 2: day}
+            assert "平均量" in tr["why_zh"]
+    for tag, word in [(day, "平均一小时"), (net, "剩余量"), (cause, "首尾读数相加")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
+def test_canopy_comparisons_separate_saturation_from_daily_plant_balance():
+    facts, errors, why = _scenario_choices()
+
+    def pick(key):
+        (q,) = [q for q in facts if key in q]
+        return q
+
+    before = pick("哪一温室作物全天净积累更多")
+    after = pick("只让甲的夜间呼吸消耗减少")
+    assert facts[before] == "乙" and facts[after] == "相同"
+    assert before.split("不考虑其他收支")[0] == after.split("不考虑其他收支")[0]
+    assert "净积累也为24份" in why[after]
+    leaf = pick("暂时移开上层叶片")
+    assert "叶温和二氧化碳供应不变" in leaf
+    assert facts[leaf] == "冠层遮阴使下部叶片受光不足" and "没有比较" in why[leaf]
+    assert facts[pick("在适宜范围内仅调低夜间温度")] == "呼吸消耗减少"
+    k = "h_bio.u03.t10.s3"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    tr = sp["unseen_transfer"]["steps"][-1]
+    assert "白天净积累" in tr["prompt_zh"] and "白天给的是净积累" in tr["why_zh"]
+    assert tr["options"][tr["expected_answer"]] == f"乙多{28-5-(30-10)}单位"
+    assert errors[tr["prompt_zh"]] == {"乙多5单位", "甲多2单位", "乙多7单位"}
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == leaf]
+    markers = {
+        "乙多5单位": "夜间",
+        "甲多2单位": "白天",
+        "乙多7单位": "同向",
+        "下层叶片的呼吸速率高于上层": "呼吸速率",
+        "下层叶片的光合色素受损": "色素",
+        "下层叶片的光补偿点升高": "光补偿点",
+    }
+    for st in (sp["steps"][-1], tr):
+        for idx, tag in st["distractor_misconceptions"].items():
+            term = markers[st["options"][idx].format(**sc)]
+            assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
+def test_s_phase_precedes_mitosis_and_per_chromosome_curves_use_their_own_denominator():
+    facts, wrong, why = _scenario_choices()
+    assert not any("有丝分裂中每条染色体的DNA数从1上升" in q for q in facts)
+    (q,) = [q for q in facts if "每条染色体的双链DNA分子数从1增至2" in q]
+    assert "分裂间期" in q and "G1" in q and "G2" in q
+    assert facts[q] == "DNA复制" and "分裂间期的S期" in why[q]
+    assert wrong[q] == {"着丝粒分裂"}
+    k = "h_bio.u04.t04.s2"
+    sp = next(row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == k)
+    tr = sp["unseen_transfer"]
+    assert tr["steps"][0]["prompt_zh"] == q
+    st = tr["steps"][-1]
+    assert st["options"][st["expected_answer"]] == "每条染色体的DNA分子数"
+    markers = {
+        "每个细胞的染色单体数": "染色单体总数",
+        "每个细胞的染色体数": "相除",
+        "每个细胞的核DNA总量": "胞质分裂",
+    }
+    for key, code in st["distractor_misconceptions"].items():
+        assert (
+            markers[st["options"][key]]
+            in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        )
+    for part in (sp, tr):
+        clue = part["steps"][-1]["hints"][0]["text_zh"]
+        assert "已减半" not in clue and "回到1" not in clue and "从1变到2" not in clue
+    for row in _rows("variants"):
+        spec = row["spec"]
+        if spec["sub_kc_id"] != k:
+            continue
+        for part in (spec, spec["unseen_transfer"]):
+            clue = part["steps"][-1]["hints"][0]["text_zh"]
+            assert "已减半" not in clue and "回到1" not in clue
+    for n in sp["variant_pool"]["params"]["n"]:
+        d = _division(n)
+        assert [d[t][1] // d[t][0] for t in ("G1", "S_end", "M_ana")] == [1, 2, 1]
+        assert d["S_end"][1] == d["M_ana"][1]
+        assert d["M_ana"][0] == 2 * d["S_end"][0]
+
+
+def test_dna_copying_is_not_an_extra_round_of_cell_division():
+    k = "h_bio.u04.t01.s2"
+    order = "hb_cell_cycle_order_and_g0"
+    count = "hb_mitosis_meiosis_count"
+    causal = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            n = p.initial
+            for _ in range(p.rounds):
+                n += n
+            return n, {n * 2: order, p.initial: count, n + p.initial: causal}
+        cells = 1 << p.rounds
+        copies = _division(p.n)["G1"][1]
+        return cells * copies, {
+            (cells + 1) * copies: causal,
+            cells * copies * 2: order,
+            copies: count,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=56, variants=60)
+    sp = next(row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == k)
+    tr = sp["unseen_transfer"]
+    assert "完整的S期" in tr["steps"][0]["prompt_zh"]
+    st = tr["steps"][-1]
+    assert "第三轮S期末" in st["prompt_zh"] and "胞质分裂" in st["prompt_zh"]
+    assert {
+        int(st["options"][opt]): code for opt, code in st["distractor_misconceptions"].items()
+    } == oracle("banks", SimpleNamespace(initial=20, rounds=2))[1]
+    assert st["options"][st["expected_answer"]] == str(20 * 2**2)
+    for code, term in [(order, "多算一轮"), (count, "起始细胞"), (causal, "重复计算")]:
+        assert term in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+    for part in (sp, tr):
+        assert "仍为一" not in part["steps"][-1]["hints"][0]["text_zh"]
+
+
+def test_biology_variant_shards_preserve_each_family_and_its_kc_order():
+    """One KC can have a transfer and a trap. Hydration keeps both families in order."""
+    files = sorted((PACKS / "variants").glob("h_bio_part*.jsonl.gz"))
+    grouped = defaultdict(list)
+    for path in files:
+        with gzip.open(path, "rt", encoding="utf-8") as rows:
+            entries = [json.loads(line) for line in rows if line.strip()]
+        families = {r["variant_family"] for r in entries}
+        assert len(families) == 1, (path.name, families)
+        grouped[entries[0]["variant_family"]].extend(r["sub_kc_id"] for r in entries)
+    assert list(grouped) == ["context_transfer", "conceptual_trap_exam_twist"]
+    assert [len(ids) for ids in grouped.values()] == [353, 355]
+    assert all(ids == sorted(set(ids)) for ids in grouped.values())
+    expected = [(k, family) for family, ids in grouped.items() for k in ids]
+    assert [(r["sub_kc_id"], r["variant_family"]) for r in _rows("variants")] == expected
+
+
+def test_mitotic_counts_use_the_whole_cell_before_cytokinesis_and_drop_sister_pairs():
+    k = "h_bio.u04.t04.s1"
+    count = "hb_mitosis_meiosis_count"
+    ratio = "hb_dna_per_chrom_ratio_curve"
+    causal = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        d = _division(p.n)
+        if layer == "banks":
+            total = d["M_ana"][0] * p.count
+            return total, {total // 2: count, p.n * p.count: causal, total * 2: ratio}
+        total = sum(d[phase][2] * p.count for phase in ("S_end", "M_ana"))
+        return total, {2 * total: count, p.diploid * p.count: ratio, 0: causal}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=88, variants=60)
+    sp = next(row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == k)
+    st = sp["unseen_transfer"]["steps"][-1]
+    assert "整个细胞" in st["prompt_zh"] and "胞质尚未分开" in st["prompt_zh"]
+    paths = {"12、0、12": "一极", "24、0、48": "又复制", "12、24、24": "中期"}
+    for key, code in st["distractor_misconceptions"].items():
+        assert (
+            paths[st["options"][key]]
+            in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        )
+    for layer in ("banks", "variants"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            if sp["sub_kc_id"] == k and sp["steps"][-1]["answer_type"] == "numeric":
+                assert "4n" not in sp["steps"][-1]["hints"][0]["text_zh"]
+
+
+def test_mitotic_nuclear_dna_subtotals_use_cell_count_then_daughter_count():
+    k = "h_bio.u04.t04.s2"
+    ratio = "hb_dna_per_chrom_ratio_curve"
+    axis = "hb_graph_axis_unit_misread"
+    causal = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            per_cell = _division(p.diploid // 2)["S_end"][1]
+            total = per_cell * p.count
+            return total, {p.diploid * p.count: ratio, per_cell: axis, 2 * total: causal}
+        each, remainder = divmod(p.total, p.count)
+        assert not remainder and each % 4 == 0
+        return each // 2, {each: ratio, each // 4: causal, p.total: axis}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=54, variants=60)
+    for layer in ("banks", "variants"):
+        (spec,) = [
+            v["spec"]
+            for v in _rows(layer)
+            if v["spec"]["sub_kc_id"] == k and v["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        task = spec["stem_zh_template"]
+        assert "正常有丝分裂" in task and "合计" in task and "胞质尚未" in task
+        if layer == "variants":
+            assert "各细胞的核DNA分子数相同" in task and "再次复制前" in task
+        else:
+            assert "姐妹染色单体已分开" in task
+    for code, word in ((axis, "整组"), (ratio, "后期整个细胞"), (causal, "再各减半")):
+        assert word in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+
+
+def test_whole_mitotic_cell_and_pole_counts_are_distinct_after_separation():
+    facts, errors, why = _scenario_choices()
+    k = "h_bio.u04.t02.s1"
+    b = next(r for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    spec = b["spec"]
+    tr = spec["unseen_transfer"]["steps"][-1]
+    single = next(sc for sc in spec["variant_pool"]["scenarios"] if sc["ok"] == "16、16、0")
+    q = single["sc"]
+    assert all(t in q for t in ("按教材计法", "胞质尚未分开", "整个细胞"))
+    chromosomes, dna, chromatids = _division(4)["M_ana"]
+    assert facts[q] == "、".join(map(str, (chromosomes, dna, chromatids)))
+    assert "一极" in why[q] and "没有再复制" in why[q]
+    assert errors[q] == {"8、16、16", "8、8、0", "16、32、0"}
+    assert "中期有12条" in tr["prompt_zh"]
+    assert "每一极" in tr["prompt_zh"] and "整个细胞" in tr["prompt_zh"]
+    whole = _division(6)["M_ana"][0]
+    assert tr["options"][tr["expected_answer"]] == f"{whole//2}和{whole}"
+    markers = {
+        "8、16、16": "中期与后期",
+        "8、8、0": "一极当成全部",
+        "16、32、0": "重复计数",
+        "6和12": "减数分裂",
+        "12和12": "一极当成全部",
+        "24和48": "重复计数",
+    }
+    main = spec["steps"][-1]
+    for step in (main, tr):
+        for key, code in step["distractor_misconceptions"].items():
+            val = step["options"][key].format(**single)
+            assert (
+                markers[val] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    for sc in spec["variant_pool"]["scenarios"]:
+        clue = main["hints"][0]["text_zh"].format(**sc)
+        assert "加倍" not in clue and "不再增加" not in clue and "与亲代" not in clue
+        if q in sc["sc"]:
+            assert "三栏" in clue
+    assert "赤道板" not in spec["steps"][0]["hints"][0]["text_zh"]
+    for seed in range(N_SEEDS):
+        item = _sample(b, seed).steps[-1]
+        assert item.hints[0].prompt_zh == next(
+            sc["clue"] for sc in spec["variant_pool"]["scenarios"] if sc["sc"] == item.prompt_zh
+        )
+
+
+def test_four_c_peak_counts_events_and_needs_morphology_for_staging():
+    k = "h_bio.u04.t04.s3"
+    b = next(r for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    spec = b["spec"]
+    st = spec["unseen_transfer"]["steps"][-1]
+    q = st["prompt_zh"]
+    assert all(s in q for s in ("这批4C细胞", "一个完整细胞核", "染色质松散"))
+    facts, errors, why = _scenario_choices()
+    assert facts[q] == "G2期" and all(t in why[q] for t in ("仅凭", "后期", "两个子核"))
+    sc = next(r for r in spec["variant_pool"]["scenarios"] if r["ok"] == "4C附近的事件数")
+    prompt = sc["sc"]
+    assert "两个2C细胞" in prompt and "一个事件" in prompt
+    assert errors[prompt] == {"2C附近的事件数", "记录的总事件数", "单个细胞实际的核DNA量"}
+    assert all(t in why[prompt] for t in ("多一条", "少两条", "少一", "没有改变"))
+    markers = {
+        "G1期": "复制前",
+        "后期": "分向两极",
+        "末期": "几个子核",
+        "2C附近的事件数": "两条记录",
+        "记录的总事件数": "几个事件",
+        "单个细胞实际的核DNA量": "实际的DNA量",
+    }
+    for part in (spec, spec["unseen_transfer"]):
+        step = part["steps"][-1]
+        for key, code in step["distractor_misconceptions"].items():
+            val = step["options"][key].format(**sc)
+            assert (
+                markers[val] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    for seed in range(N_SEEDS):
+        step = _sample(b, seed).steps[-1]
+        tip = step.hints[0].prompt_zh
+        assert "4C峰不能" not in tip and "G2期" not in tip and "有丝分裂中期" not in tip
+        assert tip == next(
+            sc["clue"] for sc in spec["variant_pool"]["scenarios"] if step.prompt_zh == sc["sc"]
+        )
+
+
+def test_cell_stage_time_fractions_declare_denominator_and_snapshot_assumptions():
+    k = "h_bio.u04.t03.s3"
+    scope = "hb_root_tip_squash_step_err"
+    order = "hb_cell_cycle_order_and_g0"
+    part = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+
+            def scale(n, total=500):
+                return float(F(p.cycle * n, total))
+
+            return scale(p.early), {
+                scale(p.early, 125): scope,
+                scale(500 - 125): order,
+                scale(125): part,
+            }
+        return p.total * p.m // 25, {
+            p.total: scope,
+            p.total * (25 - p.m) // 25: order,
+            p.total // 25: part,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=54, variants=72)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        stem = sp["stem_zh_template"]
+        assert all(term in stem for term in ("不同步", "随机", "稳定", "比例"))
+        if layer == "banks":
+            assert "125个在分裂期" in stem
+        else:
+            assert "前期约1小时" in stem
+    bank = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = bank["unseen_transfer"]
+    for step in transfer["steps"]:
+        assert all(x in step["prompt_zh"] for x in ("随机", "不同步", "稳定", "近似模型"))
+    st = transfer["steps"][-1]
+    assert {F(st["options"][v]): tag for v, tag in st["distractor_misconceptions"].items()} == {
+        16 * F(40, 80): scope,
+        16 * F(720, 800): order,
+        16 * F(80, 800): part,
+    }
+    assert F(st["options"][st["expected_answer"]]) == 16 * F(40, 800)
+    for code, term in ((scope, "分母"), (order, "间期"), (part, "整个分裂期")):
+        assert term in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+
+
+@lru_cache(maxsize=1)
+def _bio_initial_choice_clues():
+    """Check the resolved first clue against every component, before letter shuffling."""
+    totals = Counter()
+    problems = defaultdict(set)
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            s = row["spec"]
+            k = s["sub_kc_id"]
+            unit = k.split(".")[1]
+            for part in (s, s["unseen_transfer"]):
+                for st in part["steps"]:
+                    if st["step_id"] == "s_matrix_blank" or st["answer_type"] != "choice":
+                        continue
+                    first = st["hints"][0]["text_zh"]
+                    prompt = st["prompt_zh"]
+                    if prompt == "{sc}":
+                        cases = (
+                            (v["sc"], v["ok"], first.format(**v))
+                            for v in s["variant_pool"]["scenarios"]
+                        )
+                    else:
+                        cases = ((prompt, st["options"][st["expected_answer"]], first),)
+                    for title, answer, hint in cases:
+                        assert hint and hint != "{clue}", (k, title)
+                        totals[unit] += 1
+                        for _, label in _split_claims(title, answer):
+                            if len(label) >= 2 and label not in title and label in hint:
+                                problems[unit].add((k, label, hint))
+    return totals, problems
+
+
+def test_respiration_hints_keep_locations_and_metabolites_for_feedback():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u03"] == 3952
+    assert not problems["u03"], sorted(problems["u03"])[:6]
+    examples = {
+        "t02.s1": ["碳骨架", "电子"],
+        "t03.s3": ["时间线", "能量"],
+        "t06.s2": ["色带", "峰值"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u03." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_cell_field_counts_pool_observations_without_weighting_fields_equally():
+    facts, wrong, why = _scenario_choices()
+    k = "h_bio.u04.t03.s4"
+    spec = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    sc = next(z for z in spec["variant_pool"]["scenarios"] if z["ok"] == "7.5%")
+    q = sc["sc"]
+    assert "互不重叠" in q
+    groups = ((10, 100), (20, 200), (15, 300))
+    pooled = sum(x for x, _ in groups) / sum(n for _, n in groups)
+    equal = sum(x / n for x, n in groups) / len(groups)
+    assert facts[q] == f"{pooled:.1%}"
+    assert wrong[q] == {"5%", "10%", f"{equal:.1%}"}
+    assert all(x in why[q] for x in ("45÷600", "直接平均", "细胞数不同"))
+    paths = {
+        "5%": "细胞最多",
+        "10%": "前两个",
+        "8.3%": "直接平均",
+        "放大倍率": "放大倍率",
+        "统计视野数": "视野",
+        "观察时段": "观察时段",
+        "两处图像的放大倍率不同": "长宽比",
+        "细长的细胞都处在间期": "间期",
+        "细长的细胞主要处于分裂后期": "分裂后期",
+    }
+    for step in (*spec["steps"], spec["unseen_transfer"]["steps"][-1]):
+        hint = step["hints"][0]["prompt_zh"].format(**sc)
+        assert all(t not in hint for t in ("7.5%", "成熟区", "取材区域"))
+        for key, code in step["distractor_misconceptions"].items():
+            wrong_label = step["options"][key].format(**sc)
+            assert (
+                paths[wrong_label]
+                in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    previous = "h_bio.u04.t03.s3"
+    mistakes = set()
+    for row in _rows("variants"):
+        if row["spec"]["sub_kc_id"] != previous:
+            continue
+        transfer_step = row["spec"]["unseen_transfer"]["steps"][-1]
+        for letter, code in transfer_step["distractor_misconceptions"].items():
+            answer = transfer_step["options"][letter]
+            if "两处图像的放大倍率不同" in answer:
+                assert (
+                    "长宽比"
+                    in offline_tutor_store.get_misconception_branch(previous, code)["socratic_zh"]
+                )
+                mistakes.add(code)
+    assert mistakes == {"hb_root_tip_squash_step_err", "hb_concept_wording_causal_gap"}
+    title = next(t for t, a in facts.items() if a == "降低" and "误把乙区" in t)
+    assert all(t in why[title] for t in ("分子不变", "大于零", "分母增大"))
+
+
+def test_cell_cycle_hints_ask_for_observations_before_naming_structures():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u04"] == 2345
+    assert not problems["u04"], sorted(problems["u04"])[:6]
+    examples = {
+        "t01.s3": ["分裂状态", "可能性"],
+        "t05.s2": ["移入", "条件"],
+        "t06.s1": ["个体", "指标"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u04." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_cell_composition_hints_preserve_the_identification_step():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u01"] == 3212
+    assert not problems["u01"], sorted(problems["u01"])[:6]
+    examples = {"t03.s1": ["含量", "作用"], "t04.s2": ["亲水", "疏水"], "t08.s1": ["水解", "层次"]}
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u01." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_transport_and_catalysis_clues_leave_the_mechanism_open():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u02"] == 3898
+    assert not problems["u02"], sorted(problems["u02"])[:6]
+    examples = {
+        "t06.s3": ["能量", "时间"],
+        "t08.s2": ["斜率", "总量"],
+        "t10.s2": ["储量", "周转量"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u02." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_bio_numeric_cases_are_order_independent(monkeypatch):
+    rows = _rows("variants")
+    numeric = next(
+        r
+        for r in rows
+        if r["spec"]["sub_kc_id"] == "h_bio.u05.t03.s2"
+        and r["spec"]["variant_pool"]["mode"] == "cartesian"
+    )
+    choice = next(r for r in rows if r["spec"]["variant_pool"]["mode"] == "scenario_cartesian")
+    original = _rows
+    for order in ((numeric, choice), (choice, numeric)):
+        monkeypatch.setitem(
+            globals(),
+            "_rows",
+            lambda layer, order=order: order if layer == "variants" else original(layer),
+        )
+        test_cartesian_choices_and_worked_transfer_alignment("variants")
+
+
+def test_inheritance_hints_request_sample_spaces_and_lineages():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u06"] == 3934
+    assert not problems["u06"], sorted(problems["u06"])[:6]
+    examples = {
+        "t01.s3": ["容器", "比例"],
+        "t05.s4": ["中间产物", "中断"],
+        "t10.s4": ["位点", "带型"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u06." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_heredity_and_evolution_hints_preserve_the_observation_to_claim_step():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u07"] == 5015
+    assert not problems["u07"], sorted(problems["u07"])[:6]
+    examples = {"t08.s3": ["两组", "条件"], "t11.s3": ["家系", "人群"], "t13.s3": ["交配", "育性"]}
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u07." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_homeostasis_hints_prompt_controls_and_paths_without_identifying_the_signals():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u08"] == 4528
+    assert not problems["u08"], sorted(problems["u08"])[:6]
+    examples = {
+        "t01.s4": ["起始读数", "变化"],
+        "t04.s1": ["膜外", "驱动力"],
+        "t09.s4": ["上游输入", "下游"],
+        "t11.s2": ["释放", "感觉"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u08." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_immune_and_plant_hints_ask_what_the_evidence_supports():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u09"] == 3571
+    assert not problems["u09"], sorted(problems["u09"])[:6]
+    examples = {
+        "t02.s2": ["物质", "清除"],
+        "t05.s2": ["方向", "生长速度"],
+        "t07.s3": ["曲线", "因素"],
+        "t08.s2": ["参照", "比较"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u09." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
 
 
 def _expect_claims(claims):
@@ -3414,7 +4734,7 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "葡萄糖完全有氧氧化时的呼吸商是多少？": F(6, 6),
             "某样品吸收10微摩尔氧气，放出7微摩尔二氧化碳，呼吸商是多少？": F(7, 10),
             "产生6摩尔二氧化碳，单独进行酒精发酵需要多少摩尔葡萄糖？": glucose(0, 6),
-            "酵母菌只利用葡萄糖。甲组无氧放出4毫摩尔二氧化碳，乙组耗氧6毫摩尔并放出6毫摩尔二氧化碳。等时段内哪组耗糖较少？": f"乙组，耗糖{glucose(6, 6)}毫摩尔",
+            "酵母菌只利用葡萄糖。甲组无氧放出4毫摩尔二氧化碳，乙组耗氧6毫摩尔并放出6毫摩尔二氧化碳。等时段内哪组耗糖较少？": f"乙组，耗糖{glucose(6,6)}毫摩尔",
             "层析结束时溶剂前沿距起点8厘米，某色带中心距起点6厘米。该色带的迁移距离与溶剂前沿距离之比是多少？": F(
                 6, 8
             ),
@@ -3423,54 +4743,67 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "光反应产生并供三碳化合物还原使用的还原型辅酶是什么？": "NADPH",
             "水在光反应中分解，释放哪种气体？": "氧气",
             "一分子二氧化碳与一分子五碳受体结合，形成几分子三碳化合物？": (1 + 5) // 3,
-            "碳反应利用ATP后，哪种物质可返回光反应再参与合成ATP？": "ADP",
-            "分离的叶绿体基质含全套碳反应酶及充足的五碳受体，另有二氧化碳。在暗处短时维持三碳化合物还原，最需补充什么？": "ATP和NADPH",
-            "卡尔文研究的小球藻固定二氧化碳后，最早检测到的稳定含标记产物有几个碳？": (1 + 5) // 2,
-            "充足二氧化碳下突然遮光，最先受影响的是哪一过程？": "光反应供给ATP和NADPH",
-            "二氧化碳充足时突然停止光照，短时间内三碳化合物怎样变化？": "增加",
-            "二氧化碳供应不变时突然遮光，短时间内五碳受体怎样变化？": "减少",
-            "光照不变而二氧化碳突然降低，短时间内三碳化合物怎样变化？": "减少",
+            "卡尔文循环消耗ATP后，哪种腺苷磷酸化合物可再次用于光合磷酸化？": "ADP",
+            "按卡尔文循环模型，叶绿体基质中已有固定形成的三碳产物，相关酶仍有活性。光反应停止后，短时间内继续将这些产物还原，缺少的能量和还原力分别由什么直接提供？": "ATP和NADPH",
+            "卡尔文研究小球藻光合作用时，追踪二氧化碳中的碳十四。最早检测到的稳定含标记产物有几个碳原子？": (
+                1 + 5
+            )
+            // 2,
+            "一片叶在稳定光照下二氧化碳供应充足，突然遮光。忽略气孔变化。按教材中的能量传递顺序，哪一环节首先受到直接影响？": "光反应供给ATP和NADPH",
+            "稳态叶片在二氧化碳充足时突然停止光照。按教材模型，固定速率暂未明显改变而还原已减慢，未被还原的三碳产物含量短时怎样变化？": "增加",
+            "叶片原处于稳态，二氧化碳充足且供应不变。突然遮光后，五碳受体再生减慢而固定速率暂未明显改变。五碳受体含量短时怎样变化？": "减少",
+            "叶片原处于稳态。光照充足且不变，二氧化碳供应骤减并限制固定。按教材模型，还原速率暂未改变时，未被还原的三碳产物含量怎样变化？": "减少",
             "光照充足且不变，二氧化碳原本不足，突然增加其供应，最先加速哪一步？": "二氧化碳固定",
-            "二氧化碳充足且光未饱和，光照突然增强，五碳受体的再生怎样变化？": "加快",
-            "两组都从稳定状态开始，甲组突然遮光，乙组只突然降低二氧化碳。短时间内两组五碳受体含量怎样变化？": "甲降乙升",
-            "绿叶光下净吸收8单位二氧化碳，呼吸放出2单位，实际固定多少单位？": 8 + 2,
-            "总光合产氧12单位，同时呼吸耗氧3单位，对外净释放几单位氧气？": net(12, 3),
-            "光照下植物每小时净释放9毫摩尔氧气，同期呼吸消耗3毫摩尔氧气。每小时光合作用实际产生多少毫摩尔氧气？": 9
+            "二氧化碳充足，光照是限制因素。适当增强光照后仍未达光饱和，其他条件不变。按教材模型，五碳受体的再生速率怎样变化？": "加快",
+            "两组叶片原处于相同稳态。甲组仅突然遮光，乙组仅骤减二氧化碳供应至限制固定。按教材模型，只考虑各自最先受限的环节，另一环节速率暂不变。甲、乙两组五碳受体含量短时怎样变化？": "甲降乙升",
+            "一段时间内，绿叶光下净吸收8单位二氧化碳，呼吸释放2单位二氧化碳。忽略其他收支，光合作用共固定多少单位二氧化碳？": 8
+            + 2,
+            "同一叶片一小时内光合作用产生12单位氧气，同时呼吸消耗3单位氧气。只计这两项，叶片对外净释放多少单位氧气？": net(
+                12, 3
+            ),
+            "一株植物在光下一小时对外净释放9毫摩尔氧气，同期呼吸消耗3毫摩尔氧气。只计光合和呼吸，此时段光合作用共产生多少毫摩尔氧气？": 9
             + 3,
-            "某叶片每小时净吸收10毫克二氧化碳、呼吸释放4毫克，实际固定多少毫克？": 10 + 4,
+            "在一小时光照内，一片叶净吸收10毫克二氧化碳，呼吸释放4毫克二氧化碳。只计这两项收支，光合共固定多少毫克二氧化碳？": 10
+            + 4,
             "按二氧化碳合成葡萄糖的总反应，固定12摩尔二氧化碳相当于几摩尔葡萄糖？": 12 // 6,
-            "每小时总固定15单位二氧化碳、呼吸释放3单位，净吸收速率为多少？": net(15, 3),
-            "一株植物光下2小时净吸收24毫克二氧化碳，暗中1小时释放3毫克。明暗呼吸相等，光下这2小时实际固定多少毫克二氧化碳？": 24
+            "同一叶片每小时光合固定15单位二氧化碳，呼吸释放3单位二氧化碳。只计这两项，二氧化碳的净吸收速率是多少？": net(
+                15, 3
+            ),
+            "一株植物光下2小时净吸收24毫克二氧化碳，暗中1小时释放3毫克二氧化碳。只计光合作用和呼吸，黑暗中无固定，明暗呼吸速率相等且恒定。光下2小时共固定多少毫克二氧化碳？": 24
             + 2 * 3,
-            "黑瓶溶氧从8降到5毫克每升，呼吸消耗多少毫克每升？": 8 - 5,
-            "透明瓶溶氧从8升到12毫克每升，净产氧多少毫克每升？": 12 - 8,
-            "封闭瓶内等量水样起始含氧量和呼吸强度相同，透明瓶氧量终值12，黑瓶终值5，总产氧是多少个单位？": (
+            "密闭黑瓶中仅呼吸改变溶氧量，溶氧浓度从8降到5毫克每升。每升水样的呼吸耗氧量是多少毫克？": 8
+            - 5,
+            "密闭透明瓶中只计光合和呼吸，溶氧浓度从8升到12毫克每升。每升水样净产氧多少毫克？": 12
+            - 8,
+            "两份等量水样起始溶氧浓度均为8毫克每升。密闭相同时长后，透明瓶为12毫克每升，黑瓶为5毫克每升。仅考虑光合和呼吸，黑瓶不产氧，两瓶耗氧量相同。透明瓶每升水样在这段时间内光合作用共产生多少毫克氧气？": (
                 12 - 8
             )
             + (8 - 5),
             "用两小时的总产氧量计算平均每小时的产氧量，需做什么运算？": "除以2",
-            "两块等面积叶片初始干重均为20毫克，2小时后明处为23毫克、暗处为18毫克。无转运且呼吸相同，受光叶片平均每小时总制造量为多少毫克？": F(
+            "等面积的两块叶片初始干重均为20毫克，2小时后受光侧为23毫克、遮光侧为18毫克。无有机物转运，呼吸消耗相同，遮光侧无光合制造，只计光合和呼吸引起的干重变化。受光侧平均每小时光合制造多少毫克有机物？": F(
                 (23 - 20) + (20 - 18), 2
             ),
-            "整株光照下与环境的二氧化碳净交换为零，根和其他非绿色部位每小时释放4毫摩尔二氧化碳。绿色部分每小时净吸收多少毫摩尔？": 4
+            "光下整株与环境的二氧化碳净交换量为零。全部非绿色器官每小时合计释放4毫摩尔二氧化碳，忽略其他碳交换。全部绿色器官每小时合计净吸收多少毫摩尔二氧化碳？": 4
             - 0,
-            "某叶片在光强为40时净吸收为零，在光强为500以后净吸收稳定在12。横轴单位相同，补偿点和饱和点约为多少？": (
+            "净光合曲线的横轴是相对光强，纵轴是每小时净吸收的二氧化碳毫克数。光强为40时曲线由负转正，从光强500起进入高度为12的平台。光补偿点与光饱和点对应的相对光强依次是多少？": (
                 min(x for x in data if data[x] == 0),
                 min(x for x in data if data[x] == 12),
             ),
-            "弱光区总光合速率近似与光强成正比。某处理使比例系数减半，呼吸速率不变，新旧补偿点都在弱光区。新补偿点是原来的多少？": 1
+            "在弱光区把叶片总光合速率视为与光强成正比。处理后比例系数减半，呼吸速率保持恒定且不受处理影响，新旧补偿点都在弱光区。新补偿光强是原来的多少？": 1
             / F(1, 2),
-            "总光合20、呼吸5，单位相同，净光合速率为多少？": net(20, 5),
-            "升温后总光合增加2单位，呼吸增加4单位，净积累速率如何变化？": f"降低{-net(2, 4)}单位",
-            "甲温度下总光合和呼吸分别为16和3，乙温度下为19和8，测量单位相同。哪组净积累更多，差多少？": f"甲多{net(16, 3) - net(19, 8)}单位",
-            "午间净光合速率下降但仍为正，有机物总量怎样变化？": "继续增加",
-            "一天中净光合速率从负转正时，存量出现什么局部极值？": "极小值",
-            "傍晚净光合速率由正转负，存量出现什么局部极值？": "极大值",
-            "估算一昼夜净积累，横轴下方的面积应怎样处理？": "作为消耗扣除",
-            "某日植物6时至18时净吸收二氧化碳，其余时间净释放，12时净吸收速率最大，一昼夜净积累为正。忽略其他物质输入输出，当日有机物存量最大约在何时？": f"{trajectory.index(max(trajectory))}时",
-            "一昼夜内气相二氧化碳从500微摩尔降至420微摩尔，只有植物参与交换。净积累的碳原子有多少微摩尔？": 500
+            "以每小时二氧化碳的毫摩尔数计，某叶片的总光合速率为20，呼吸速率为5。其每小时净吸收多少毫摩尔二氧化碳？": net(
+                20, 5
+            ),
+            "升温后，以二氧化碳的量计，光合固定速率增加2单位，呼吸释放速率增加4单位。其他收支不变，净积累速率如何变化？": f"降低{-net(2,4)}单位",
+            "同一植株在甲温度下总光合速率与呼吸速率分别为16和3，在乙温度下分别为19和8。均按单位时间内二氧化碳的量计，其他条件相同。哪一温度下净积累速率更高，高多少？": f"甲多{net(16,3)-net(19,8)}单位",
+            "忽略有机物转运等其他收支，以碳量表示有机物存量。午间净光合速率持续下降但仍为正，存量怎样变化？": "继续增加",
+            "只计光合与呼吸，净光合速率从负值经过零变为正值时，按碳量计的有机物存量出现什么局部极值？": "极小值",
+            "只计光合和呼吸，傍晚净光合速率从正值经过零变为负值。按碳量计的有机物存量出现什么局部极值？": "极大值",
+            "横轴为时间，纵轴为二氧化碳净吸收速率，吸收记正。估算一昼夜的碳净积累时，横轴下方的面积怎样计入？": "作为消耗扣除",
+            "一株植物从0时至24时只有6时至18时净吸收二氧化碳，其余时段净释放。12时净吸收速率最大，全天碳净积累为正。忽略其他碳交换，以有机物中的碳量计，当日存量最大约在何时？": f"{trajectory.index(max(trajectory))}时",
+            "密闭室中只有两株植物与气相交换二氧化碳。一昼夜内气相二氧化碳从500微摩尔降至420微摩尔，忽略其他碳交换。两株植物合计净积累的碳原子有多少微摩尔？": 500
             - 420,
-            "甲温室白天净积累30单位、夜间消耗10单位，乙温室白天净积累28单位、夜间消耗5单位。其他收支相同，哪一温室全天净积累较多？": f"乙多{net(28, 5) - net(30, 10)}单位",
+            "同一面积内，甲温室作物白天净积累30单位碳、夜间消耗10单位，乙温室作物白天净积累28单位碳、夜间消耗5单位。忽略其他碳收支，哪一温室全天净积累较多，多多少？": f"乙多{net(28,5)-net(30,10)}单位",
         }
     )
 
@@ -3484,33 +4817,51 @@ def test_fixed_cell_cycles_and_chromosome_counts():
             "在起止点都标于分裂结束的线段图中，相邻两点之间表示几个周期？": 1,
             "某细胞连续两个完整周期共用40小时，每周期分裂期2小时，周期等长。间期占每周期的百分比是多少？": 1
             - F(2, 40 // 2),
-            "一个正常细胞连续完成三次有丝分裂，所有子细胞都继续分裂，最多得到多少个细胞？": 2**3,
-            "20个同步细胞完成两轮有丝分裂，全部子细胞在第三轮S期末停止，期间没有死亡。现有多少个细胞？": 20
+            "从一个细胞开始，全部细胞都完成三轮正常有丝分裂和胞质分裂，无细胞死亡或融合。第三轮结束时共有多少个细胞？": 2
+            ** 3,
+            "20个同步细胞及其后代均完成两轮正常有丝分裂和胞质分裂，随后都停在第三轮S期末。没有死亡或融合，此时共有多少个细胞？": 20
             * 2**2,
             "从精原细胞进入减数分裂前的间期到形成精细胞，核DNA共复制几次？": 1,
-            "某二倍体体细胞有12条染色体。有丝分裂后期着丝粒已分裂、胞质尚未分开，每一极和整个细胞各有几条染色体？": (
+            "某二倍体体细胞在正常有丝分裂中期有12条染色体。到后期，姐妹染色单体均已分开，正移向两极，胞质尚未分开。移向每一极的和整个细胞内的染色体各有几条？": (
                 stage[0] // 2,
                 stage[0],
             ),
-            "随机观察500个分裂不同步的周期细胞，前期有50个。前期约占周期的多少？": F(50, 500),
-            "某周期20小时，前期占10%，前期约多长？": 20 * F(10, 100),
-            "随机计数800个不同步的周期细胞，其中间期720个、前期40个。已知周期16小时，按比例估计前期约多少小时？": 16
+            "按教材近似模型，随机统计一群分裂不同步、各期比例稳定的连续分裂细胞。共观察500个周期细胞，其中50个处于有丝分裂前期。前期约占整个周期的百分之几？": F(
+                50, 500
+            ),
+            "某细胞的周期为20小时，有丝分裂前期约占整个周期时长的10%。前期约持续多长时间？": 20
+            * F(10, 100),
+            "按教材近似模型，随机统计一群分裂不同步、各期比例稳定的连续分裂细胞。共计800个周期细胞，其中720个在间期，40个在有丝分裂前期。已知细胞周期为16小时，按细胞比例估算，前期约持续多少小时？": 16
             * F(40, 800),
-            "体细胞有8条染色体，有丝分裂中期含多少条染色单体？": d["S_end"][2],
-            "体细胞有8条染色体，有丝分裂后期整个细胞共有多少条染色体？": d["M_ana"][0],
-            "体细胞有8条染色体，有丝分裂后期整个细胞中有多少个核DNA分子？": d["M_ana"][1],
+            "某种生物体细胞通常有8条染色体。一个这样的细胞处于正常有丝分裂中期，全细胞有多少条姐妹染色单体？": d[
+                "S_end"
+            ][2],
+            "某种生物体细胞通常有8条染色体。正常有丝分裂后期，姐妹染色单体均已分开，胞质尚未分开，整个细胞共有多少条染色体？": d[
+                "M_ana"
+            ][0],
+            "某种生物体细胞通常有8条染色体。一个这样的细胞到达正常有丝分裂后期，胞质尚未分开，全细胞共有多少个核DNA分子？": d[
+                "M_ana"
+            ][1],
             "按教材计法，有丝分裂后期姐妹染色单体已完全分开，染色单体计为多少？": d["M_ana"][2],
-            "体细胞有8条染色体，有丝分裂完成后每个子细胞核有多少个DNA分子？": d["M_ana"][1] // 2,
-            "有丝分裂中期细胞中有24个核DNA分子。后期尚未分裂为两个细胞时，染色体、染色单体和核DNA分子数依次是多少？": (
+            "某种生物体细胞通常有8条染色体。一个这样的细胞正常完成有丝分裂和胞质分裂，下一轮复制前，每个子细胞核内有多少个双链DNA分子？": d[
+                "M_ana"
+            ][1]
+            // 2,
+            "某正常有丝分裂中期细胞共有24个核DNA分子。进入后期，姐妹染色单体均已分开，胞质尚未分开。按教材计法，整个细胞中染色体、染色单体和核DNA分子数依次是多少？": (
                 stage[0],
                 stage[2],
                 stage[1],
             ),
-            "一条有两条姐妹染色单体的染色体含有几个DNA分子？": F(d["S_end"][1], d["S_end"][0]),
-            "仅按单个细胞的核DNA含量，哪两个阶段通常难以区分？": "G2期和有丝分裂中期",
-            "二倍体细胞的G1期核DNA含量为2C，复制结束时达到多少？": F(d["S_end"][1], 4),
-            "若将两个未分开的2C细胞当一个记录，哪一峰可能被高估？": 2 + 2,
-            "二倍体有丝分裂细胞群经处理后4C细胞比例升高，显微镜下多数染色质仍松散，核膜完整，尚未出现分裂染色体。最符合哪一阶段积累？": "G2期",
+            "一个正常细胞已完成核DNA复制，一条由两条姐妹染色单体组成的染色体中含有几个双链DNA分子？": F(
+                d["S_end"][1], d["S_end"][0]
+            ),
+            "正常二倍体细胞在有丝分裂的细胞周期中，仅凭每个细胞的核DNA总量，通常难以区分哪两个阶段？": "G2期和有丝分裂中期",
+            "正常二倍体细胞在G1期的核DNA含量为2C。经过一次完整的S期，到G2期每个细胞的核DNA含量是多少？": F(
+                d["S_end"][1], 4
+            ),
+            "统计二倍体细胞的核DNA含量时，信号与DNA量成正比。若两个2C细胞的信号相加却只记作一个事件，哪一峰可能被高估？": 2
+            + 2,
+            "正常二倍体细胞群的G1期核DNA量为2C。按单个细胞统计，4C细胞比例升高。进一步观察这批4C细胞，多数只有一个完整细胞核，染色质松散，未见凝缩的染色体。最符合哪一阶段的细胞比例增加？": "G2期",
         }
     )
 
@@ -3648,7 +4999,7 @@ def test_fixed_meiotic_division_and_gametes():
             "正常精子中一套尚未复制的核遗传物质对应多少核DNA？": F(cell[1], cell[0]),
             "受精卵核DNA完成第一次复制后尚未分裂，核DNA含量是多少？": F(mi[1], cell[1]),
             "受精卵完成第一次复制但着丝粒未分开，染色体数怎样变化？": F(mi[0], cell[0]),
-            "某动物配子含7条核染色体。受精卵核融合后、第一次复制前，核DNA分子数和全细胞DNA分子数的关系是什么？": f"核内{7 + 7}个，全细胞多于{7 + 7}个",
+            "某动物配子含7条核染色体。受精卵核融合后、第一次复制前，核DNA分子数和全细胞DNA分子数的关系是什么？": f"核内{7+7}个，全细胞多于{7+7}个",
         }
     )
 
@@ -3726,7 +5077,7 @@ def test_fixed_nondisjunction_and_label_inheritance():
                 one.values()
             ),
             "有丝分裂中期两个红点位于姐妹染色单体上，正常后期每一极得到几个红点？": 2 // 2,
-            "体细胞复制前有红绿蓝黄四种位点各一个，复制后均可分辨。正常有丝分裂后期每一极应有几个点，颜色如何？": f"{4 * 2 // 2}个，四色各一",
+            "体细胞复制前有红绿蓝黄四种位点各一个，复制后均可分辨。正常有丝分裂后期每一极应有几个点，颜色如何？": f"{4*2//2}个，四色各一",
         }
     )
 
@@ -4647,7 +5998,7 @@ def test_fixed_ploidy_and_counting_in_population():
                 4,
                 4 // 2 + 2 // 2,
             ),
-            "对照根尖细胞中期有16条染色体。哪种观察更支持部分细胞已发生染色体数目加倍？": f"处理组部分中期细胞有{16 * 2}条",
+            "对照根尖细胞中期有16条染色体。哪种观察更支持部分细胞已发生染色体数目加倍？": f"处理组部分中期细胞有{16*2}条",
             "典型21三体患者的体细胞染色体总数通常是多少？": 2 * 23 + 1,
             "某代表性样本1000人中有4人患某病，样本中患者占多少？": F(4, 1000),
             "某二倍体种群有AA型30个、Aa型40个、aa型30个。A的基因频率是多少？": 1
@@ -4687,7 +6038,7 @@ def test_fixed_body_fluids_action_potentials_and_homeostasis():
             "肺泡腔内的气体是否属于内环境？": "不属于",
             "图中甲直接接触红细胞，乙围绕肌细胞，丙由乙进入毛细淋巴管形成。甲、乙、丙依次是什么？": "血浆、组织液、淋巴液",
             "甲组pH从7.4降到7.1，变化量的绝对值是多少？": F(74, 10) - F(71, 10),
-            "模型中某代谢废物每小时产生10个单位，排出能力上限只有7个单位，无其他去路。哪项判断成立？": f"至少每小时积累{10 - 7}个单位",
+            "模型中某代谢废物每小时产生10个单位，排出能力上限只有7个单位，无其他去路。哪项判断成立？": f"至少每小时积累{10-7}个单位",
             "一种小分子从一侧跨膜进入单层扁平上皮细胞，再从另一侧跨膜离开，经过几层细胞膜？": crossing,
             "氧分子从组织液扩散到相邻肌细胞的细胞质基质，最少跨过几层生物膜？": 1,
             "氧分子从细胞质基质进入线粒体基质，需要跨过几层生物膜？": mitochondrion,
@@ -4704,7 +6055,7 @@ def test_fixed_body_fluids_action_potentials_and_homeostasis():
             "当膜内相对膜外为正30毫伏时，膜两侧的相对电位如何？": "内正外负",
             "神经纤维膜内相对膜外的电位从负70毫伏升至负30毫伏，尚未过零。对这段变化应如何判断？": "已经去极化，膜内仍为负",
             "膜电位由负65毫伏升到正25毫伏，变化幅度为多少？": amplitude(-65, 25),
-            "两条动作电位曲线静息值相同，甲比乙的峰值低10毫伏，甲的幅度比乙如何？": f"小{amplitude(-70, 30) - amplitude(-70, 20)}毫伏",
+            "两条动作电位曲线静息值相同，甲比乙的峰值低10毫伏，甲的幅度比乙如何？": f"小{amplitude(-70,30)-amplitude(-70,20)}毫伏",
             "曲线甲静息值负70毫伏、峰值正30毫伏。乙静息值负70毫伏、峰值正15毫伏。甲乙振幅之差是多少？": amplitude(
                 -70, 30
             )
@@ -4723,8 +6074,8 @@ def test_fixed_body_fluids_action_potentials_and_homeostasis():
             "只观察一根离体纤维双向传导，是否足以推出神经元之间的典型化学突触也双向传递？": "不足以",
             "若递质已正常到达后膜，但没有能响应它的受体，按该模型是否会出现相应的后膜反应？": "不会",
             "电镜简图中左侧轴突末梢有大量突触小泡，右侧膜上标出相应受体。按典型化学突触，最合理的传递方向是什么？": "从左侧末梢向右侧细胞",
-            "模型中每小时肠道输入8份葡萄糖，肝脏释放2份，组织摄取12份，无其他收支。血液中葡萄糖总量如何变化？": f"每小时减少{12 - 8 - 2}份",
-            "某时段机体产热400千焦，向环境散热360千焦，忽略其他热交换。体内储热量净变化是多少？": f"增加{400 - 360}千焦",
+            "模型中每小时肠道输入8份葡萄糖，肝脏释放2份，组织摄取12份，无其他收支。血液中葡萄糖总量如何变化？": f"每小时减少{12-8-2}份",
+            "某时段机体产热400千焦，向环境散热360千焦，忽略其他热交换。体内储热量净变化是多少？": f"增加{400-360}千焦",
             "人体失水后细胞外液渗透压升高，抗利尿激素的合成部位和释放入血部位依次是哪里？": "下丘脑和垂体后叶",
             "细胞外液渗透压升高，主要由哪个部位的相关感受器感知？": "下丘脑",
             "人产生有意识的渴觉主要在什么部位？": "大脑皮层",
@@ -4804,7 +6155,7 @@ def test_fixed_ecology_surveys_logistic_growth_and_energy():
     animals = Counter({"甲": 12, "乙": 8, "丙": 1})
     _expect_claims(
         {
-            "固定面积内某鹿群一年出生30只、死亡12只，迁入5只、迁出8只。该年种群数量净变化是多少？": f"增加{30 - 12 + 5 - 8}只",
+            "固定面积内某鹿群一年出生30只、死亡12只，迁入5只、迁出8只。该年种群数量净变化是多少？": f"增加{30-12+5-8}只",
             "某水域有鱼类12种，其中鲫鱼60尾，水体积为300立方米。只求鲫鱼种群密度，应取哪个数值？": F(
                 60, 300
             ),
@@ -4816,7 +6167,7 @@ def test_fixed_ecology_surveys_logistic_growth_and_energy():
             "封闭鱼群初次标记40尾，充分混合后重捕50尾，其中10尾有标记。假定标记不脱落且个体被捕机会相同，估计鱼群有多少尾？": abundance(
                 40, 50, 10
             ),
-            "某群体初次标记60只，重捕40只，原记录8只有标记，复核后为10只。其他假设满足，修正后的估计总数比原来怎样？": f"从{abundance(60, 40, 8)}降至{abundance(60, 40, 10)}",
+            "某群体初次标记60只，重捕40只，原记录8只有标记，复核后为10只。其他假设满足，修正后的估计总数比原来怎样？": f"从{abundance(60,40,8)}降至{abundance(60,40,10)}",
             "同一只动物在不同时间被拍到两次，应计为几个已识别个体？": len(set(["豹甲", "豹甲"])),
             "一组红外图像可辨认出8只不同个体，另有3张图像无法辨认身份。仅凭这些资料，哪项结论可靠？": f"至少记录到{len(set(range(8)))}只不同个体",
             "连续逻辑斯谛模型中的环境容纳量为800个个体。何时单位时间净增加的个体数最大？": peak(
@@ -4830,8 +6181,8 @@ def test_fixed_ecology_surveys_logistic_growth_and_energy():
             "某鱼群按连续逻辑斯谛模型增长，环境容纳量为2000尾，现有1500尾。若只考虑使留存种群瞬时净增长速率最大，应留下多少尾？": peak(
                 2000
             ),
-            "某种群连续两年的数量倍数由1.5降为1.2，倍数均按当年除以上一年定义。第二年的个体数与第一年相比怎样？": f"增加{120 - 100}%",
-            "年度数量倍数为0.8时，与上年相比数量如何变化？": f"减少{100 - 80}%",
+            "某种群连续两年的数量倍数由1.5降为1.2，倍数均按当年除以上一年定义。第二年的个体数与第一年相比怎样？": f"增加{120-100}%",
+            "年度数量倍数为0.8时，与上年相比数量如何变化？": f"减少{100-80}%",
             "某种群上年100只，本年120只，本年的数量倍数是多少？": F(120, 100),
             "某种群起初200只，第一年末的数量倍数为1.5，第二年末相对第一年末为0.8。第二年末有多少只？": 200
             * F(15, 10)
@@ -4849,7 +6200,7 @@ def test_fixed_ecology_surveys_logistic_growth_and_energy():
             * 400,
             "在400个等大小格中取80格，观察区占全图的几分之几？": F(80, 400),
             "有代表性的20个等大小格共计60个点，每小格平均数为多少？": F(60, 20),
-            "两张图均有400个等大小格，甲图抽取100格共80个点，乙图抽取80格共72个点，样本均有代表性。估计哪幅图总点数较多？": f"乙图，多{(F(72, 80) - F(80, 100)) * 400}个",
+            "两张图均有400个等大小格，甲图抽取100格共80个点，乙图抽取80格共72个点，样本均有代表性。估计哪幅图总点数较多？": f"乙图，多{(F(72,80)-F(80,100))*400}个",
             "同一记录中可见个体数为120个，其中20个死亡，其余均存活，存活个体有几个？": 120 - 20,
             "图中原记录90个点，复核发现10个属于重复计数，剩余个体中另有5个死亡。按每个活体只计一次，应记录多少个？": 90
             - 10
@@ -4870,7 +6221,7 @@ def test_fixed_ecology_surveys_logistic_growth_and_energy():
             "消费者同化量确定后，再计算其用于生长发育繁殖的能量时要不要重复扣除粪便能量？": "不再扣除",
             "摄入的食物能量相等，粪便能量越多，同化量怎样变化？": "越少",
             "草食动物的粪便可为哪一类生物提供有机物？": "分解者",
-            "一种肉食动物只吃草食动物，摄入900千焦，粪便含能量200千焦。它的同化量与粪便能量来源依次是什么？": f"{900 - 200}千焦，草食动物的同化量",
+            "一种肉食动物只吃草食动物，摄入900千焦，粪便含能量200千焦。它的同化量与粪便能量来源依次是什么？": f"{900-200}千焦，草食动物的同化量",
             "某营养级一年同化能量800千焦，呼吸消耗500千焦。按简化模型可用于生长、发育和繁殖的能量是多少？": 800
             - 500,
             "某营养级年同化量1000千焦，呼吸耗能600千焦，生长发育繁殖部分中120千焦被下一营养级摄入，80千焦随遗体流向分解者，其余尚未利用。尚未利用多少千焦？": 1000
@@ -4939,12 +6290,12 @@ def test_fixed_products_cells_and_embryos():
             "一幅生物教材图用同心圆表示中心菌落及其周围区域，外圈总直径为18毫米，中心区直径为6毫米。外圈总直径与中心区直径的比值是多少？": F(
                 18, 6
             ),
-            "两份等质量发酵产品中甲的目标物质量分数为60%，乙为80%。若每份100克，单看目标物质量哪项正确？": f"乙比甲多{100 * (F(8, 10) - F(6, 10))}克",
+            "两份等质量发酵产品中甲的目标物质量分数为60%，乙为80%。若每份100克，单看目标物质量哪项正确？": f"乙比甲多{100*(F(8,10)-F(6,10))}克",
             "某教学图中温度曲线平稳，pH从7.0下降至6.5，另有指标同时发生变化。哪一项只描述了已观察事实？": F(
                 70 - 65, 10
             ),
             "一份菌体干物质中蛋白质占60%，100克干物质中含蛋白质多少克？": 100 * F(3, 5),
-            "按同一单位记录的生长素和细胞分裂素含量，甲图依次为6和2，乙图为9和3。只比较两种激素的含量与比值，哪项成立？": f"两图比值都为{F(6, 2)}，绝对量不同",
+            "按同一单位记录的生长素和细胞分裂素含量，甲图依次为6和2，乙图为9和3。只比较两种激素的含量与比值，哪项成立？": f"两图比值都为{F(6,2)}，绝对量不同",
             "甲由二倍体母株普通体细胞无性繁殖，乙由其正常花粉直接发育且未加倍。无突变或染色体变化时，两者组数依次是多少？": (
                 2,
                 2 // 2,
@@ -5046,10 +6397,10 @@ def test_fixed_molecular_diagrams_and_chain_counts():
             - (22 - 6),
             "图中某转录单位箭头朝右，坐标由左到右增加。RNA聚合酶沿模板链从左向右移动，该段模板左端到右端的极性是什么？": "3′向5′",
             "同一坐标内第30位至第39位，首尾均计入，共有几个位置？": len(span(30, 39)),
-            "某线性坐标从左至右增加。一个箭头从第120位指向第81位，首尾均包括。箭头的方向和覆盖的位置数如何？": f"向左，{len(span(81, 120))}个",
+            "某线性坐标从左至右增加。一个箭头从第120位指向第81位，首尾均包括。箭头的方向和覆盖的位置数如何？": f"向左，{len(span(81,120))}个",
             "某基因的成熟mRNA长600个核苷酸，相应初始转录物长800个，忽略其他加工。两者长度差直接对应多少个被剪除的核苷酸？": 800
             - 600,
-            "同一尺度上甲乙两组的总读数为15和20，各自背景读数为3和8。扣除背景后应得出什么？": f"两组净信号都是{15 - 3}",
+            "同一尺度上甲乙两组的总读数为15和20，各自背景读数为3和8。扣除背景后应得出什么？": f"两组净信号都是{15-3}",
             "在教材PCR曲线图中，最高温区显示原双链分为两条单链。该区主要对应哪种变化？": "变性时互补碱基间氢键分开",
             "温度曲线中与引物和模板互补配对相联系的阶段叫什么？": "复性或退火",
             "PCR模型中由DNA聚合酶催化子链增长的是哪个阶段？": "延伸",
@@ -5157,15 +6508,15 @@ def test_fixed_records_and_measurements():
             * F(6, 6),
             "酵母菌仅以葡萄糖为呼吸底物，一段时间内消耗氧气4个单位，释放二氧化碳7个单位，均按物质的量计。酒精发酵部分产生多少单位乙醇？": 7
             - 4 * F(6, 6),
-            "一片叶在光下每小时净吸收6毫克二氧化碳，同温黑暗中每小时释放2毫克，假定光下呼吸与暗中相同。该叶光下每小时总固定多少毫克二氧化碳？": 6
+            "一片叶在光下每小时净吸收6毫克二氧化碳，在同温黑暗中每小时释放2毫克二氧化碳。只计光合和呼吸，假定明暗呼吸速率相同。光下每小时共固定多少毫克二氧化碳？": 6
             + 2,
-            "一片叶在光下每小时净吸收6毫克二氧化碳，同温黑暗中每小时释放2毫克，假定光下呼吸与暗中相同。照光两小时后再置于黑暗一小时，各段速率不变，共净吸收多少毫克二氧化碳？": 6
+            "一片叶在光下每小时净吸收6毫克二氧化碳，在黑暗中每小时释放2毫克二氧化碳。各段速率不变。照光两小时后再置于黑暗一小时，三小时共净吸收多少毫克二氧化碳？": 6
             * 2
             - 2,
-            "两组叶圆片数相同，甲乙在第5分钟分别上浮12片和6片，记录中没有测量圆片间隙内的气体体积。可直接比较哪项指标？": "第5分钟累计上浮片数",
-            "某叶片上午10时至14时每小时净吸收量依次为5、3、1、4个单位，不计有机物转运。这四小时有机物存量何时最高？": 10
+            "两组各有20片起初下沉的叶圆片。从观察开始到第5分钟末，甲组有12片浮至液面，乙组有6片浮至液面。两组其余条件相同。可直接比较哪项指标？": "第5分钟累计上浮片数",
+            "某叶片10时至14时的四个小时内，每小时净吸收的二氧化碳依次为5、3、1、4个单位。按碳量比较有机物存量，忽略转运等其他收支。只比较这四个小时的整点末值，何时存量最高？": 10
             + storage.index(max(storage)),
-            "某叶片上午10时至14时每小时净吸收量依次为5、3、1、4个单位，不计有机物转运。用二氧化碳净吸收量表示，这一时段共净积累多少单位？": sum(
+            "某叶片10时至14时的四个小时内，每小时净吸收的二氧化碳依次为5、3、1、4个单位。按碳量比较有机物存量，忽略转运等其他收支。以二氧化碳净吸收量表示，四小时共净积累多少单位？": sum(
                 rates
             ),
             "同一细胞谱系中，母细胞和所跟踪的两代子细胞依次在第2、20、38小时末完成一次分裂，每次分裂期均持续1小时，各代周期相同。从第2小时分裂结束到第20小时分裂结束历时多长？": 20
@@ -5475,7 +6826,7 @@ def test_fixed_capstone_joint_deductions():
             "某细胞组分的两种主要物质中，甲含核糖和尿嘧啶，乙由多条肽链构成。空白对照不显紫色，乙的双缩脲反应呈紫色。下列哪组判断最符合这两项证据？": "甲为RNA，乙含肽键",
             "胰腺细胞的分泌囊泡内装有消化酶，囊泡膜上有一段糖链朝向囊泡腔。囊泡与质膜完全融合后，消化酶和这段糖链各位于何处？": "酶在细胞外，糖链朝向细胞外",
             "分泌细胞的三张电镜图中，甲为附有核糖体的膜性管腔，乙为成摞扁平膜囊及小泡，丙为内膜形成嵴的双膜结构。某分泌蛋白经甲进入乙并运出细胞。加工、分拣该蛋白的乙和主要供应ATP的丙依次是什么？": "高尔基体、线粒体",
-            "某动物细胞在低渗环境中短时间吸水，同时有总面积为8个单位的囊泡与质膜融合，另有5个单位的质膜内陷形成囊泡。忽略其他膜交换。质膜面积净变化和进水方式依次是什么？": f"增加{8 - 5}个单位、渗透作用",
+            "某动物细胞在低渗环境中短时间吸水，同时有总面积为8个单位的囊泡与质膜融合，另有5个单位的质膜内陷形成囊泡。忽略其他膜交换。质膜面积净变化和进水方式依次是什么？": f"增加{8-5}个单位、渗透作用",
             "有大液泡的活植物细胞置于某溶液中，忽略起始压强差，内外溶质均为同一种非电解质，短时间内溶质不透过原生质层，水分持续净流出，原生质层开始离开细胞壁。起初细胞液与外液相比如何，液泡随后怎样变化？": "细胞液浓度较低，液泡缩小",
             "分泌细胞逆浓度梯度摄取某种氨基酸，过程依赖转运蛋白和能量。随后，含消化酶的囊泡与质膜融合并释放内容物。摄取原料和释放酶分别属于什么运输方式？": "主动运输、胞吐",
             "同种中性小分子顺浓度梯度进入两组细胞，均依赖载体且不消耗细胞能量。两组温度和酸碱度均不同，测得细胞内某酶的催化速率不同。对运输方式和速率差异的判断何者合理？": "协助扩散，两个变量的作用尚无法分开",
@@ -5507,7 +6858,7 @@ def test_fixed_capstone_joint_deductions():
                 5 + len(max(first, key=len)) + 6,
             ),
             "某动物体细胞有三对染色体，图中精母细胞出现三个四分体。若此后分裂和受精均正常，图示细胞属于哪一类，形成的一个精子为受精卵提供多少条染色体？": f"初级精母细胞、{_division(3)['spermatid'][0]}条",
-            "一个初级精母细胞形成的四个精细胞中，两枚各有一条第5号染色体，一枚有两条，一枚没有。仅考虑一次不分离，无互换。异常发生在哪次分裂，带两条者与正常卵结合后合子中该号染色体有几条？": f"第二次分裂、{max(map(len, second)) + 1}条",
+            "一个初级精母细胞形成的四个精细胞中，两枚各有一条第5号染色体，一枚有两条，一枚没有。仅考虑一次不分离，无互换。异常发生在哪次分裂，带两条者与正常卵结合后合子中该号染色体有几条？": f"第二次分裂、{max(map(len,second))+1}条",
             "一批豌豆中AA和Aa植株各占一半，每株只自交且贡献相同数量的子代。A对a完全显性，无选择或突变。若另一批相同亲本随机交配且雌雄配子比例相同，自交和随机交配两批子代隐性表型比例依次为多少？": (
                 _fraction(_self(xx), "aa"),
                 _fraction(_cross_pool(xx), "aa"),
@@ -5520,7 +6871,7 @@ def test_fixed_capstone_joint_deductions():
                 colored, len(viable) - colored
             ),
             "花色由独立遗传的两对基因决定，必须同时含显性A和显性B才能显色。AaBb与一株已知A位点为aa的植株杂交，各基因型子代存活率相同，显色子代的理论比例为3/8。另一亲本的基因型和子代双隐性纯合子的比例依次是什么？": f"B位点杂合的{other}、{white}",
-            "某位点有A、a和b三种等位基因，另一独立位点有D和d。两株基因型均为AaDd的植株杂交，含AA的合子致死，其余均存活，无突变或配子选择。仅同时含A和D的存活个体显色。后代能否出现b，存活个体中显色者占多少？": f"不能、{F(colored, len(viable))}",
+            "某位点有A、a和b三种等位基因，另一独立位点有D和d。两株基因型均为AaDd的植株杂交，含AA的合子致死，其余均存活，无突变或配子选择。仅同时含A和D的存活个体显色。后代能否出现b，存活个体中显色者占多少？": f"不能、{F(colored,len(viable))}",
             "某XY型动物群体在同一基因座上有三种等位基因。图中一只雄性在X、Y染色体的同源区段各带一种不同的等位基因，分别为甲和乙。若该位点与性别决定区之间无互换且无突变，父方传给女儿和儿子的等位基因依次是什么？": "女儿得甲，儿子得乙",
             "果蝇白眼为伴X隐性，白眼雌蝇与红眼雄蝇杂交，雌雄子代数量相近，各类子代存活率相同。子一代中红眼雌蝇和白眼雄蝇再交配。子二代雌蝇和雄蝇中白眼各占多少？": (
                 _x_recessive("01", "1", "daughter"),
@@ -5538,19 +6889,19 @@ def test_fixed_capstone_joint_deductions():
             "甲种动物采用XY型性别决定，乙种采用ZW型。两者都有一种只位于X或Z非同源区的隐性性状。甲种儿子的X和乙种女儿的Z分别来自哪一方？": "甲来自母方，乙来自父方",
             "历史资料已将某细胞的遗传信息与双链DNA联系起来。一个双链均含重氮的DNA仅用轻氮原料复制两轮，未拆开双链的离心图只出现中带和轻带，含量相等。若不考虑其他来源，哪种模型和哪一结构特征能共同解释这些结果？": "半保留复制，两条链可分别作模板",
             "在转录区间内，DNA模板链从左到右为3′至5′，编码链与它反向平行。若转录从左向右进行，不计加工，RNA从左向右的方向及其碱基相对编码链的变化是什么？": "5′至3′，相应位置的T换为U",
-            "一个双链DNA分子有100个碱基对，其中腺嘌呤共30个。该分子正常复制两轮，无突变。两轮累计需要多少个含胞嘧啶的脱氧核苷酸，这种原料是否属于合成RNA的直接原料？": f"{(100 - 30) * (sum(_copy_labels(2).values()) - 1)}个，不属于",
+            "一个双链DNA分子有100个碱基对，其中腺嘌呤共30个。该分子正常复制两轮，无突变。两轮累计需要多少个含胞嘧啶的脱氧核苷酸，这种原料是否属于合成RNA的直接原料？": f"{(100-30)*(sum(_copy_labels(2).values())-1)}个，不属于",
             "一个双链DNA分子上有五个互不重叠的基因，两条亲代单链均带标记。只用无标记原料连续复制三轮，不发生突变。含亲代标记的双链分子数与全部分子上这五个基因的拷贝总数依次为多少？": (
                 heavy[1, 0],
                 5 * sum(heavy.values()),
             ),
             "某翻译示意图中，核糖体从一条mRNA上依次读取九个编码氨基酸的密码子，随后读到UAA。忽略翻译后加工。该段共接入几个氨基酸，常规终止时是否需要携带额外氨基酸的tRNA与UAA配对？": f"{len(range(9))}个，不需要",
             "同一植株的两类细胞具有相同的某酶编码序列和终止密码子，甲中该基因转录本丰富，乙中转录本少且相关染色质较致密。该表达差异能在多次细胞分裂后保持。哪一解释与资料相符？": "可能有表观遗传调控，酶量差异可影响代谢",
-            "甲乙细胞具有同一个完整基因，甲能翻译出由80个氨基酸组成的初始多肽，乙中未检出相应mRNA。只计从起始密码子到一个终止密码子的连续区段，忽略内含子。双链DNA至少有多少个碱基，能否据此认定乙已缺失该基因？": f"{2 * 3 * (80 + 1)}个，不能",
+            "甲乙细胞具有同一个完整基因，甲能翻译出由80个氨基酸组成的初始多肽，乙中未检出相应mRNA。只计从起始密码子到一个终止密码子的连续区段，忽略内含子。双链DNA至少有多少个碱基，能否据此认定乙已缺失该基因？": f"{2*3*(80+1)}个，不能",
             "两份同一无性系植物材料的某基因序列相同。遮阴组相关染色质更致密，转录水平和叶片色素含量均较低。尚未获得后代资料。哪项结论符合现有证据？": "染色质状态与转录差异相关，跨代保持性尚不明确",
             "某植物群体中，甲个体的连续编码区插入一个碱基，乙个体的一段染色体按相反方向重新排列且总长度不变。若甲的变异可遗传且使其在当地留下更多可育后代，怎样区分变异层次和后果？": "甲可能移码，乙为倒位，选择可改变变异频率",
             "一组体细胞的增殖调控记录显示，甲的某基因出现碱基替换，乙的两条非同源染色体互换区段，丙仅检出正常的原癌基因。应怎样解释这三份记录？": "甲为基因突变，乙为易位，丙的证据不足以判定癌变",
             "短跑后某同学心率加快，肌细胞周围液体中代谢产物浓度暂时升高，休息后逐渐恢复。按正常生理调节模型，直接包围肌细胞的液体和运动时使心跳加快的自主神经分别是什么？": "组织液、交感神经",
-            "等体积的甲缓冲液和乙清水接受等量酸后，甲的pH降低0.2，乙降低2.0。继续增加酸量时甲的pH也明显下降。初次两者pH下降值之比及后续记录说明什么？": f"1比{F(2) / F('0.2')}，缓冲能力有限",
+            "等体积的甲缓冲液和乙清水接受等量酸后，甲的pH降低0.2，乙降低2.0。继续增加酸量时甲的pH也明显下降。初次两者pH下降值之比及后续记录说明什么？": f"1比{F(2)/F('0.2')}，缓冲能力有限",
             "兴奋性神经元甲的轴突末梢与乙构成典型化学突触。甲的轴突膜电位迅速上升，随后突触间隙出现递质，乙膜发生去极化。甲上升阶段的主要离子运动和跨突触信号转换依次是什么？": "钠离子内流，电信号转化为化学信号再转化为电信号",
             "在一段离体神经纤维中点施加有效刺激，两侧均记录到动作电位。其静息期和动作电位快速上升期，推动电位形成的主要离子通道电流分别是什么？": "钾离子外流、钠离子内流，均为协助扩散",
             "脊髓反射弧中甲神经元经典型化学突触与乙神经元相连。甲的两个轴突记录点同时处于相同电位，随后乙膜电位改变。大脑可对该反射施加调节。若仪器只测两记录点的电位差，哪项推断正确？": "读数可为零，不能因此排除有兴奋传向乙",
@@ -5565,16 +6916,16 @@ def test_fixed_capstone_joint_deductions():
             "燕麦胚芽鞘受左侧单向光照。尖端感光后，右侧生长素多于左侧，两侧浓度均在随浓度上升而促进伸长增强的范围内。哪一侧的尖端下部伸长较快，胚芽鞘向哪侧弯曲？": "右侧伸长较快，向左弯曲",
             "相对于各自未添加激素的对照，同一浓度的生长素使某植物根的伸长变慢、茎的伸长加快。该植物种子的萌发又受到赤霉素促进、脱落酸抑制。两组结果分别说明什么？": "器官敏感性有差异，两激素对萌发作用相抗衡",
             "幼茎示意图显示，倒置后生长素仍由形态学上端运往形态学下端。另有一种人工合成、具有类似调节作用的物质。前者的运输特点和后者的分类应如何判断？": "主动的极性运输，植物生长调节剂",
-            "同一块面积为5公顷的封闭草地，连续四年同一季节记录到某种草食动物的数量依次为30、60、120、240只。若普查无遗漏，这段资料符合哪种理想增长形式，第四年种群密度是多少？": f"J型增长，每公顷{growth[-1] // 5}只",
+            "同一块面积为5公顷的封闭草地，连续四年同一季节记录到某种草食动物的数量依次为30、60、120、240只。若普查无遗漏，这段资料符合哪种理想增长形式，第四年种群密度是多少？": f"J型增长，每公顷{growth[-1]//5}只",
             "某封闭种群遵循连续的逻辑斯谛增长模型，环境容纳量稳定为800只。甲、乙两次观察时种群数量分别是200只和400只。比较这两个时刻的瞬时增长速率和单位个体增长率，哪项成立？": "乙的增长速率较大，甲的单位个体增长率较大",
             "弃耕地保留土壤和种子。数年观察中，灌木增多后草本受光减少，草本的生物量下降，两者争夺光照。该地的演替类型和两类植物的种间关系分别是什么？": "次生演替、种间竞争",
             "一片林地火灾后仍保留原有土壤。恢复过程中，鸟甲主要在树冠捕食，鸟乙主要在下层灌丛觅食。两种鸟都吃昆虫。哪项判断同时符合演替起点和资源利用记录？": "次生演替，两种鸟的取食空间分化",
-            "某弃耕地演替初期的草本被田鼠取食。田鼠从草本获得的摄入能量为300千焦，其中60千焦随粪便排出。不计其他食源。田鼠同化量和粪便中这部分能量的原同化者分别是什么？": f"{300 - 60}千焦、草本植物",
+            "某弃耕地演替初期的草本被田鼠取食。田鼠从草本获得的摄入能量为300千焦，其中60千焦随粪便排出。不计其他食源。田鼠同化量和粪便中这部分能量的原同化者分别是什么？": f"{300-60}千焦、草本植物",
             "某草地一年内生产者同化能量为8000千焦。植食动物只取食这些生产者，共摄入1600千焦，粪便带走400千焦，呼吸散失700千焦。两营养级间的能量传递效率和植食动物用于生长、发育和繁殖的能量依次是多少？": (
                 F(1600 - 400, 8000),
                 1600 - 400 - 700,
             ),
-            "一年内某食物链第一营养级同化量为5000千焦，第二营养级摄入1000千焦、粪便能量250千焦。碳由第一营养级进入第二营养级。两级间能量传递效率及该过程碳的主要载体依次是什么？": f"{F(1000 - 250, 5000) * 100}%、有机物",
+            "一年内某食物链第一营养级同化量为5000千焦，第二营养级摄入1000千焦、粪便能量250千焦。碳由第一营养级进入第二营养级。两级间能量传递效率及该过程碳的主要载体依次是什么？": f"{F(1000-250,5000)*100}%、有机物",
             "农业生态系统中部分秸秆被动物利用，其余有机残余物经分解后可为植物提供无机营养。与直接弃置相比，更多有机物被利用。能否据此断定相邻营养级的同化量之比提高，能否认为能量像碳一样循环？": "两者都不能",
             "两处湿地的食物网遭受同等强度的短期干扰。甲湿地群落结构与生产者固定的碳量偏离原状较小，乙偏离较大却更早恢复原状。若只比较记录的两种稳定性指标，哪项判断合理？": "甲抵抗力较强，乙恢复力较强",
             "一份食品成分图中，甲为酵母菌酒精发酵的含两个碳原子的有机产物，乙为某氨基酸，微生物可以利用乙的碳和氮元素。甲的名称以及乙可承担的营养作用分别是什么？": "乙醇、兼作碳源和氮源",
@@ -5587,7 +6938,7 @@ def test_fixed_capstone_joint_deductions():
             "环形双链DNA的概念图中，甲为与转录起始有关的区域，乙表示限制酶作用位置处糖磷酸骨架出现断点。甲的名称和乙的化学键变化依次是什么？": "启动子、磷酸二酯键断开",
             "两张环形图的总长度都为六千个碱基对，甲乙图间某一区段的方向箭头相反。把图上的整圆按三个不同的点分成若干段。能否仅由总长区分箭头方向，整圆分为几段？": "不能，3段",
             "甲乙两幅细胞图都有某DNA的特征标记，只有乙图同时给出该标记与染色体的位置关系，清楚显示它位于染色体内。甲没有任何定位记录。能否确认甲中标记位于染色体上，能否仅由乙图确认已有相应蛋白质？": "两项都不能",
-            "一种真核细胞中某基因的初始转录本有1200个核苷酸，成熟mRNA有900个核苷酸，长度变化只来自剪接。未提供蛋白质测量。共去除多少个核苷酸，能否由此证实已有相应功能蛋白？": f"{1200 - 900}个，不能",
+            "一种真核细胞中某基因的初始转录本有1200个核苷酸，成熟mRNA有900个核苷酸，长度变化只来自剪接。未提供蛋白质测量。共去除多少个核苷酸，能否由此证实已有相应功能蛋白？": f"{1200-900}个，不能",
             "某组分具有DNA特征反应，背景对照无相同信号。结构图中一条链从左到右为3′至5′，与它互补的新链正在延长。按常规DNA合成模型，新链的延伸端和游离脱氧核苷酸的作用是什么？": "右侧3′端、提供合成原料",
             "课本的理想倍增模型从一个双链分子开始，每轮分子数翻倍。三轮后图中若干等长线性分子在同一位置形成一条带。分子总数是多少，能否由条带位置证明这些分子的碱基序列相同？": f"{sum(_length_classes(3).values())}个，不能",
             "示意图中甲乙为构象相同的线性双链DNA，长度分别为三百和六百个碱基对，处在同一凝胶且分辨充分。若只看每条互补新链的合成方向和条带距离，哪项相符？": "新链沿5′至3′延长，甲迁移更远",
@@ -5619,25 +6970,25 @@ def test_fixed_additional_contexts():
             "某组织一小时内消耗氧气十毫摩尔，释放二氧化碳八毫摩尔，忽略气体溶解和其他过程。按二氧化碳释放量与耗氧量之比计算的呼吸商是多少？": F(
                 8, 10
             ),
-            "某叶片在光下每小时净吸收五毫克二氧化碳，同时呼吸每小时释放三毫克二氧化碳。若两速率持续三小时，期间总固定量是多少毫克？": (
+            "一片叶在光下每小时净吸收五毫克二氧化碳，呼吸同时每小时释放三毫克二氧化碳。只计光合和呼吸，两速率保持三小时。这段时间光合作用共固定多少毫克二氧化碳？": (
                 5 + 3
             )
             * 3,
-            "在低光强范围内某叶片总光合速率与光强成正比。总光合响应曲线不变，呼吸速率由原值降到一半，新旧补偿点都在该范围内。新补偿光强是原值的多少？": F(
+            "弱光区内叶片总光合速率与光强成正比。处理后比例系数不变，呼吸速率降至原来的一半。处理前后呼吸速率均不随光强改变，新旧补偿点都在弱光区。新补偿光强是原值的多少？": F(
                 1, 2
             ),
-            "某植物一天中有三段时间净吸收二氧化碳，合计二十毫摩尔，其余时段净释放八毫摩尔。按全天的碳收支，这株植物净增加多少毫摩尔碳原子？": 20
+            "一株植物在一天中的三个时段合计净吸收二十毫摩尔二氧化碳，其余时段合计净释放八毫摩尔二氧化碳。忽略其他碳交换，全天净增加多少毫摩尔碳原子？": 20
             - 8,
             "同步分裂的一批细胞在第零、第十二、第二十四小时各完成一次有丝分裂。若每个周期的分裂期为一小时，间期占一个周期的几分之几？": F(
                 (24 // 2) - 1, 24 // 2
             ),
-            "某动物体细胞有八条染色体。有丝分裂中着丝粒均已分裂，细胞尚未分成两个。此时一个细胞内染色体、核DNA分子和染色单体的数量依次是多少？": _division(
+            "某动物的体细胞通常有8条染色体。正常有丝分裂后期，姐妹染色单体均已分开，胞质尚未分开。按教材计法，整个细胞的染色体、核DNA分子和染色单体数依次是多少？": _division(
                 8 // 2
             )["M_ana"],
-            "学生统计了三个不同面积的视野，分别有一百、二百、三百个完整细胞，分裂期细胞分别为十个、二十个、十五个。按本次观察的全部细胞合并计算，分裂期细胞占比是多少？": F(
+            "同一区域中三个互不重叠的视野分别记录到100、200、300个完整细胞，其中分裂期细胞依次为10、20、15个。把本次记录的全部细胞合并，分裂期细胞占比是多少？": F(
                 10 + 20 + 15, 100 + 200 + 300
             ),
-            "某二倍体细胞群有两个核DNA含量峰，分别为2C和4C。单个细胞在复制前是2C，仪器误将两个复制前细胞同时作为一个事件记录。哪一统计结果会直接偏高？": 2
+            "正常二倍体细胞群的核DNA含量分布有2C和4C两峰。仪器误把两个2C细胞的信号相加，合记为一个事件。与两个细胞分别记录相比，哪一项直接偏高？": 2
             + 2,
             "某组织一周内只有分裂和凋亡会改变细胞数量，期初和期末细胞数相同。若期间凋亡了八百个细胞，正常一分为二的细胞分裂共发生多少次？": 800
             // (2 - 1),
@@ -5785,7 +7136,7 @@ def test_fixed_additional_contexts():
             ),
             "代谢图显示某溶质的浓度保持稳定，所在体液的体积也不变，期间每分钟仍有五个单位该溶质进入。忽略生成和分解，平均每分钟有多少单位离开？": 5
             - 0,
-            "某段时间机体产热四百千焦，向环境散热三百七十千焦。按这两项收支估算，体内储热量怎样变化？": f"增加{400 - 370}千焦",
+            "某段时间机体产热四百千焦，向环境散热三百七十千焦。按这两项收支估算，体内储热量怎样变化？": f"增加{400-370}千焦",
             "某神经纤维的记录以膜外为零，静息值为负七十毫伏，动作电位峰值为正三十毫伏。此次动作电位的振幅为多少毫伏？": 30
             - (-70),
             "两次动作电位的峰值相同。从峰值降至首次回到静息值，甲用时二毫秒，乙用时三毫秒。静息值相同，乙在这一段的电位平均下降速率为甲的几分之几？": F(
