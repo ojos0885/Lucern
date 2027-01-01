@@ -5139,21 +5139,21 @@
         },
         "derived": {
           "ok": "round(14-qty, 8)",
-          "w1": "round(qty, 9)",
-          "w2": "round(13-qty, 9)",
-          "w3": "round(15-qty, 9)",
+          "w1": "qty",
+          "w2": "7",
+          "w3": "14+qty",
           "inter1": "round(14,8)",
           "error1": "round(7,8)"
         }
       },
-      "stem_zh_template": "25 °C，某盐酸的pH为 {qty}，水的离子积取10⁻¹⁴。由水电离出的氢离子浓度为10的负x次方 mol/L，x是多少？",
+      "stem_zh_template": "25 °C时，稀盐酸的pH为 {qty}，水的离子积取10⁻¹⁴。按中学稀溶液模型，用浓度近似计算。把水电离对氢离子浓度的贡献记作10的负x次方 mol/L，x是多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u07.t02.s3",
-          "prompt_zh": "在题给温度下，水的离子积取以十为底的负对数是多少？",
+          "prompt_zh": "在题给温度下，水的离子积的负常用对数是多少？",
           "action_zh": "十的负十四次方取常用对数为负十四，再取相反数，得到 {inter1}。",
           "why_zh": "十的负十四次方取常用对数为负十四，再取相反数。",
           "answer_type": "numeric",
@@ -5161,26 +5161,26 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "hc_water_ion_suppress_err"
+            "{error1}": "hc_kw_temp_neutral_ph7"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看十的幂指数，再取相反数。",
-              "text_zh": "先看十的幂指数，再取相反数。"
+              "prompt_zh": "先看水的离子积中十的幂指数，再区分对数与负对数。",
+              "text_zh": "先看水的离子积中十的幂指数，再区分对数与负对数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "醋酸钠水解对水的电离有什么影响？",
-              "text_zh": "醋酸钠水解对水的电离有什么影响？",
+              "prompt_zh": "取常用对数后，两个正数的乘积变成什么？",
+              "text_zh": "取常用对数后，两个正数的乘积变成什么？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "醋酸根水解抑制水的电离",
-                "B": "醋酸根水解促进水的电离"
+                "A": "两项之差",
+                "B": "两项之和"
               }
             },
             {
@@ -5195,9 +5195,9 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u07.t02.s3",
-          "prompt_zh": "由水电离出的氢离子浓度为10的负x次方 mol/L，x是多少？",
-          "action_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋{qty}＝14。 结果为 {ok}。",
-          "why_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋{qty}＝14。",
+          "prompt_zh": "按水电离产生的氢离子和氢氧根等量计，氢离子中由水电离贡献的浓度为10的负x次方 mol/L，求x。",
+          "action_zh": "pH为 {qty} 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − {qty}。 结果为 {ok}。",
+          "why_zh": "pH为 {qty} 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − {qty}。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
@@ -5205,33 +5205,33 @@
           "distractor_misconceptions": {
             "{w1}": "hc_water_ion_suppress_err",
             "{w2}": "hc_kw_temp_neutral_ph7",
-            "{w3}": "hc_weak_elec_dilute_ka"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "强酸或强碱抑制水的电离，能水解的盐通常促进水的电离。",
-              "text_zh": "强酸或强碱抑制水的电离，能水解的盐通常促进水的电离。"
+              "prompt_zh": "把氢离子的来源分开，再看溶液中的氢氧根由什么过程产生。",
+              "text_zh": "把氢离子的来源分开，再看溶液中的氢氧根由什么过程产生。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向水中加入少量氢氧化钠对水的电离有什么影响？",
-              "text_zh": "向水中加入少量氢氧化钠对水的电离有什么影响？",
+              "prompt_zh": "水电离时，生成的氢离子和氢氧根的物质的量之比是多少？",
+              "text_zh": "水电离时，生成的氢离子和氢氧根的物质的量之比是多少？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "加烧碱促进水的电离",
-                "B": "加烧碱抑制水的电离"
+                "A": "2∶1",
+                "B": "1∶1"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋{qty}＝14。 结果为 {ok}。",
-              "text_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋{qty}＝14。 结果为 {ok}。"
+              "prompt_zh": "pH为 {qty} 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − {qty}。 结果为 {ok}。",
+              "text_zh": "pH为 {qty} 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − {qty}。 结果为 {ok}。"
             }
           ]
         }
@@ -5248,7 +5248,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "25 °C，某盐酸的pH为 5，水的离子积取10⁻¹⁴。由水电离出的氢离子浓度为10的负x次方 mol/L，x是多少？",
+        "stem_zh": "25 °C时，稀盐酸的pH为 5，水的离子积取10⁻¹⁴。按中学稀溶液模型，用浓度近似计算。把水电离对氢离子浓度的贡献记作10的负x次方 mol/L，x是多少？",
         "final_answer": "9",
         "expected_answer": "9",
         "final_options": [],
@@ -5257,7 +5257,7 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u07.t02.s3",
-            "prompt_zh": "在题给温度下，水的离子积取以十为底的负对数是多少？",
+            "prompt_zh": "对题给水的离子积取以十为底的对数，再取相反数，得到多少？",
             "action_zh": "十的负十四次方取常用对数为负十四，再取相反数，得到 14。",
             "why_zh": "十的负十四次方取常用对数为负十四，再取相反数。",
             "answer_type": "numeric",
@@ -5265,26 +5265,26 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "7": "hc_water_ion_suppress_err"
+              "7": "hc_kw_temp_neutral_ph7"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看十的幂指数，再取相反数。",
-                "text_zh": "先看十的幂指数，再取相反数。"
+                "prompt_zh": "用幂的指数表示常用对数，再检查前面的负号。",
+                "text_zh": "用幂的指数表示常用对数，再检查前面的负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "强碱溶液中水电离产生的氢氧根浓度等于什么？",
-                "text_zh": "强碱溶液中水电离产生的氢氧根浓度等于什么？",
+                "prompt_zh": "两个正数相乘，乘积的负对数等于两者负对数的什么？",
+                "text_zh": "两个正数相乘，乘积的负对数等于两者负对数的什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢氧根总浓度",
-                  "B": "氢离子浓度"
+                  "A": "积",
+                  "B": "和"
                 }
               },
               {
@@ -5299,64 +5299,64 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u07.t02.s3",
-            "prompt_zh": "由水电离出的氢离子浓度为10的负x次方 mol/L，x是多少？",
-            "action_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。 结果为 9。",
-            "why_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。",
+            "prompt_zh": "只统计水电离贡献的氢离子，若这部分浓度为10的负x次方 mol/L，x是多少？",
+            "action_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。 结果为 9。",
+            "why_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。",
             "answer_type": "numeric",
             "expected_answer": "9",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
               "5": "hc_water_ion_suppress_err",
-              "8": "hc_kw_temp_neutral_ph7",
-              "10": "hc_weak_elec_dilute_ka"
+              "7": "hc_kw_temp_neutral_ph7",
+              "19": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "强酸或强碱抑制水的电离，能水解的盐通常促进水的电离。",
-                "text_zh": "强酸或强碱抑制水的电离，能水解的盐通常促进水的电离。"
+                "prompt_zh": "先用水的离子积求氢氧根浓度，再判断哪一部分氢离子与它相对应。",
+                "text_zh": "先用水的离子积求氢氧根浓度，再判断哪一部分氢离子与它相对应。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "向水中加入少量氢氧化钠对水的电离有什么影响？",
-                "text_zh": "向水中加入少量氢氧化钠对水的电离有什么影响？",
+                "prompt_zh": "25 °C时在水中加入少量氯化氢，水的电离程度如何变化？",
+                "text_zh": "25 °C时在水中加入少量氯化氢，水的电离程度如何变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "加烧碱促进水的电离",
-                  "B": "加烧碱抑制水的电离"
+                  "A": "增大",
+                  "B": "减小"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。 结果为 9。",
-                "text_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。 结果为 9。"
+                "prompt_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。 结果为 9。",
+                "text_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。 结果为 9。"
               }
             ]
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。",
-        "action_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。 结果为 9。",
+        "why_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。",
+        "action_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。 结果为 9。",
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "强酸或强碱抑制水的电离，能水解的盐通常促进水的电离。强酸溶液中来自水的氢离子浓度可用氢氧根浓度表示。",
+            "point_zh": "十的负十四次方取常用对数为负十四，再取相反数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。",
+            "point_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋5＝14。 结果为 9。",
+            "point_zh": "pH为 5 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − 5。 结果为 9。",
             "required": false
           }
         ],
@@ -5368,17 +5368,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "强酸或强碱抑制水的电离，能水解的盐通常促进水的电离。强酸溶液中来自水的氢离子浓度可用氢氧根浓度表示。",
+          "point_zh": "十的负十四次方取常用对数为负十四，再取相反数。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋{qty}＝14。",
+          "point_zh": "pH为 {qty} 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − {qty}。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "盐酸中水提供的氢离子与氢氧根浓度相等，指数满足 x＋{qty}＝14。 结果为 {ok}。",
+          "point_zh": "pH为 {qty} 对应的是氢离子总浓度。盐酸中氢氧根来自水的电离，按等量关系，水电离贡献的氢离子浓度等于氢氧根浓度。在 25 °C 时利用水的离子积，得 x = 14 − {qty}。 结果为 {ok}。",
           "required": false
         }
       ],
@@ -5408,7 +5408,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_weak_elec_dilute_ka"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -5441,14 +5441,14 @@
         },
         "derived": {
           "ok": "round(14-qty, 8)",
-          "w1": "round(qty, 9)",
-          "w2": "round(13-qty, 9)",
-          "w3": "round(15-qty, 9)",
+          "w1": "qty",
+          "w2": "7",
+          "w3": "qty-7",
           "inter1": "round(14,8)",
           "error1": "round(7,8)"
         }
       },
-      "stem_zh_template": "25 °C时一份氢氧化钠稀溶液的pH为 {qty}，水的离子积取10⁻¹⁴。溶液的pOH是多少？",
+      "stem_zh_template": "25 °C时，氢氧化钠稀溶液的pH为 {qty}，水的离子积取10⁻¹⁴。按中学稀溶液模型，用浓度近似计算，求溶液的pOH。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -5463,26 +5463,26 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "hc_ph_dilute_cross_7"
+            "{error1}": "hc_kw_temp_neutral_ph7"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把氢离子和氢氧根的浓度乘积取常用负对数。",
-              "text_zh": "把氢离子和氢氧根的浓度乘积取常用负对数。"
+              "prompt_zh": "先把水的离子积写成两种离子浓度数值的乘积，再对两边取负对数。",
+              "text_zh": "先把水的离子积写成两种离子浓度数值的乘积，再对两边取负对数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "25 °C的稀盐酸不断加纯水，pH能否超过7？",
-              "text_zh": "25 °C的稀盐酸不断加纯水，pH能否超过7？",
+              "prompt_zh": "在25 °C的中性稀水溶液中，pH和pOH有什么关系？",
+              "text_zh": "在25 °C的中性稀水溶液中，pH和pOH有什么关系？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "加纯水能使盐酸的pH超过7",
-                "B": "加纯水不能使盐酸的pH超过7"
+                "A": "二者相反",
+                "B": "二者相等"
               }
             },
             {
@@ -5497,43 +5497,43 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u07.t03.s1",
-          "prompt_zh": "溶液的pOH是多少？",
-          "action_zh": "利用pH与pOH之和为14，得pOH＝14−{qty}。 结果为 {ok}。",
-          "why_zh": "利用pH与pOH之和为14，得pOH＝14−{qty}。",
+          "prompt_zh": "在给定温度下，这份溶液的pOH是多少？",
+          "action_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 {qty}，所以 pOH = 14 − {qty}，应小于7。 结果为 {ok}。",
+          "why_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 {qty}，所以 pOH = 14 − {qty}，应小于7。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_ph_dilute_cross_7",
+            "{w1}": "domain_boundary_omitted",
             "{w2}": "hc_kw_temp_neutral_ph7",
-            "{w3}": "hc_weak_elec_dilute_ka"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在25 °C时，稀水溶液的pH与pOH之和约为14。",
-              "text_zh": "在25 °C时，稀水溶液的pH与pOH之和约为14。"
+              "prompt_zh": "先由给定温度下水的离子积确定两项的和，再移项求未知数。",
+              "text_zh": "先由给定温度下水的离子积确定两项的和，再移项求未知数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "25 °C时pOH为4，pH是多少？",
-              "text_zh": "25 °C时pOH为4，pH是多少？",
+              "prompt_zh": "在25 °C的稀碱溶液中，pOH与中性时相比怎样？",
+              "text_zh": "在25 °C的稀碱溶液中，pOH与中性时相比怎样？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "4",
-                "B": "10"
+                "A": "更大",
+                "B": "更小"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "利用pH与pOH之和为14，得pOH＝14−{qty}。 结果为 {ok}。",
-              "text_zh": "利用pH与pOH之和为14，得pOH＝14−{qty}。 结果为 {ok}。"
+              "prompt_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 {qty}，所以 pOH = 14 − {qty}，应小于7。 结果为 {ok}。",
+              "text_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 {qty}，所以 pOH = 14 − {qty}，应小于7。 结果为 {ok}。"
             }
           ]
         }
@@ -5550,7 +5550,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "25 °C时一份氢氧化钠稀溶液的pH为 13，水的离子积取10⁻¹⁴。溶液的pOH是多少？",
+        "stem_zh": "25 °C时，氢氧化钠稀溶液的pH为 13，水的离子积取10⁻¹⁴。按中学稀溶液模型，用浓度近似计算，求溶液的pOH。",
         "final_answer": "1",
         "expected_answer": "1",
         "final_options": [],
@@ -5567,26 +5567,26 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "7": "hc_ph_dilute_cross_7"
+              "7": "hc_kw_temp_neutral_ph7"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把氢离子和氢氧根的浓度乘积取常用负对数。",
-                "text_zh": "把氢离子和氢氧根的浓度乘积取常用负对数。"
+                "prompt_zh": "想一想，乘积取对数后对应什么运算。",
+                "text_zh": "想一想，乘积取对数后对应什么运算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "25 °C时pH为12的氢氧化钠溶液稀释10倍，pH约为多少？",
-                "text_zh": "25 °C时pH为12的氢氧化钠溶液稀释10倍，pH约为多少？",
+                "prompt_zh": "保持温度不变，稀水溶液的pH降低一个单位，pOH怎样变化？",
+                "text_zh": "保持温度不变，稀水溶液的pH降低一个单位，pOH怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "1.2",
-                  "B": "11"
+                  "A": "降低一个单位",
+                  "B": "升高一个单位"
                 }
               },
               {
@@ -5601,64 +5601,64 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u07.t03.s1",
-            "prompt_zh": "溶液的pOH是多少？",
-            "action_zh": "利用pH与pOH之和为14，得pOH＝14−13。 结果为 1。",
-            "why_zh": "利用pH与pOH之和为14，得pOH＝14−13。",
+            "prompt_zh": "请根据给出的pH和水的离子积，计算这份碱溶液的pOH。",
+            "action_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。 结果为 1。",
+            "why_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。",
             "answer_type": "numeric",
             "expected_answer": "1",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "13": "hc_ph_dilute_cross_7",
-              "0": "hc_kw_temp_neutral_ph7",
-              "2": "hc_weak_elec_dilute_ka"
+              "13": "domain_boundary_omitted",
+              "7": "hc_kw_temp_neutral_ph7",
+              "6": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在25 °C时，稀水溶液的pH与pOH之和约为14。",
-                "text_zh": "在25 °C时，稀水溶液的pH与pOH之和约为14。"
+                "prompt_zh": "写出该温度下pH和pOH的关系，代入已知的一项。",
+                "text_zh": "写出该温度下pH和pOH的关系，代入已知的一项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "25 °C时pOH为4，pH是多少？",
-                "text_zh": "25 °C时pOH为4，pH是多少？",
+                "prompt_zh": "稀碱不断加水，温度不变，pOH怎样接近中性值？",
+                "text_zh": "稀碱不断加水，温度不变，pOH怎样接近中性值？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "4",
-                  "B": "10"
+                  "A": "从大于中性值一侧接近",
+                  "B": "从小于中性值一侧接近"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利用pH与pOH之和为14，得pOH＝14−13。 结果为 1。",
-                "text_zh": "利用pH与pOH之和为14，得pOH＝14−13。 结果为 1。"
+                "prompt_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。 结果为 1。",
+                "text_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。 结果为 1。"
               }
             ]
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "利用pH与pOH之和为14，得pOH＝14−13。",
-        "action_zh": "利用pH与pOH之和为14，得pOH＝14−13。 结果为 1。",
+        "why_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。",
+        "action_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。 结果为 1。",
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在25 °C时，稀水溶液的pH与pOH之和约为14。单纯加水稀释酸或碱时，pH趋近中性值，极稀时必须计入水的电离。",
+            "point_zh": "25 °C时水的离子积为十的负十四次方，乘积取负对数后变为两项之和。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "利用pH与pOH之和为14，得pOH＝14−13。",
+            "point_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "利用pH与pOH之和为14，得pOH＝14−13。 结果为 1。",
+            "point_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 13，所以 pOH = 14 − 13，应小于7。 结果为 1。",
             "required": false
           }
         ],
@@ -5670,17 +5670,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "在25 °C时，稀水溶液的pH与pOH之和约为14。单纯加水稀释酸或碱时，pH趋近中性值，极稀时必须计入水的电离。",
+          "point_zh": "25 °C时水的离子积为十的负十四次方，乘积取负对数后变为两项之和。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "利用pH与pOH之和为14，得pOH＝14−{qty}。",
+          "point_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 {qty}，所以 pOH = 14 − {qty}，应小于7。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "利用pH与pOH之和为14，得pOH＝14−{qty}。 结果为 {ok}。",
+          "point_zh": "在25 °C的稀溶液近似下，pH与pOH之和取14。氢氧化钠溶液的pH为 {qty}，所以 pOH = 14 − {qty}，应小于7。 结果为 {ok}。",
           "required": false
         }
       ],
@@ -5710,13 +5710,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_weak_elec_dilute_ka"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_ph_dilute_cross_7"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },

@@ -2514,6 +2514,38 @@ def test_senior_combination_clues_do_not_repeat_an_answer_component():
     )
 
 
+def test_dilute_water_product_separates_total_hydrogen_from_water_contribution():
+    counts = Counter()
+    for acid, k in [(True, "h_chem.u07.t02.s3"), (False, "h_chem.u07.t03.s1")]:
+        sp = next(item for item in _banks(HIGH) if item["sub_kc_id"] == k)
+        for part in (sp, sp["unseen_transfer"]):
+            first = part["steps"][0]
+            assert first["why_zh"] == part["concept_rubric"][0]["point_zh"]
+            assert set(first["distractor_misconceptions"].values()) == {"hc_kw_temp_neutral_ph7"}
+        for ph, _, stem, step, errors in _numeric_error_cases(k):
+            assert "25 °C" in stem and "10⁻¹⁴" in stem and "浓度近似" in stem
+            oh = Fraction(1, 10**14) / Fraction(1, 10**ph)
+            answer = int(step["expected_answer"])
+            assert Fraction(1, 10**answer) == oh
+            assert (answer > 7) == acid
+            assert errors == {
+                ph: "hc_water_ion_suppress_err" if acid else "domain_boundary_omitted",
+                7: "hc_kw_temp_neutral_ph7",
+                (ph + 14 if acid else ph - 7): "formula_misapplied",
+            }
+            if acid:
+                assert "氢离子总浓度" in step["why_zh"] and "等于氢氧根浓度" in step["why_zh"]
+            else:
+                assert "小于7" in step["why_zh"]
+            counts[acid] += 1
+        tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+        assert ("相除" if acid else "距离") in tree["misconception_index"]["formula_misapplied"][
+            "socratic_zh"
+        ]
+        assert "pH 为" not in tree["step_branch_index"]["s1"]["everyday_analogy_zh"]
+    assert counts == Counter({True: 5, False: 6})
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
