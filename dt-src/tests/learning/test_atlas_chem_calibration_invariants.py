@@ -1941,6 +1941,26 @@ def test_shared_equation_and_matrix_branches_keep_each_reaction_in_view():
             assert matrix["expected_answer"] not in question
 
 
+def test_hydrogen_matrix_requires_balancing_before_mass_conversion():
+    k = "j_chem.u05.t04.s1"
+    bank = next(sp for sp in _banks(JUNIOR) if sp["sub_kc_id"] == k)
+    raw = bank["steps"][-1]
+    shown = get_atlas_registry().get_sub_kc_bank_spec(k, seed=17).steps[-1]
+    for prompt in (raw["prompt_zh"], shown.prompt_zh):
+        lead, box = prompt.split(r"\begin{bmatrix}")
+        assert not _MATH_REACTION.search(lead)
+        assert set(_find_unresolved_placeholders(prompt)) == {"n1", "n2", "m1", "m3"}
+        assert not re.search(r"2\s*[:∶]\s*1\s*[:∶]\s*2", lead)
+        assert all(t in lead for t in ("点燃", "氢气", "氧气", "水", "分子个数比", "质量比"))
+        assert re.findall(r"\{\{(\w+)\}\}", box) == ["n1", "n2", "m1", "m3"]
+        assert " & 2 " in box and " & 32 & " in box
+    assert raw["step_id"] == shown.step_id == "s_matrix_blank"
+    assert set(raw["options"]) == {"n1", "n2", "m1", "m3"}
+    assert all(a in raw["hints"][0]["text_zh"] for a in ("氢原子", "氧原子"))
+    assert raw["hints"][1]["sub_expected"] not in raw["hints"][0]["text_zh"]
+    assert "2:1:2" in raw["action_zh"] and "4:32:36" in raw["action_zh"]
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
