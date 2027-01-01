@@ -3231,6 +3231,34 @@ def test_dispersion_classification_uses_particle_sizes_and_selective_permeabilit
     assert seen == {"light", "phases", "size", "heating", "ions"}
 
 
+def test_oxide_classification_and_conversion_conditions_exclude_competing_readings():
+    seen = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, "h_chem.u01"):
+        if "七氧化二锰" in q and a.startswith("七氧化二锰"):
+            assert "高锰酸" not in q and "酸性氧化物" in a
+            seen.add("Mn")
+        elif "二氧化硅" in q and a == "酸性氧化物":
+            assert "硅酸钠和水" in q
+            seen.add("Si")
+        elif "二氧化锰" in q and "碱性氧化物" in q:
+            assert "加热" in q and "浓盐酸" in q and "不能" in a
+            seen.add("Cl")
+        elif "三氧化硫" in q and "二氧化硫" in q and a in {"由+4升至+6", "硫的化合价升高"}:
+            assert all(t in q for t in ("加热", "催化剂", "氧气"))
+            assert "部分" in q or "可逆" in q
+            seen.add(a)
+        elif "碳酸钙" in q and "化合价" in q and a == "保持+4":
+            assert "高温" in q and "氧化钙" in q
+            seen.add("C")
+        elif "煅烧" in q and a == "不可":
+            assert "实际" in q and "生石灰" in q and "用一个反应表示" not in q
+            seen.add("Ca")
+        elif "硫酸锌" in q and a == "一步":
+            assert "直接" not in q and "稀硫酸" in q
+            seen.add("Zn")
+    assert seen == {"Mn", "Si", "Cl", "由+4升至+6", "硫的化合价升高", "C", "Ca", "Zn"}
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

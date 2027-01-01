@@ -3380,7 +3380,7 @@
         "mode": "scenario_cartesian",
         "scenarios": [
           {
-            "sc": "① 一氧化碳属于哪一类？　② 七氧化二锰对应高锰酸，属于哪一类？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3411,7 +3411,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 七氧化二锰对应高锰酸，属于哪一类？　② 二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "sc": "① 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？　② 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3442,7 +3442,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3473,7 +3473,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3504,7 +3504,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3535,7 +3535,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 铁元素为+3价的碱是哪一种？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 铁元素为+3价的碱是哪一种？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3566,7 +3566,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 七氧化二锰对应高锰酸，属于哪一类？　② 生石灰与水直接反应生成什么？",
+            "sc": "① 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？　② 生石灰与水直接反应生成什么？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3597,7 +3597,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 七氧化二锰对应高锰酸，属于哪一类？　② 二氧化硅能否直接与水反应制硅酸？",
+            "sc": "① 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？　② 二氧化硅能否直接与水反应制硅酸？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3628,7 +3628,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 二氧化硫转化为三氧化硫时硫的价态怎样变？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 在催化剂作用下加热，二氧化硫被氧气部分转化为三氧化硫，发生转化的硫元素价态怎样变？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3659,7 +3659,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 七氧化二锰对应高锰酸，属于哪一类？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
+            "sc": "① 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3690,7 +3690,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3721,7 +3721,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 二氧化硅能否直接与水反应制硅酸？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 二氧化硅能否直接与水反应制硅酸？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3752,7 +3752,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3783,7 +3783,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 生石灰与水直接反应生成什么？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 生石灰与水直接反应生成什么？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3814,7 +3814,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 二氧化硅能否直接与水反应制硅酸？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 二氧化硅能否直接与水反应制硅酸？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3845,7 +3845,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 七氧化二锰对应高锰酸，属于哪一类？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
+            "sc": "① 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3876,7 +3876,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 七氧化二锰对应高锰酸，属于哪一类？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3907,7 +3907,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3938,7 +3938,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 硫酸与氢氧化钠完全中和时硫的价态怎样变？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 硫酸与氢氧化钠完全中和时硫的价态怎样变？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -3969,7 +3969,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 二氧化硫转化为三氧化硫时硫的价态怎样变？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 在催化剂作用下加热，二氧化硫被氧气部分转化为三氧化硫，发生转化的硫元素价态怎样变？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4000,7 +4000,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 硫酸与氢氧化钠完全中和时硫的价态怎样变？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 硫酸与氢氧化钠完全中和时硫的价态怎样变？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4031,7 +4031,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 生石灰与水直接反应生成什么？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 生石灰与水直接反应生成什么？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4062,7 +4062,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 七氧化二锰对应高锰酸，属于哪一类？　② 铁元素为+3价的碱是哪一种？",
+            "sc": "① 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？　② 铁元素为+3价的碱是哪一种？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4093,7 +4093,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 二氧化硅不溶于水，能与强碱反应，如何分类？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4124,7 +4124,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 一氧化碳属于哪一类？　② 铁元素为+3价的碱是哪一种？",
+            "sc": "① 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？　② 铁元素为+3价的碱是哪一种？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4164,7 +4164,7 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u01.t02.s1",
-          "prompt_zh": "氧化铝可分别与强酸、强碱反应，属于哪一类？",
+          "prompt_zh": "氧化铝与强酸或足量强碱溶液都能发生非氧化还原反应并生成相应的盐，属于哪类氧化物？",
           "action_zh": "按与酸、碱反应生成盐和水的性质判断氧化物类别。金属元素也能形成酸性氧化物，非金属氧化物中也有不成盐氧化物。氧化铝与足量强碱溶液反应，可写为$\\ce{ Al2O3 + 2OH- + 3H2O -> 2[Al(OH)4]- }$。 本题应选“两性氧化物”。",
           "why_zh": "按与酸、碱反应生成盐和水的性质判断氧化物类别。金属元素也能形成酸性氧化物，非金属氧化物中也有不成盐氧化物。氧化铝与足量强碱溶液反应，可写为$\\ce{ Al2O3 + 2OH- + 3H2O -> 2[Al(OH)4]- }$。",
           "answer_type": "choice",
@@ -4267,7 +4267,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 某氧化物能与烧碱生成盐和水，却不能与水直接化合，二氧化硅符合吗？　② 二氧化锰和浓盐酸反应时放出氯气，能凭此判它是碱性氧化物吗？",
+        "stem_zh": "① 某氧化物能与烧碱生成盐和水，却不能与水直接化合，二氧化硅符合吗？　② 加热二氧化锰和浓盐酸的混合物会放出氯气，能凭这一反应判定二氧化锰是碱性氧化物吗？",
         "expected_answer": "① 符合　② 放出氯气不能作为判据",
         "final_answer": "① 符合　② 放出氯气不能作为判据",
         "action_zh": "① 符合　② 放出氯气不能作为判据",
@@ -4299,7 +4299,7 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u01.t02.s1",
-            "prompt_zh": "二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "prompt_zh": "二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "action_zh": "按与酸、碱反应生成盐和水的性质判断氧化物类别。金属元素也能形成酸性氧化物，非金属氧化物中也有不成盐氧化物。氧化铝与足量强碱溶液反应，可写为$\\ce{ Al2O3 + 2OH- + 3H2O -> 2[Al(OH)4]- }$。 本题应选“酸性氧化物”。",
             "why_zh": "按与酸、碱反应生成盐和水的性质判断氧化物类别。金属元素也能形成酸性氧化物，非金属氧化物中也有不成盐氧化物。氧化铝与足量强碱溶液反应，可写为$\\ce{ Al2O3 + 2OH- + 3H2O -> 2[Al(OH)4]- }$。",
             "answer_type": "choice",
@@ -4594,7 +4594,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 二氧化硫转化为三氧化硫时硫的价态怎样变？",
+            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 在催化剂作用下加热，二氧化硫被氧气部分转化为三氧化硫，发生转化的硫元素价态怎样变？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4656,7 +4656,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4687,7 +4687,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 二氧化硫转化为三氧化硫时硫的价态怎样变？",
+            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 在催化剂作用下加热，二氧化硫被氧气部分转化为三氧化硫，发生转化的硫元素价态怎样变？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4718,7 +4718,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 氧化铝可分别与强酸、强碱反应，属于哪一类？",
+            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 氧化铝与强酸或足量强碱溶液都能发生非氧化还原反应并生成相应的盐，属于哪类氧化物？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4749,7 +4749,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 氧化铝可分别与强酸、强碱反应，属于哪一类？",
+            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 氧化铝与强酸或足量强碱溶液都能发生非氧化还原反应并生成相应的盐，属于哪类氧化物？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4780,7 +4780,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 一氧化碳属于哪一类？",
+            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4842,7 +4842,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 一氧化碳属于哪一类？",
+            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4873,7 +4873,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 七氧化二锰对应高锰酸，属于哪一类？",
+            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4904,7 +4904,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4966,7 +4966,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -4997,7 +4997,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5028,7 +5028,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 氧化铝可分别与强酸、强碱反应，属于哪一类？",
+            "sc": "① 用氧化铜一步制硫酸铜，选哪种试剂？　② 氧化铝与强酸或足量强碱溶液都能发生非氧化还原反应并生成相应的盐，属于哪类氧化物？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5090,7 +5090,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 少量二氧化碳通入过量澄清石灰水，生成哪种盐？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5121,7 +5121,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 二氧化硫转化为三氧化硫时硫的价态怎样变？",
+            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 在催化剂作用下加热，二氧化硫被氧气部分转化为三氧化硫，发生转化的硫元素价态怎样变？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5183,7 +5183,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5214,7 +5214,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 七氧化二锰对应高锰酸，属于哪一类？",
+            "sc": "① 二氧化硅能否直接与水反应制硅酸？　② 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5388,7 +5388,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 石灰岩煅烧后再加水，可否只用一个反应表示整个转化？　② 用锌和稀硫酸直接制硫酸锌，属于几步转化？",
+        "stem_zh": "① 高温煅烧石灰石后，把所得生石灰与水反应。可否把制得熟石灰的实际过程归为一步转化？　② 将锌粒放入稀硫酸中制取硫酸锌。从锌到目标盐经历几步化学转化？",
         "expected_answer": "① 不可　② 一步",
         "final_answer": "① 不可　② 一步",
         "action_zh": "① 不可　② 一步",
@@ -5653,7 +5653,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 铁元素为+3价的碱是哪一种？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 铁元素为+3价的碱是哪一种？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5684,7 +5684,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5715,7 +5715,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 碳酸钙放出二氧化碳时碳的化合价有无变化？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
+            "sc": "① 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？　② 用氧化铜一步制硫酸铜，选哪种试剂？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5746,7 +5746,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 铁元素为+3价的碱是哪一种？　② 氧化铝可分别与强酸、强碱反应，属于哪一类？",
+            "sc": "① 铁元素为+3价的碱是哪一种？　② 氧化铝与强酸或足量强碱溶液都能发生非氧化还原反应并生成相应的盐，属于哪类氧化物？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5777,7 +5777,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 铁元素为+3价的碱是哪一种？　② 七氧化二锰对应高锰酸，属于哪一类？",
+            "sc": "① 铁元素为+3价的碱是哪一种？　② 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5901,7 +5901,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 碳酸钙放出二氧化碳时碳的化合价有无变化？　② 二氧化硅能否直接与水反应制硅酸？",
+            "sc": "① 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？　② 二氧化硅能否直接与水反应制硅酸？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -5994,7 +5994,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 铁元素为+3价的碱是哪一种？　② 二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "sc": "① 铁元素为+3价的碱是哪一种？　② 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6056,7 +6056,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 一氧化碳属于哪一类？",
+            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6087,7 +6087,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 碳酸钙放出二氧化碳时碳的化合价有无变化？　② 氧化铝可分别与强酸、强碱反应，属于哪一类？",
+            "sc": "① 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？　② 氧化铝与强酸或足量强碱溶液都能发生非氧化还原反应并生成相应的盐，属于哪类氧化物？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6118,7 +6118,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 碳酸钙放出二氧化碳时碳的化合价有无变化？　② 一氧化碳属于哪一类？",
+            "sc": "① 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？　② 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6149,7 +6149,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 碳酸钙放出二氧化碳时碳的化合价有无变化？　② 七氧化二锰对应高锰酸，属于哪一类？",
+            "sc": "① 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？　② 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6180,7 +6180,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 二氧化硅不溶于水，能与强碱反应，如何分类？",
+            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 二氧化硅不溶于水，能与烧碱反应生成硅酸钠和水。按氧化物的酸碱性怎样分类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6211,7 +6211,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 七氧化二锰对应高锰酸，属于哪一类？",
+            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 按氧化物的酸碱分类，锰为+7价的七氧化二锰属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6242,7 +6242,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 氧化铝可分别与强酸、强碱反应，属于哪一类？",
+            "sc": "① 硫酸与氢氧化钠完全中和时硫的价态怎样变？　② 氧化铝与强酸或足量强碱溶液都能发生非氧化还原反应并生成相应的盐，属于哪类氧化物？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6273,7 +6273,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 碳酸钙放出二氧化碳时碳的化合价有无变化？　② 生石灰与水直接反应生成什么？",
+            "sc": "① 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？　② 生石灰与水直接反应生成什么？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6304,7 +6304,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 碳酸钙放出二氧化碳时碳的化合价有无变化？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
+            "sc": "① 高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？　② 少量二氧化碳通入过量澄清石灰水，生成哪种盐？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6335,7 +6335,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 铁元素为+3价的碱是哪一种？　② 一氧化碳属于哪一类？",
+            "sc": "① 铁元素为+3价的碱是哪一种？　② 按高中教材中氧化物的酸碱分类，一氧化碳属于哪一类？",
             "tag_w1": "hc_oxide_class_cross_err",
             "tag_w2": "hc_oxide_class_cross_err",
             "tag_w3": "hc_oxide_class_cross_err",
@@ -6406,7 +6406,7 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u01.t02.s3",
-          "prompt_zh": "二氧化硫转化为三氧化硫时硫的价态怎样变？",
+          "prompt_zh": "在催化剂作用下加热，二氧化硫被氧气部分转化为三氧化硫，发生转化的硫元素价态怎样变？",
           "action_zh": "价类图的两个坐标分别记录元素的化合价和物质类别。同价转化可以改变类别，变价转化一定涉及氧化还原。 本题应选“由+4升至+6”。",
           "why_zh": "价类图的两个坐标分别记录元素的化合价和物质类别。同价转化可以改变类别，变价转化一定涉及氧化还原。",
           "answer_type": "choice",
@@ -6509,7 +6509,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 同一个价类图中，硫酸和硫酸钠的硫元素化合价是否相同？　② 从二氧化硫转到三氧化硫，硫元素化合价如何变？",
+        "stem_zh": "① 同一个价类图中，硫酸和硫酸钠的硫元素化合价是否相同？　② 二氧化硫与氧气在加热、有催化剂的条件下发生可逆反应，生成三氧化硫的过程中硫的化合价怎样变？",
         "expected_answer": "① 两者中硫的化合价相同　② 硫的化合价升高",
         "final_answer": "① 两者中硫的化合价相同　② 硫的化合价升高",
         "action_zh": "① 两者中硫的化合价相同　② 硫的化合价升高",
@@ -6541,7 +6541,7 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u01.t02.s3",
-            "prompt_zh": "碳酸钙放出二氧化碳时碳的化合价有无变化？",
+            "prompt_zh": "高温煅烧碳酸钙生成氧化钙和二氧化碳，碳的化合价有无变化？",
             "action_zh": "价类图的两个坐标分别记录元素的化合价和物质类别。同价转化可以改变类别，变价转化一定涉及氧化还原。 本题应选“保持+4”。",
             "why_zh": "价类图的两个坐标分别记录元素的化合价和物质类别。同价转化可以改变类别，变价转化一定涉及氧化还原。",
             "answer_type": "choice",
