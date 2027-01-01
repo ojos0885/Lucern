@@ -9427,3 +9427,39 @@ def test_junior_congruence_lab_excludes_the_ray_endpoint_and_resets_both_inputs(
             assert len(copy["terms"]["ssa"]) == 5
             assert "degenerate" in copy["terms"]["ssa"][3]
             assert "A′B" in copy["terms"]["best"]
+
+
+def test_sujiao_senior_separates_models_lines_circles_and_conics():
+    from deeptutor.learning.atlas import load_edition_view
+
+    volumes = load_edition_view(_H, "sujiao_2019")["volumes"]
+    assert [len(v["chapters"]) for v in volumes] == [8, 7, 5, 4]
+    for pair, total in ((volumes[:2], 15), (volumes[2:], 9)):
+        assert [c["chapter_id"] for v in pair for c in v["chapters"]] == [
+            f"ch{n:02}" for n in range(1, total + 1)
+        ]
+    positions = _edition_positions(_H, "sujiao_2019")
+    for tail, loc in {
+        "u03.t03.s1": ("compulsory_1", "ch04"),
+        "u02.t03.s1": ("compulsory_1", "ch05"),
+        "u02.t10.s1": ("compulsory_1", "ch06"),
+        "u04.t11.s3": ("compulsory_1", "ch07"),
+        "u02.t10.s3": ("compulsory_1", "ch08"),
+        "u03.t09.s2": ("compulsory_1", "ch08"),
+        "u04.t11.s1": ("compulsory_2", "ch10"),
+        "u05.t09.s1": ("compulsory_2", "ch11"),
+        "u06.t03.s1": ("compulsory_2", "ch12"),
+        "u08.t06.s2": ("compulsory_2", "ch15"),
+        "u10.t04.s2": ("selective_1", "ch01"),
+        "u10.t05.s1": ("selective_1", "ch02"),
+        "u11.t01.s1": ("selective_1", "ch03"),
+        "u12.t02.s1": ("selective_1", "ch04"),
+        "u13.t02.s1": ("selective_1", "ch05"),
+        "u09.t02.s1": ("selective_2", "ch06"),
+        "u14.t14.s2": ("selective_2", "ch08"),
+        "u14.t14.s3": ("selective_2", "ch09"),
+    }.items():
+        assert positions[f"h_math.{tail}"][:2] == loc, tail
+    assert positions["h_math.u03.t03.s1"][2].startswith("先学指数函数")
+    assert positions["h_math.u06.t04.s1"][2].startswith("先学共轭与模")
+    _check_prerequisite_labels(_H, positions)
