@@ -3395,12 +3395,12 @@
         },
         "derived": {
           "ok": "round(abs(qty-7), 8)",
-          "w1": "round(ok+1, 9)",
-          "w2": "round(ok+2, 9)",
-          "w3": "round(ok+3, 9)"
+          "w1": "qty",
+          "w2": "7",
+          "w3": "14-qty"
         }
       },
-      "stem_zh_template": "在25 °C时，用普通广泛pH试纸测得某溶液的pH约为 {qty}。在pH刻度上，这个读数与中性值7相差几个单位？",
+      "stem_zh_template": "在25 °C时，用干燥的普通广泛pH试纸测得某稀水溶液的pH约为 {qty}。按此读数估算，它与中性值7相差几个pH单位？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -3424,8 +3424,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。",
-              "text_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。"
+              "prompt_zh": "在25 °C的pH标尺上找到中性点，再定位读数3。想一想它和稀盐酸的读数是否在同一侧。",
+              "text_zh": "在25 °C的pH标尺上找到中性点，再定位读数3。想一想它和稀盐酸的读数是否在同一侧。"
             },
             {
               "level": 2,
@@ -3452,43 +3452,43 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_chem.u09.t02.s1",
-          "prompt_zh": "在pH刻度上，这个读数与中性值7相差几个单位？",
-          "action_zh": "中性读数约为7，刻度间距取 {qty} 与7之差的绝对值。 结果为 {ok}。",
-          "why_zh": "中性读数约为7，刻度间距取 {qty} 与7之差的绝对值。",
+          "prompt_zh": "按试纸的近似读数计算，它到中性点有几个pH单位？",
+          "action_zh": "25 °C时中性水溶液的pH约为7。样品读数约为 {qty}，两者相差的单位数取读数之差的绝对值。 结果为 {ok}。",
+          "why_zh": "25 °C时中性水溶液的pH约为7。样品读数约为 {qty}，两者相差的单位数取读数之差的绝对值。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "check_jchem_numeric_ratio",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "jc_indicator_acid_alkali_swap",
-            "{w2}": "jc_ph_paper_prewet",
-            "{w3}": "jc_dilute_solvent_not_solution"
+            "{w1}": "jc_quant_ratio_unit_err",
+            "{w2}": "jc_indicator_acid_alkali_swap",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。",
-              "text_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。"
+              "prompt_zh": "在同一条pH标尺上标出中性点和样品的读数，数一数两点之间的间隔。",
+              "text_zh": "在同一条pH标尺上标出中性点和样品的读数，数一数两点之间的间隔。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "25 °C时pH为11和9的溶液相比，谁的碱性较强？",
-              "text_zh": "25 °C时pH为11和9的溶液相比，谁的碱性较强？",
+              "prompt_zh": "pH为5和9的两个读数到中性点的距离如何？",
+              "text_zh": "pH为5和9的两个读数到中性点的距离如何？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "pH为11的",
-                "B": "pH为9的"
+                "A": "两段距离相等",
+                "B": "后一段更长"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "中性读数约为7，刻度间距取 {qty} 与7之差的绝对值。 结果为 {ok}。",
-              "text_zh": "中性读数约为7，刻度间距取 {qty} 与7之差的绝对值。 结果为 {ok}。"
+              "prompt_zh": "25 °C时中性水溶液的pH约为7。样品读数约为 {qty}，两者相差的单位数取读数之差的绝对值。 结果为 {ok}。",
+              "text_zh": "25 °C时中性水溶液的pH约为7。样品读数约为 {qty}，两者相差的单位数取读数之差的绝对值。 结果为 {ok}。"
             }
           ]
         }
@@ -3505,7 +3505,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在25 °C时，用普通广泛pH试纸测得某溶液的pH约为 13。在pH刻度上，这个读数与中性值7相差几个单位？",
+        "stem_zh": "在25 °C时，用干燥的普通广泛pH试纸测得某稀水溶液的pH约为 13。按这个读数估算，它与同温下的中性点相差几个pH单位？",
         "final_answer": "6",
         "expected_answer": "6",
         "final_options": [],
@@ -3514,9 +3514,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_chem.u09.t02.s1",
-            "prompt_zh": "25 °C时中性溶液pH约为多少？",
-            "action_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。普通广泛pH试纸只能给出近似读数，不能据此报告精确的小数。 本题应选“7”。",
-            "why_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。普通广泛pH试纸只能给出近似读数，不能据此报告精确的小数。",
+            "prompt_zh": "在25 °C时，中性水溶液的pH约为多少？",
+            "action_zh": "在25 °C时，中性点的pH约为7。预先用水润湿试纸会稀释稀盐酸，使纸上溶液的pH升高，试纸的粗略读数不一定明显改变。 本题应选“7”。",
+            "why_zh": "在25 °C时，中性点的pH约为7。预先用水润湿试纸会稀释稀盐酸，使纸上溶液的pH升高，试纸的粗略读数不一定明显改变。",
             "answer_type": "choice",
             "expected_answer": "A",
             "checker": "choice.exact_with_misconception",
@@ -3531,27 +3531,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。",
-                "text_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。"
+                "prompt_zh": "回想同温下纯水的pH读数，注意标尺的零点和中性点是否相同。",
+                "text_zh": "回想同温下纯水的pH读数，注意标尺的零点和中性点是否相同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "25 °C时pH为11和9的溶液相比，谁的碱性较强？",
-                "text_zh": "25 °C时pH为11和9的溶液相比，谁的碱性较强？",
+                "prompt_zh": "若用蒸馏水润湿试纸再测稀盐酸，只有稀释作用时，纸上溶液的pH会向哪个方向变化？",
+                "text_zh": "若用蒸馏水润湿试纸再测稀盐酸，只有稀释作用时，纸上溶液的pH会向哪个方向变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "pH为9的",
-                  "B": "pH为11的"
+                  "A": "离中性点更远",
+                  "B": "向中性点靠近"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。普通广泛pH试纸只能给出近似读数，不能据此报告精确的小数。 本题应选“7”。",
-                "text_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。普通广泛pH试纸只能给出近似读数，不能据此报告精确的小数。 本题应选“7”。"
+                "prompt_zh": "在25 °C时，中性点的pH约为7。预先用水润湿试纸会稀释稀盐酸，使纸上溶液的pH升高，试纸的粗略读数不一定明显改变。 本题应选“7”。",
+                "text_zh": "在25 °C时，中性点的pH约为7。预先用水润湿试纸会稀释稀盐酸，使纸上溶液的pH升高，试纸的粗略读数不一定明显改变。 本题应选“7”。"
               }
             ]
           },
@@ -3559,64 +3559,64 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_chem.u09.t02.s1",
-            "prompt_zh": "在pH刻度上，这个读数与中性值7相差几个单位？",
-            "action_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。 结果为 6。",
-            "why_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。",
+            "prompt_zh": "在pH刻度上，从这个读数到中性点要移动几个单位？",
+            "action_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。 结果为 6。",
+            "why_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。",
             "answer_type": "numeric",
             "expected_answer": "6",
             "checker": "check_jchem_numeric_ratio",
             "options": [],
             "distractor_misconceptions": {
+              "13": "jc_quant_ratio_unit_err",
               "7": "jc_indicator_acid_alkali_swap",
-              "8": "jc_ph_paper_prewet",
-              "9": "jc_dilute_solvent_not_solution"
+              "1": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。",
-                "text_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。"
+                "prompt_zh": "从较小读数数到较大读数，注意区分刻度值和跨过的间隔数。",
+                "text_zh": "从较小读数数到较大读数，注意区分刻度值和跨过的间隔数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "25 °C时pH为11和9的溶液相比，谁的碱性较强？",
-                "text_zh": "25 °C时pH为11和9的溶液相比，谁的碱性较强？",
+                "prompt_zh": "从标尺上的刻度4数到刻度6，中间跨过几个单位间隔？",
+                "text_zh": "从标尺上的刻度4数到刻度6，中间跨过几个单位间隔？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "pH为11的",
-                  "B": "pH为9的"
+                  "A": "两个",
+                  "B": "三个"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。 结果为 6。",
-                "text_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。 结果为 6。"
+                "prompt_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。 结果为 6。",
+                "text_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。 结果为 6。"
               }
             ]
           }
         ],
         "symbolic_proof_mode": "plugin_proved",
-        "why_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。",
-        "action_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。 结果为 6。",
+        "why_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。",
+        "action_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。 结果为 6。",
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在25 °C的常见稀水溶液中，pH小于7显酸性，等于7显中性，大于7显碱性。普通广泛pH试纸只能给出近似读数，不能据此报告精确的小数。",
+            "point_zh": "在25 °C时，中性点的pH约为7。预先用水润湿试纸会稀释稀盐酸，使纸上溶液的pH升高，试纸的粗略读数不一定明显改变。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。",
+            "point_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "中性读数约为7，刻度间距取 13 与7之差的绝对值。 结果为 6。",
+            "point_zh": "在25 °C时，读数 13 和中性值7是pH标尺上的两个位置。用较大的读数减去较小的读数，得到间隔数。 结果为 6。",
             "required": false
           }
         ],
@@ -3633,12 +3633,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "中性读数约为7，刻度间距取 {qty} 与7之差的绝对值。",
+          "point_zh": "25 °C时中性水溶液的pH约为7。样品读数约为 {qty}，两者相差的单位数取读数之差的绝对值。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "中性读数约为7，刻度间距取 {qty} 与7之差的绝对值。 结果为 {ok}。",
+          "point_zh": "25 °C时中性水溶液的pH约为7。样品读数约为 {qty}，两者相差的单位数取读数之差的绝对值。 结果为 {ok}。",
           "required": false
         }
       ],
@@ -3656,13 +3656,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "jc_ph_paper_prewet"
+          "misconception_code": "jc_indicator_acid_alkali_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "jc_dilute_solvent_not_solution"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -3674,7 +3674,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "jc_indicator_acid_alkali_swap"
+          "misconception_code": "jc_quant_ratio_unit_err"
         }
       ]
     },

@@ -2152,6 +2152,94 @@ def test_molecular_equation_transfer_separates_reactant_use_from_redox_and_yield
             assert "后" in transfer["why_zh"] and condition == "通电"
 
 
+def _numeric_error_cases(k):
+    """Render the whole numeric family, including the fixed transfer with its own givens."""
+    subject = k.split(".")[0]
+    sp = next(sp for sp in _banks(subject) if sp["sub_kc_id"] == k)
+    tree = next(tr for tr in _pack(subject, "trees") if tr["sub_kc_id"] == k)
+
+    def inspect(part, params, transfer):
+        step = next(st for st in reversed(part["steps"]) if st["step_id"] != "s_matrix_blank")
+        assert step["answer_type"] == "numeric"
+        codes = step["distractor_misconceptions"]
+        by_value = {}
+        for value, code in codes.items():
+            assert by_value.setdefault(Fraction(value), code) == code, (k, value, code)
+            assert code in MISCONCEPTION_TAXONOMY
+            assert tree["misconception_index"][code]["socratic_zh"].endswith("？")
+        assert len(by_value) == len(set(by_value.values())) == 3, (k, by_value)
+        assert Fraction(step["expected_answer"]) not in by_value
+        assert part["concept_rubric"][1]["point_zh"] == step["why_zh"]
+        assert (
+            part["concept_rubric"][2]["point_zh"]
+            == step["action_zh"]
+            == step["hints"][2]["text_zh"]
+        )
+        if transfer:
+            assert part["why_zh"] == step["why_zh"] and part["action_zh"] == step["action_zh"]
+        else:
+            choices = {
+                Fraction(o["text_zh"]): o["misconception_code"]
+                for o in part["eedi_choices"]
+                if not o["is_correct"]
+            }
+            assert choices == by_value, (k, choices, by_value)
+        return (
+            params["qty"],
+            params.get("aux"),
+            part["stem_zh" if transfer else "stem_zh_template"],
+            step,
+            by_value,
+        )
+
+    fields = {
+        key: sp[key] for key in ("stem_zh_template", "steps", "concept_rubric", "eedi_choices")
+    }
+    for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+        assert valid, error
+        yield inspect(AtlasRegistry._format_bank_nested(fields, params, env), params, False)
+    transfer = sp["unseen_transfer"]
+    yield inspect(transfer, transfer["instantiated_params"], True)
+
+
+def test_ph_distance_distractors_distinguish_reading_neutral_point_and_reflection():
+    k = "j_chem.u09.t02.s1"
+    readings = {}
+    ranks = set()
+    for q, _, stem, step, errors in _numeric_error_cases(k):
+        assert "25 °C" in stem and "干燥" in stem and "约为" in stem
+        answer = int(step["expected_answer"])
+        assert answer == abs(q - 7)
+        assert errors == {
+            q: "jc_quant_ratio_unit_err",
+            7: "jc_indicator_acid_alkali_swap",
+            14 - q: "formula_misapplied",
+        }
+        readings[q] = answer
+        ranks.add(sum(x < answer for x in errors))
+    assert set(readings) == set(range(1, 14)) - {7} and len(ranks) > 1
+    assert all(readings[q] == readings[14 - q] for q in readings)
+    tree = next(tr for tr in _pack(JUNIOR, "trees") if tr["sub_kc_id"] == k)
+    for code, term in [
+        ("formula_misapplied", "对称"),
+        ("jc_quant_ratio_unit_err", "从零点"),
+        ("jc_indicator_acid_alkali_swap", "距离"),
+    ]:
+        assert term in tree["misconception_index"][code]["socratic_zh"]
+    sp = next(sp for sp in _banks(JUNIOR) if sp["sub_kc_id"] == k)
+    step = sp["unseen_transfer"]["steps"][0]
+    assert "中性" in step["prompt_zh"] and "多少" in step["prompt_zh"]
+    assert step["options"][step["expected_answer"]] == "7"
+    assert "中性点" in step["why_zh"] and "pH约为7" in step["why_zh"]
+    assert "7" not in sp["unseen_transfer"]["stem_zh"] + step["hints"][0]["text_zh"]
+    assert "润湿" in step["hints"][1]["prompt_zh"] and _helper_answer(step) == "向中性点靠近"
+    assert "pH升高" in step["why_zh"] and "不一定" in step["why_zh"]
+    assert all(
+        "小于7显酸性" not in p["steps"][0]["hints"][0]["text_zh"]
+        for p in (sp, sp["unseen_transfer"])
+    )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
@@ -3361,7 +3449,7 @@ def _check_grading(exercise, binding, *, seed):
                     unit_suffix=step.unit_suffix,
                 )
                 assert result.is_correct == (letter == key), (k, step.step_id, answer, key, result)
-                if options:
+                if options or step.answer_type == "numeric":
                     assert result.misconception_code == errors.get(letter, ""), (k, letter, result)
     assert shown.final_answer == correct, k
     if options:
