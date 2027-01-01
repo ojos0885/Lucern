@@ -527,35 +527,32 @@ def _jm_m3_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m3_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    a = rng.choice([-2, -1, 1])
-    b = a + rng.choice([3, 4, 5])
-    cnt = b - a
     if unseen:
-        return kc_spec(
-            stem_zh=f"若关于 $x$ 的一元一次不等式组 $\\begin{{cases}} x > {b} \\\\ x \\le m \\end{{cases}}$ 无解，则实数 $m$ 的取值范围是：",
-            stem_en=f"If $\\begin{{cases}} x > {b} \\\\ x \\le m \\end{{cases}}$ has NO solution, find the range of $m$:",
-            correct_zh=f"$m \\le {b}$",
-            correct_en=f"$m \\le {b}$",
-            distractors_zh=[f"$m < {b}$", f"$m \\ge {b}$", f"$m > {b}$"],
-            distractors_en=[f"$m < {b}$", f"$m \\ge {b}$", f"$m > {b}$"],
-            explanation_zh=f"当 $m = {b}$ 时，$x > {b}$ 与 $x \\le {b}$ 依然没有公共部分（无解），故含等号 $m \\le {b}$。",
-            explanation_en=f"Even at $m = {b}$, $x > {b}$ and $x \\le {b}$ do not overlap, so $m \\le {b}$.",
+        b = rng.choice((-3, -1, 0, 1, 2, 3, 4, 5, 6))
+        system = rf"\begin{{cases}}x>{b}\\ x\le m\end{{cases}}"
+        return _math_choices(
+            stem_zh=rf"若不等式组 ${system}$ 没有实数解，求实数 $m$ 的取值范围。",
+            stem_en=rf"If ${system}$ has no real solution, find the range of the real parameter $m$.",
+            choices=(rf"m\le {b}", rf"m<{b}", rf"m>{b}", rf"m={b}"),
+            explanation_zh=rf"若 $m>{b}$，取 $x=m$ 即可同时满足两式。若 $m\le {b}$，则 $x\le m$ 与 $x>{b}$ 矛盾，故无解的条件为 $m\le {b}$。",
+            explanation_en=rf"If $m>{b}$, then $x=m$ satisfies both conditions. If $m\le {b}$, then $x\le m$ contradicts $x>{b}$. Thus there is no solution exactly when $m\le {b}$.",
             misc_codes=(
                 "jm_ineq_endpt_open_closed",
-                "jm_ineq_set_union_swap",
-                "jm_ineq_neg_no_flip",
+                "converse_confusion",
+                "domain_boundary_omitted",
             ),
         )
-    return kc_spec(
-        stem_zh=f"不等式组 $\\begin{{cases}} x > {a} \\\\ x \\le {b} \\end{{cases}}$ 的所有整数解的个数为：",
-        stem_en=f"How many integer solutions satisfy $\\begin{{cases}} x > {a} \\\\ x \\le {b} \\end{{cases}}$?",
-        correct_zh=f"${cnt}$ 个",
-        correct_en=f"${cnt}$",
-        distractors_zh=[f"${cnt + 1}$ 个", f"${cnt - 1}$ 个", f"${cnt + 2}$ 个"],
-        distractors_en=[f"${cnt + 1}$", f"${cnt - 1}$", f"${cnt + 2}$"],
-        explanation_zh=f"解集为 ${a} < x \\le {b}$，整数有 ${a + 1}, \\dots, {b}$，共 ${b}-({a})={cnt}$ 个。",
-        explanation_en=f"The solution is ${a} < x \\le {b}$, containing ${cnt}$ integers from ${a + 1}$ to ${b}$.",
-        misc_codes=("jm_ineq_set_union_swap", "jm_ineq_neg_no_flip", "jm_transposition_no_flip"),
+    a = rng.choice((-4, -2, -1, 1))
+    n = rng.choice((3, 4, 5, 6))
+    b = a + n
+    system = rf"\begin{{cases}}x>{a}\\ x\le {b}\end{{cases}}"
+    return _math_choices(
+        stem_zh=rf"不等式组 ${system}$ 共有多少个整数解？",
+        stem_en=rf"How many integer solutions does ${system}$ have?",
+        choices=tuple(map(str, (n, n + 1, n - 1, 1))),
+        explanation_zh=rf"由 ${a}<x\le {b}$ 可知，最小的整数解是 ${a + 1}$，最大的是 ${b}$。包含两端计数，共 ${b}-({a + 1})+1={n}$ 个。",
+        explanation_en=rf"From ${a}<x\le {b}$ the first and last integers are ${a + 1}$ and ${b}$. Counting both gives ${b}-({a + 1})+1={n}$.",
+        misc_codes=("jm_ineq_endpt_open_closed", "domain_boundary_omitted", "formula_misapplied"),
     )
 
 
@@ -2843,62 +2840,59 @@ def _jm_u05_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    lo, hi, b = rng.choice([(-3, 7, -1), (-5, 5, 1), (-1, 9, -3)])
-    left = (lo - b) // 2
-    right = (hi - b) // 2
     if unseen:
-        # Inequality system with exact integer count constraint -> find parameter range!
-        return kc_spec(
-            stem_zh=f"若不等式组 $\\begin{{cases}} x > {left} \\\\ x \\le a \\end{{cases}}$ 恰有 $3$ 个整数解，则实数 $a$ 的取值范围是：",
-            stem_en=f"If $\\begin{{cases}} x > {left} \\\\ x \\le a \\end{{cases}}$ has exactly $3$ integer solutions, find the range of $a$:",
-            correct_zh=f"${left + 3} \\le a < {left + 4}$",
-            correct_en=f"${left + 3} \\le a < {left + 4}$",
-            distractors_zh=[
-                f"${left + 3} < a \\le {left + 4}$",
-                f"${left + 2} < a \\le {left + 3}$",
-                f"${left + 3} \\le a \\le {left + 4}$",
-            ],
-            distractors_en=[
-                f"${left + 3} < a \\le {left + 4}$",
-                f"${left + 2} < a \\le {left + 3}$",
-                f"${left + 3} \\le a \\le {left + 4}$",
-            ],
+        lo = rng.choice((-3, -1, 0, 2, 4))
+        n = rng.choice((2, 3, 4, 5))
+        last = lo + n
+        system = rf"\begin{{cases}}x>{lo}\\ x\le a\end{{cases}}"
+        answer = rf"{last}\le a<{last + 1}"
+        return _math_choices(
+            stem_zh=rf"若 ${system}$ 恰有 ${n}$ 个整数解，求实数 $a$ 的取值范围。",
+            stem_en=rf"If ${system}$ has exactly ${n}$ integer solutions, find the range of real $a$.",
+            choices=(
+                answer,
+                rf"{last}<a\le {last + 1}",
+                rf"{last - 1}\le a<{last}",
+                rf"{last}\le a\le {last + 1}",
+            ),
+            explanation_zh=rf"第一个整数解为 ${lo + 1}$，第 ${n}$ 个为 ${last}$。上界须允许 $x={last}$ 且排除 $x={last + 1}$，故 ${answer}$。",
+            explanation_en=rf"The first integer solution is ${lo + 1}$ and the last must be ${last}$. The bound includes $x={last}$ but excludes $x={last + 1}$, giving ${answer}$.",
             misc_codes=(
                 "jm_ineq_endpt_open_closed",
-                "jm_ineq_set_union_swap",
-                "jm_ineq_neg_no_flip",
+                "formula_misapplied",
+                "domain_boundary_omitted",
             ),
-            explanation_zh=f"大于 ${left}$ 的前 $3$ 个整数为 ${left + 1}, {left + 2}, {left + 3}$；结合 $x \\le a$（含端点）检验得 $a = {left + 3}$ 恰有 $3$ 个解，$a = {left + 4}$ 则有 $4$ 个解，故 ${left + 3} \\le a < {left + 4}$。",
-            explanation_en=f"First 3 integers above ${left}$ end at ${left + 3}$; testing endpoints gives ${left + 3} \\le a < {left + 4}$.",
             steps_zh=(
-                f"列出前 3 个整数解 ${left + 1}, {left + 2}, {left + 3}$",
-                "分别代入端点值验证开闭是否合题意",
-                f"确定 ${left + 3} \\le a < {left + 4}$",
+                rf"最小整数解是 ${lo + 1}$。",
+                rf"最后一个整数解应为 ${last}$。",
+                rf"再排除下一个整数，得 ${answer}$。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"求解双连不等式 ${lo} < 2x {b:+d} \\le {hi}$，正确的解集是：",
-        stem_en=f"Solve the compound inequality ${lo} < 2x {b:+d} \\le {hi}$:",
-        correct_zh=f"${left} < x \\le {right}$",
-        correct_en=f"${left} < x \\le {right}$",
-        distractors_zh=[
-            f"${left} \\le x < {right}$",
-            f"${left - b} < x \\le {right - b}$",
-            f"$x < {left}$ 或 $x \\ge {right}$",
-        ],
-        distractors_en=[
-            f"${left} \\le x < {right}$",
-            f"${left - b} < x \\le {right - b}$",
-            f"$x < {left}$ or $x \\ge {right}$",
-        ],
-        misc_codes=("jm_ineq_set_union_swap", "jm_ineq_neg_no_flip", "jm_ineq_endpt_open_closed"),
-        explanation_zh=f"三部分同时减去 ${b}$ 再同除以正数 $2$，端点开闭严格保留，得 ${left} < x \\le {right}$。",
-        explanation_en=f"Subtract {b} across all three parts and divide by 2, preserving strict/inclusive bounds: ${left} < x \\le {right}$.",
-        steps_zh=(
-            f"左中右三段同加 ${-b}$",
-            "三段同除以正数 $2$，不等号方向与开闭端不变",
-            f"得解集 ${left} < x \\le {right}$",
+    lo, hi, b = rng.choice(((-3, 7, -1), (-5, 5, 1), (-1, 9, -3), (-7, 3, 1)))
+    k = rng.choice((-2, 2))
+    p, q = sorted(((lo - b) // k, (hi - b) // k))
+    expr = rf"{lo}<{k}x{b:+d}\le {hi}"
+    mid = rf"{lo - b}<{k}x\le {hi - b}"
+    left, right = rf"{p}\le x<{q}", rf"{p}<x\le {q}"
+    if k < 0:
+        right, left = left, right
+        zh = rf"三部分同除以负数 $-2$，两个不等号均反向，得 ${q}>x\ge {p}$。"
+        en = rf"Divide all three parts by $-2$ and reverse both inequalities to get ${q}>x\ge {p}$."
+    else:
+        zh = r"三部分同除以正数 $2$，两个不等号方向均不变。"
+        en = r"Dividing all three parts by $2$ keeps both inequality signs unchanged."
+    return _math_choices(
+        stem_zh=rf"在实数范围内解不等式 ${expr}$。",
+        stem_en=rf"Solve ${expr}$ over the real numbers.",
+        choices=(right, left, rf"{p}<x<{q}", rf"{p}\le x\le {q}"),
+        explanation_zh=rf"三部分同减去 ${b}$，得 ${mid}$。{zh}所以 ${right}$。",
+        explanation_en=rf"Subtract ${b}$ from all three parts to get ${mid}$. {en} Thus ${right}$.",
+        misc_codes=(
+            "jm_ineq_neg_no_flip" if k < 0 else "sign_inversion",
+            "domain_boundary_omitted",
+            "jm_ineq_endpt_open_closed",
         ),
+        steps_zh=(rf"移去常数项得 ${mid}$。", zh, rf"按从小到大的顺序写出 ${right}$。"),
     )
 
 

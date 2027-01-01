@@ -777,7 +777,8 @@
       "misconception_codes": [
         "jm_ineq_set_union_swap",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_neg_no_flip"
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -820,9 +821,10 @@
         "j_math.m3.k6"
       ],
       "misconception_codes": [
-        "jm_ineq_set_union_swap",
         "jm_ineq_neg_no_flip",
-        "jm_ineq_endpt_open_closed"
+        "jm_ineq_endpt_open_closed",
+        "jm_transposition_no_flip",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -865,9 +867,10 @@
         "j_math.m3.k6"
       ],
       "misconception_codes": [
+        "formula_misapplied",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_set_union_swap",
-        "jm_ineq_neg_no_flip"
+        "domain_boundary_omitted",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -910,7 +913,8 @@
       "misconception_codes": [
         "jm_ineq_param_eq_boundary",
         "jm_ineq_set_union_swap",
-        "jm_ineq_endpt_open_closed"
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -952,9 +956,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_ineq_param_eq_boundary",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_neg_no_flip"
+        "jm_ineq_param_eq_boundary",
+        "formula_misapplied",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -996,9 +1001,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_ineq_param_eq_boundary",
-        "jm_linear_sys_elim_err",
-        "jm_ineq_neg_no_flip"
+        "jm_ineq_endpt_open_closed",
+        "formula_misapplied",
+        "sign_inversion",
+        "jm_transposition_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",

@@ -7390,3 +7390,115 @@ def test_senior_u05_cosine_checkpoints_span_sign_zero_and_positive():
                 assert "非退化" in card.explanation_zh and "nondegenerate" in card.explanation_en
                 kinds.add(answer)
     assert kinds == {60, 90, 120}
+
+
+def test_junior_u05_intersections_and_exact_integer_counts():
+    touching = set()
+    equality = set()
+    for item in _unit_questions(_J, 5, "t07.s1", "t07.s2", "t07.s3", "t08.s1", "t08.s2", "t08.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st = item["stem_zh"]
+        result = item["final_answer"]
+        k = item["sub_kc_id"][-6:]
+        ns = list(map(int, re.findall(r"-?\d+", st)))
+        work = item["steps"][-1]["action_zh"]
+        if ".boss03" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            start, count = ns[:2]
+            assert int(a["options"][a["expected_answer"]]) == start + 1
+            m = int(b["options"][b["expected_answer"]])
+            assert len(range(start + 1, m + 1)) == count
+            assert len(range(start + 1, m + 2)) == count + 1
+            if "方程" in st:
+                assert m - 2 * int(result) == 7 and "唯一" in work
+            else:
+                assert int(result) == 2 * m + 1 and "不属于" in work
+        elif k == "t07.s1":
+            if "最小" in st:
+                assert "3x" in st
+                factor, p, q = ns
+                assert (
+                    p % factor
+                    and factor * (int(result) - 1) < p <= factor * int(result) < factor * q
+                )
+            else:
+                assert int(result) == min(ns[0] - 1, ns[1])
+        elif k == "t07.s2":
+            r = int(result)
+            if "最大" in st:
+                assert ns[0] < 2 * r + 1 <= ns[-1] < 2 * (r + 1) + 1
+            else:
+                assert -9 <= -3 * r < -6 <= -3 * (r - 1)
+        elif k == "t07.s3":
+            a, b = ns
+            if "和" in st:
+                assert int(result) == sum(range(a + 1, b + 1))
+                if a + 1 == b:
+                    assert "一个整数" in work
+            else:
+                assert int(result) == len(range(a, b))
+        elif k == "t08.s1":
+            if "公共" in st:
+                assert int(result) == ns[0] and "无解" in work
+            else:
+                closed = r"\ge" in st
+                touching.add(closed)
+                assert result == rf"$(-\infty,{ns[0]}" + ("]$" if closed else ")$")
+                assert ("唯一解" if closed else "无解") in work
+        elif k == "t08.s2":
+            a, count = ns
+            r = int(result)
+            if "最小" in st:
+                assert len(range(a + 1, r + 1)) == count and len(range(a + 1, r)) < count
+                assert rf"{r}\le a<{r + 1}" in work
+            else:
+                assert len(range(a, r)) == count and len(range(a, r + 1)) > count
+        elif "最小" in st:
+            d = ns[1]
+            a = int(result)
+            closed = r"\ge" in st
+            equality.add(closed)
+            assert a - d // 2 == int(not closed)
+            assert "代回" in work
+        else:
+            assert int(result) + ns[0] == 2 * ns[1]
+    assert touching == equality == {True, False}
+
+
+def test_junior_u05_compound_checkpoint_endpoints_match_the_original_conditions():
+    from fractions import Fraction
+
+    signs = set()
+    for key in ("j_math.m3.k6", "j_math.u05.t07.s2"):
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                assert card.correct_zh == card.correct_en and all(
+                    z == e for z, e, _ in card.distractors
+                )
+                ns = list(map(int, re.findall(r"[+-]?\d+", card.stem_zh)))
+                text = card.correct_zh
+                if key.endswith("k6"):
+                    if unseen:
+                        assert text == rf"$m\le {ns[0]}$"
+                        assert "x=m" in card.explanation_zh
+                    else:
+                        a, b = ns
+                        assert int(text.strip("$")) == len(range(a + 1, b + 1))
+                elif unseen:
+                    a, n = ns
+                    last = a + n
+                    assert text == rf"${last}\le a<{last + 1}$"
+                    assert len(range(a + 1, last + 1)) == n
+                    assert len(range(a + 1, last + 2)) == n + 1
+                else:
+                    lo, k, b, hi = ns
+                    signs.add(k)
+                    p, q = map(int, re.findall(r"-?\d+", text))
+                    left_closed = r"\le" in text.split("x")[0]
+                    assert left_closed == (k < 0) and r"\le" in text
+                    for x in (p - 1, p, Fraction(p + q, 2), q, q + 1):
+                        valid = p <= x < q if left_closed else p < x <= q
+                        assert valid == (lo < k * x + b <= hi)
+                    assert ("反向" in card.explanation_zh) == (k < 0)
+    assert signs == {-2, 2}

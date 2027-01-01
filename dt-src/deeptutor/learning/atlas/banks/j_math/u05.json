@@ -9722,58 +9722,59 @@
         "constraint": "1 <= val_w - val_v and val_w - val_v <= 6",
         "derived": {
           "ok": "val_v",
-          "w1": "val_w",
-          "w2": "val_v-1",
-          "w3": "-ok"
+          "w1": "val_v-1",
+          "w2": "val_w",
+          "w3": "-val_v",
+          "part_1": "3*val_v-1"
         }
       },
-      "stem_zh_template": "不等式组 $x\\ge {val_v},\\ x<{val_w}$ 的解集中，最小的整数是什么？",
+      "stem_zh_template": "不等式组 $3x\\ge {part_1},\\ x<{val_w}$ 的最小整数解是多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t07.s1",
-          "prompt_zh": "在数轴上表示不等式组的解集，应取哪些部分？",
-          "action_zh": "所有条件共同覆盖的部分。",
-          "why_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
+          "prompt_zh": "两个不等式同时成立，数轴上应取哪一部分？",
+          "action_zh": "两者共同覆盖处。",
+          "why_zh": "同时成立要求一个数出现在两个解集中，即取交集。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "至少一个条件覆盖的全部部分",
-            "B": "只被第一个条件覆盖的部分",
-            "C": "所有条件共同覆盖的部分"
+            "A": "任一条件覆盖处",
+            "B": "仅第一式覆盖处",
+            "C": "两者共同覆盖处"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "jm_ineq_set_union_swap",
-            "B": "jm_ineq_endpt_open_closed"
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$x>2$ 与 $x\\le2$ 没有公共解，$x\\ge2$ 与 $x\\le2$ 只有一个公共解。",
-              "text_zh": "$x>2$ 与 $x\\le2$ 没有公共解，$x\\ge2$ 与 $x\\le2$ 只有一个公共解。"
+              "prompt_zh": "一个数只满足第二式，能成为原不等式组的解吗？",
+              "text_zh": "一个数只满足第二式，能成为原不等式组的解吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若两个解集没有重叠部分，取它们之间的空隙就能得到解吗？",
-              "text_zh": "若两个解集没有重叠部分，取它们之间的空隙就能得到解吗？",
+              "prompt_zh": "两个解集没有公共点，原不等式组还有解吗？",
+              "text_zh": "两个解集没有公共点，原不等式组还有解吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "仍有解",
+                "没有解"
               ],
-              "sub_expected": "否",
+              "sub_expected": "没有解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "所有条件共同覆盖的部分。不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
-              "text_zh": "所有条件共同覆盖的部分。不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。"
+              "prompt_zh": "两者共同覆盖处。同时成立要求一个数出现在两个解集中，即取交集。",
+              "text_zh": "两者共同覆盖处。同时成立要求一个数出现在两个解集中，即取交集。"
             }
           ]
         },
@@ -9781,44 +9782,44 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u05.t07.s1",
-          "prompt_zh": "不等式组 $x\\ge {val_v},\\ x<{val_w}$ 的解集中，最小的整数是什么？",
-          "action_zh": "两式同时成立要求 ${val_v}\\le x<{val_w}$，左端点可以取到。",
-          "why_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
+          "prompt_zh": "不等式组 $3x\\ge {part_1},\\ x<{val_w}$ 的最小整数解是多少？",
+          "action_zh": "由第一式得 $x\\ge {part_1}/3$。满足它的最小整数是 ${val_v}$，且 ${val_v}<{val_w}$，所以也满足第二式。再小一的整数代入第一式就不成立。",
+          "why_zh": "不等式组中的各条件要同时成立。分别求解后取公共部分，再从满足所有条件的整数中选最小值。",
           "answer_type": "numeric",
           "checker": "check_ineq_system",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_ineq_set_union_swap",
-            "{w2}": "jm_ineq_endpt_open_closed",
-            "{w3}": "jm_ineq_neg_no_flip"
+            "{w1}": "jm_ineq_endpt_open_closed",
+            "{w2}": "jm_ineq_set_union_swap",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
-              "text_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。"
+              "prompt_zh": "把较小的候选整数代入两个条件，它能同时满足吗？",
+              "text_zh": "把较小的候选整数代入两个条件，它能同时满足吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在数轴上表示不等式组的解集，应取哪些部分？",
-              "text_zh": "在数轴上表示不等式组的解集，应取哪些部分？",
+              "prompt_zh": "两个不等式同时成立，数轴上应取哪一部分？",
+              "text_zh": "两个不等式同时成立，数轴上应取哪一部分？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "至少一个条件覆盖的全部部分",
-                "只被第一个条件覆盖的部分",
-                "所有条件共同覆盖的部分"
+                "任一条件覆盖处",
+                "仅第一式覆盖处",
+                "两者共同覆盖处"
               ],
-              "sub_expected": "所有条件共同覆盖的部分",
+              "sub_expected": "两者共同覆盖处",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两式同时成立要求 ${val_v}\\le x<{val_w}$，左端点可以取到。因此，答案为${ok}$。",
-              "text_zh": "两式同时成立要求 ${val_v}\\le x<{val_w}$，左端点可以取到。因此，答案为${ok}$。"
+              "prompt_zh": "由第一式得 $x\\ge {part_1}/3$。满足它的最小整数是 ${val_v}$，且 ${val_v}<{val_w}$，所以也满足第二式。再小一的整数代入第一式就不成立。因此，答案为${ok}$。",
+              "text_zh": "由第一式得 $x\\ge {part_1}/3$。满足它的最小整数是 ${val_v}$，且 ${val_v}<{val_w}$，所以也满足第二式。再小一的整数代入第一式就不成立。因此，答案为${ok}$。"
             }
           ]
         }
@@ -9829,19 +9830,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "jm_ineq_set_union_swap"
         },
         {
           "is_correct": true,
@@ -9853,21 +9854,21 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
+          "point_zh": "不等式组中的各条件要同时成立。分别求解后取公共部分，再从满足所有条件的整数中选最小值。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "两式同时成立要求 ${val_v}\\le x<{val_w}$，左端点可以取到。",
+          "point_zh": "由第一式得 $x\\ge {part_1}/3$。满足它的最小整数是 ${val_v}$，且 ${val_v}<{val_w}$，所以也满足第二式。再小一的整数代入第一式就不成立。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "$x>2$ 与 $x\\le2$ 没有公共解，$x\\ge2$ 与 $x\\le2$ 只有一个公共解。",
+          "point_zh": "把较小的候选整数代入两个条件，它能同时满足吗？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:ceiling(Max(val_v,val_w-(val_w-val_v)))",
+      "reference_solver": "sympy:ceiling((3*val_v-1)/3)",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u05.t07.s1",
         "atlas_kc_id": "j_math.u05.t07.s1",
@@ -9884,18 +9885,18 @@
         "stem_zh": "求同时满足 $x<-2$ 与 $x\\le -3$ 的最大整数。",
         "expected_answer": "-3",
         "final_answer": "-3",
-        "action_zh": "在两个上界中，$-3$ 更小，且它满足第一式，也能在第二式取到。",
-        "why_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
+        "action_zh": "第一式要求比 $-2$ 小，第二式允许 $-3$ 并排除更大的值。两者交集是 $x\\le-3$，最大整数解为 $-3$。",
+        "why_zh": "同方向的上界要取更严格的一个，还要看端点是否同时符合。",
         "final_options": [
           {
             "key": "A",
-            "text": "3",
+            "text": "-2",
             "misconception_code": "jm_ineq_endpt_open_closed"
           },
           {
             "key": "B",
-            "text": "-2",
-            "misconception_code": "jm_ineq_set_union_swap"
+            "text": "3",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
@@ -9905,7 +9906,7 @@
           {
             "key": "D",
             "text": "-4",
-            "misconception_code": "jm_ineq_neg_no_flip"
+            "misconception_code": "jm_neg_num_order"
           }
         ],
         "steps": [
@@ -9913,45 +9914,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t07.s1",
-            "prompt_zh": "若两个解集没有重叠部分，取它们之间的空隙就能得到解吗？",
-            "action_zh": "否。不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
-            "why_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
+            "prompt_zh": "两个解集没有公共点，原不等式组还有解吗？",
+            "action_zh": "没有解。",
+            "why_zh": "落在两个解集之间的空隙，不能同时满足两个条件。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "仍有解",
+              "B": "没有解"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_ineq_set_union_swap"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$x>2$ 与 $x\\le2$ 没有公共解，$x\\ge2$ 与 $x\\le2$ 只有一个公共解",
-                "text_zh": "$x>2$ 与 $x\\le2$ 没有公共解，$x\\ge2$ 与 $x\\le2$ 只有一个公共解"
+                "prompt_zh": "试着在数轴上找到一个同时被两种颜色覆盖的点。",
+                "text_zh": "试着在数轴上找到一个同时被两种颜色覆盖的点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在数轴上表示不等式组的解集，应取哪些部分？",
-                "text_zh": "在数轴上表示不等式组的解集，应取哪些部分？",
+                "prompt_zh": "两个不等式同时成立，数轴上应取哪一部分？",
+                "text_zh": "两个不等式同时成立，数轴上应取哪一部分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有条件共同覆盖的部分",
-                  "只被第一个条件覆盖的部分",
-                  "至少一个条件覆盖的全部部分"
+                  "任一条件覆盖处",
+                  "仅第一式覆盖处",
+                  "两者共同覆盖处"
                 ],
-                "sub_expected": "所有条件共同覆盖的部分",
+                "sub_expected": "两者共同覆盖处",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
-                "text_zh": "否。不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。"
+                "prompt_zh": "没有解。落在两个解集之间的空隙，不能同时满足两个条件。",
+                "text_zh": "没有解。落在两个解集之间的空隙，不能同时满足两个条件。"
               }
             ]
           },
@@ -9960,47 +9961,47 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t07.s1",
             "prompt_zh": "求同时满足 $x<-2$ 与 $x\\le -3$ 的最大整数。",
-            "action_zh": "在两个上界中，$-3$ 更小，且它满足第一式，也能在第二式取到。",
-            "why_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
+            "action_zh": "第一式要求比 $-2$ 小，第二式允许 $-3$ 并排除更大的值。两者交集是 $x\\le-3$，最大整数解为 $-3$。",
+            "why_zh": "同方向的上界要取更严格的一个，还要看端点是否同时符合。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
-              "B": "-2",
+              "A": "-2",
+              "B": "3",
               "C": "-3",
               "D": "-4"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jm_ineq_endpt_open_closed",
-              "B": "jm_ineq_set_union_swap",
-              "D": "jm_ineq_neg_no_flip"
+              "B": "sign_inversion",
+              "D": "jm_neg_num_order"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
-                "text_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。"
+                "prompt_zh": "把负二和负三都代入两个条件试一试。",
+                "text_zh": "把负二和负三都代入两个条件试一试。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个解集没有重叠部分，取它们之间的空隙就能得到解吗？",
-                "text_zh": "若两个解集没有重叠部分，取它们之间的空隙就能得到解吗？",
+                "prompt_zh": "两个解集没有公共点，原不等式组还有解吗？",
+                "text_zh": "两个解集没有公共点，原不等式组还有解吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "仍有解",
+                  "没有解"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "没有解",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在两个上界中，$-3$ 更小，且它满足第一式，也能在第二式取到。因此，答案为$-3$。",
-                "text_zh": "在两个上界中，$-3$ 更小，且它满足第一式，也能在第二式取到。因此，答案为$-3$。"
+                "prompt_zh": "第一式要求比 $-2$ 小，第二式允许 $-3$ 并排除更大的值。两者交集是 $x\\le-3$，最大整数解为 $-3$。所以选 -3。",
+                "text_zh": "第一式要求比 $-2$ 小，第二式允许 $-3$ 并排除更大的值。两者交集是 $x\\le-3$，最大整数解为 $-3$。所以选 -3。"
               }
             ]
           }
@@ -10008,17 +10009,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "不等式组的解要同时满足每个不等式，取公共部分并逐一检查端点。",
+            "point_zh": "同方向的上界要取更严格的一个，还要看端点是否同时符合。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "在两个上界中，$-3$ 更小，且它满足第一式，也能在第二式取到。",
+            "point_zh": "第一式要求比 $-2$ 小，第二式允许 $-3$ 并排除更大的值。两者交集是 $x\\le-3$，最大整数解为 $-3$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x>2$ 与 $x\\le2$ 没有公共解，$x\\ge2$ 与 $x\\le2$ 只有一个公共解。",
+            "point_zh": "把负二和负三都代入两个条件试一试。",
             "required": false
           }
         ],
@@ -10098,46 +10099,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t07.s2",
-          "prompt_zh": "双连不等式每一边同除以负数时要怎么做？",
-          "action_zh": "两个不等号都反向。",
-          "why_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
+          "prompt_zh": "双连不等式三部分同除一个负数，两个不等号要怎样处理？",
+          "action_zh": "两处都反向。",
+          "why_zh": "原式可以拆成两个同时成立的不等式，两个不等式都同除以负数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两个不等号都反向",
-            "B": "两个方向都不变",
-            "C": "只将左边不等号反向"
+            "A": "两处都反向",
+            "B": "两处都不变",
+            "C": "仅左边反向"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "jm_ineq_neg_no_flip",
-            "C": "jm_ineq_set_union_swap"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$-6<-2x\\le 0$ 可化为 $0\\le x<3$。",
-              "text_zh": "$-6<-2x\\le 0$ 可化为 $0\\le x<3$。"
+              "prompt_zh": "先分别写出两条不等式，再比较各自的方向。",
+              "text_zh": "先分别写出两条不等式，再比较各自的方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "双连不等式可拆成两个同时成立的不等式吗？",
-              "text_zh": "双连不等式可拆成两个同时成立的不等式吗？",
+              "prompt_zh": "同乘一个非零数后，原本允许相等的那一侧还可以取等吗？",
+              "text_zh": "同乘一个非零数后，原本允许相等的那一侧还可以取等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不可以",
+                "可以"
               ],
-              "sub_expected": "是",
+              "sub_expected": "可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两个不等号都反向。对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
-              "text_zh": "两个不等号都反向。对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。"
+              "prompt_zh": "两处都反向。原式可以拆成两个同时成立的不等式，两个不等式都同除以负数。",
+              "text_zh": "两处都反向。原式可以拆成两个同时成立的不等式，两个不等式都同除以负数。"
             }
           ]
         },
@@ -10146,43 +10147,43 @@
           "step_index": 2,
           "kc_id": "j_math.u05.t07.s2",
           "prompt_zh": "满足 ${part_1}<2x+1\\le {part_2}$ 的整数 $x$ 中，最大值是多少？",
-          "action_zh": "三边同减 $1$ 再同除以 $2$，得 ${val_v}<x\\le {val_w}$，右端可取。",
-          "why_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
+          "action_zh": "三部分同减一再同除以正数二，得 ${val_v}<x\\le {val_w}$。右端点满足左侧严格不等式，且右侧允许取等，故最大整数解为 ${val_w}$。",
+          "why_zh": "三部分做相同运算。同除以负数时，左右两个不等号都要反向，等号跟随原来的端点。",
           "answer_type": "numeric",
           "checker": "check_ineq_system",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_ineq_set_union_swap",
-            "{w2}": "jm_ineq_neg_no_flip",
-            "{w3}": "jm_ineq_endpt_open_closed"
+            "{w1}": "jm_ineq_endpt_open_closed",
+            "{w2}": "jm_transposition_no_flip",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
-              "text_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。"
+              "prompt_zh": "按从小到大重排后，哪个端点含等号？",
+              "text_zh": "按从小到大重排后，哪个端点含等号？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "双连不等式每一边同除以负数时要怎么做？",
-              "text_zh": "双连不等式每一边同除以负数时要怎么做？",
+              "prompt_zh": "双连不等式三部分同除一个负数，两个不等号要怎样处理？",
+              "text_zh": "双连不等式三部分同除一个负数，两个不等号要怎样处理？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两个不等号都反向",
-                "两个方向都不变",
-                "只将左边不等号反向"
+                "两处都反向",
+                "两处都不变",
+                "仅左边反向"
               ],
-              "sub_expected": "两个不等号都反向",
+              "sub_expected": "两处都反向",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "三边同减 $1$ 再同除以 $2$，得 ${val_v}<x\\le {val_w}$，右端可取。因此，答案为${ok}$。",
-              "text_zh": "三边同减 $1$ 再同除以 $2$，得 ${val_v}<x\\le {val_w}$，右端可取。因此，答案为${ok}$。"
+              "prompt_zh": "三部分同减一再同除以正数二，得 ${val_v}<x\\le {val_w}$。右端点满足左侧严格不等式，且右侧允许取等，故最大整数解为 ${val_w}$。因此，答案为${ok}$。",
+              "text_zh": "三部分同减一再同除以正数二，得 ${val_v}<x\\le {val_w}$。右端点满足左侧严格不等式，且右侧允许取等，故最大整数解为 ${val_w}$。因此，答案为${ok}$。"
             }
           ]
         }
@@ -10199,35 +10200,35 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "jm_transposition_no_flip"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
+          "point_zh": "三部分做相同运算。同除以负数时，左右两个不等号都要反向，等号跟随原来的端点。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "三边同减 $1$ 再同除以 $2$，得 ${val_v}<x\\le {val_w}$，右端可取。",
+          "point_zh": "三部分同减一再同除以正数二，得 ${val_v}<x\\le {val_w}$。右端点满足左侧严格不等式，且右侧允许取等，故最大整数解为 ${val_w}$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "$-6<-2x\\le 0$ 可化为 $0\\le x<3$。",
+          "point_zh": "按从小到大重排后，哪个端点含等号？",
           "required": false
         }
       ],
@@ -10248,53 +10249,53 @@
         "stem_zh": "已知 $-9\\le -3x<-6$，求整数 $x$ 的最小值。",
         "expected_answer": "3",
         "final_answer": "3",
-        "action_zh": "三边除以 $-3$ 时两个不等号都反向，整理为 $2<x\\le 3$。",
-        "why_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
+        "action_zh": "三部分同除以 $-3$，得到 $3\\ge x>2$。按从小到大重排为 $2<x\\le3$，所以只有一个整数解 $3$。",
+        "why_zh": "三个部分同除负数，两个不等号都要反向。重新排列时，等号仍跟着原来的端点。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t07.s2",
-            "prompt_zh": "双连不等式可拆成两个同时成立的不等式吗？",
-            "action_zh": "是。对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
-            "why_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
+            "prompt_zh": "同乘一个非零数后，原本允许相等的那一侧还可以取等吗？",
+            "action_zh": "可以。",
+            "why_zh": "非零数作乘数保持等量关系，即使方向改变，等号也保留。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不可以",
+              "B": "可以"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_ineq_set_union_swap"
+              "A": "jm_ineq_endpt_open_closed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$-6<-2x\\le 0$ 可化为 $0\\le x<3$",
-                "text_zh": "$-6<-2x\\le 0$ 可化为 $0\\le x<3$"
+                "prompt_zh": "左右两数相等时，同乘负数后还会相等吗？",
+                "text_zh": "左右两数相等时，同乘负数后还会相等吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "双连不等式每一边同除以负数时要怎么做？",
-                "text_zh": "双连不等式每一边同除以负数时要怎么做？",
+                "prompt_zh": "双连不等式三部分同除一个负数，两个不等号要怎样处理？",
+                "text_zh": "双连不等式三部分同除一个负数，两个不等号要怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个不等号都反向",
-                  "两个方向都不变",
-                  "只将左边不等号反向"
+                  "两处都反向",
+                  "两处都不变",
+                  "仅左边反向"
                 ],
-                "sub_expected": "两个不等号都反向",
+                "sub_expected": "两处都反向",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
-                "text_zh": "是。对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。"
+                "prompt_zh": "可以。非零数作乘数保持等量关系，即使方向改变，等号也保留。",
+                "text_zh": "可以。非零数作乘数保持等量关系，即使方向改变，等号也保留。"
               }
             ]
           },
@@ -10303,42 +10304,42 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t07.s2",
             "prompt_zh": "已知 $-9\\le -3x<-6$，求整数 $x$ 的最小值。",
-            "action_zh": "三边除以 $-3$ 时两个不等号都反向，整理为 $2<x\\le 3$。",
-            "why_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
+            "action_zh": "三部分同除以 $-3$，得到 $3\\ge x>2$。按从小到大重排为 $2<x\\le3$，所以只有一个整数解 $3$。",
+            "why_zh": "三个部分同除负数，两个不等号都要反向。重新排列时，等号仍跟着原来的端点。",
             "answer_type": "numeric",
             "checker": "check_ineq_system",
             "options": [],
             "expected_answer": "3",
             "distractor_misconceptions": {
-              "2": "jm_ineq_set_union_swap",
-              "1": "jm_ineq_neg_no_flip",
-              "4": "jm_ineq_endpt_open_closed"
+              "2": "jm_ineq_endpt_open_closed",
+              "-3": "sign_inversion",
+              "4": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
-                "text_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。"
+                "prompt_zh": "哪个端点原来含等号？",
+                "text_zh": "哪个端点原来含等号？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "双连不等式可拆成两个同时成立的不等式吗？",
-                "text_zh": "双连不等式可拆成两个同时成立的不等式吗？",
+                "prompt_zh": "同乘一个非零数后，原本允许相等的那一侧还可以取等吗？",
+                "text_zh": "同乘一个非零数后，原本允许相等的那一侧还可以取等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不可以",
+                  "可以"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "三边除以 $-3$ 时两个不等号都反向，整理为 $2<x\\le 3$。因此，答案为$3$。",
-                "text_zh": "三边除以 $-3$ 时两个不等号都反向，整理为 $2<x\\le 3$。因此，答案为$3$。"
+                "prompt_zh": "三部分同除以 $-3$，得到 $3\\ge x>2$。按从小到大重排为 $2<x\\le3$，所以只有一个整数解 $3$。因此，答案为$3$。",
+                "text_zh": "三部分同除以 $-3$，得到 $3\\ge x>2$。按从小到大重排为 $2<x\\le3$，所以只有一个整数解 $3$。因此，答案为$3$。"
               }
             ]
           }
@@ -10346,17 +10347,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "对三边施加同一等价变形，再看两端是否包含，乘除负数时两个方向都要改变。",
+            "point_zh": "三个部分同除负数，两个不等号都要反向。重新排列时，等号仍跟着原来的端点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "三边除以 $-3$ 时两个不等号都反向，整理为 $2<x\\le 3$。",
+            "point_zh": "三部分同除以 $-3$，得到 $3\\ge x>2$。按从小到大重排为 $2<x\\le3$，所以只有一个整数解 $3$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$-6<-2x\\le 0$ 可化为 $0\\le x<3$。",
+            "point_zh": "哪个端点原来含等号？",
             "required": false
           }
         ],
@@ -10390,8 +10391,8 @@
           "ok": "3",
           "w1": "1",
           "w2": "5",
-          "w3": "4",
-          "reason": "从 $3$ 一直加到 $3$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $3$，和就是它本身。"
         },
         {
           "val_v": 3,
@@ -10400,8 +10401,8 @@
           "ok": "4",
           "w1": "1",
           "w2": "7",
-          "w3": "5",
-          "reason": "从 $4$ 一直加到 $4$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $4$，和就是它本身。"
         },
         {
           "val_v": 4,
@@ -10410,8 +10411,8 @@
           "ok": "5",
           "w1": "1",
           "w2": "9",
-          "w3": "6",
-          "reason": "从 $5$ 一直加到 $5$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $5$，和就是它本身。"
         },
         {
           "val_v": 5,
@@ -10420,8 +10421,8 @@
           "ok": "6",
           "w1": "1",
           "w2": "11",
-          "w3": "7",
-          "reason": "从 $6$ 一直加到 $6$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $6$，和就是它本身。"
         },
         {
           "val_v": 6,
@@ -10430,8 +10431,8 @@
           "ok": "7",
           "w1": "1",
           "w2": "13",
-          "w3": "8",
-          "reason": "从 $7$ 一直加到 $7$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $7$，和就是它本身。"
         },
         {
           "val_v": 7,
@@ -10440,8 +10441,8 @@
           "ok": "8",
           "w1": "1",
           "w2": "15",
-          "w3": "9",
-          "reason": "从 $8$ 一直加到 $8$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $8$，和就是它本身。"
         },
         {
           "val_v": 8,
@@ -10450,8 +10451,8 @@
           "ok": "9",
           "w1": "1",
           "w2": "17",
-          "w3": "10",
-          "reason": "从 $9$ 一直加到 $9$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $9$，和就是它本身。"
         },
         {
           "val_v": 9,
@@ -10460,8 +10461,8 @@
           "ok": "10",
           "w1": "1",
           "w2": "19",
-          "w3": "11",
-          "reason": "从 $10$ 一直加到 $10$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $10$，和就是它本身。"
         },
         {
           "val_v": 10,
@@ -10470,8 +10471,8 @@
           "ok": "11",
           "w1": "1",
           "w2": "21",
-          "w3": "12",
-          "reason": "从 $11$ 一直加到 $11$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $11$，和就是它本身。"
         },
         {
           "val_v": 11,
@@ -10480,8 +10481,8 @@
           "ok": "12",
           "w1": "1",
           "w2": "23",
-          "w3": "13",
-          "reason": "从 $12$ 一直加到 $12$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $12$，和就是它本身。"
         },
         {
           "val_v": 12,
@@ -10490,8 +10491,8 @@
           "ok": "13",
           "w1": "1",
           "w2": "25",
-          "w3": "14",
-          "reason": "从 $13$ 一直加到 $13$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $13$，和就是它本身。"
         },
         {
           "val_v": 13,
@@ -10500,8 +10501,8 @@
           "ok": "14",
           "w1": "1",
           "w2": "27",
-          "w3": "15",
-          "reason": "从 $14$ 一直加到 $14$，共有 $1$ 项，首尾配对求和。"
+          "w3": "0",
+          "reason": "左端点不取而右端点可取。这里只有一个整数解 $14$，和就是它本身。"
         },
         {
           "val_v": 2,
@@ -10510,8 +10511,8 @@
           "ok": "7",
           "w1": "2",
           "w2": "9",
-          "w3": "6",
-          "reason": "从 $3$ 一直加到 $4$，共有 $2$ 项，首尾配对求和。"
+          "w3": "3",
+          "reason": "首个整数是 $3$，末个是 $4$，共 $2$ 个。和为 $(3+4)\\times2/2=7$。"
         },
         {
           "val_v": 3,
@@ -10520,8 +10521,8 @@
           "ok": "9",
           "w1": "2",
           "w2": "12",
-          "w3": "8",
-          "reason": "从 $4$ 一直加到 $5$，共有 $2$ 项，首尾配对求和。"
+          "w3": "4",
+          "reason": "首个整数是 $4$，末个是 $5$，共 $2$ 个。和为 $(4+5)\\times2/2=9$。"
         },
         {
           "val_v": 4,
@@ -10530,8 +10531,8 @@
           "ok": "11",
           "w1": "2",
           "w2": "15",
-          "w3": "10",
-          "reason": "从 $5$ 一直加到 $6$，共有 $2$ 项，首尾配对求和。"
+          "w3": "5",
+          "reason": "首个整数是 $5$，末个是 $6$，共 $2$ 个。和为 $(5+6)\\times2/2=11$。"
         },
         {
           "val_v": 5,
@@ -10540,8 +10541,8 @@
           "ok": "13",
           "w1": "2",
           "w2": "18",
-          "w3": "12",
-          "reason": "从 $6$ 一直加到 $7$，共有 $2$ 项，首尾配对求和。"
+          "w3": "6",
+          "reason": "首个整数是 $6$，末个是 $7$，共 $2$ 个。和为 $(6+7)\\times2/2=13$。"
         },
         {
           "val_v": 6,
@@ -10550,8 +10551,8 @@
           "ok": "15",
           "w1": "2",
           "w2": "21",
-          "w3": "14",
-          "reason": "从 $7$ 一直加到 $8$，共有 $2$ 项，首尾配对求和。"
+          "w3": "7",
+          "reason": "首个整数是 $7$，末个是 $8$，共 $2$ 个。和为 $(7+8)\\times2/2=15$。"
         },
         {
           "val_v": 7,
@@ -10560,8 +10561,8 @@
           "ok": "17",
           "w1": "2",
           "w2": "24",
-          "w3": "16",
-          "reason": "从 $8$ 一直加到 $9$，共有 $2$ 项，首尾配对求和。"
+          "w3": "8",
+          "reason": "首个整数是 $8$，末个是 $9$，共 $2$ 个。和为 $(8+9)\\times2/2=17$。"
         },
         {
           "val_v": 8,
@@ -10570,8 +10571,8 @@
           "ok": "19",
           "w1": "2",
           "w2": "27",
-          "w3": "18",
-          "reason": "从 $9$ 一直加到 $10$，共有 $2$ 项，首尾配对求和。"
+          "w3": "9",
+          "reason": "首个整数是 $9$，末个是 $10$，共 $2$ 个。和为 $(9+10)\\times2/2=19$。"
         },
         {
           "val_v": 9,
@@ -10580,8 +10581,8 @@
           "ok": "21",
           "w1": "2",
           "w2": "30",
-          "w3": "20",
-          "reason": "从 $10$ 一直加到 $11$，共有 $2$ 项，首尾配对求和。"
+          "w3": "10",
+          "reason": "首个整数是 $10$，末个是 $11$，共 $2$ 个。和为 $(10+11)\\times2/2=21$。"
         },
         {
           "val_v": 10,
@@ -10590,8 +10591,8 @@
           "ok": "23",
           "w1": "2",
           "w2": "33",
-          "w3": "22",
-          "reason": "从 $11$ 一直加到 $12$，共有 $2$ 项，首尾配对求和。"
+          "w3": "11",
+          "reason": "首个整数是 $11$，末个是 $12$，共 $2$ 个。和为 $(11+12)\\times2/2=23$。"
         },
         {
           "val_v": 11,
@@ -10600,8 +10601,8 @@
           "ok": "25",
           "w1": "2",
           "w2": "36",
-          "w3": "24",
-          "reason": "从 $12$ 一直加到 $13$，共有 $2$ 项，首尾配对求和。"
+          "w3": "12",
+          "reason": "首个整数是 $12$，末个是 $13$，共 $2$ 个。和为 $(12+13)\\times2/2=25$。"
         },
         {
           "val_v": 12,
@@ -10610,8 +10611,8 @@
           "ok": "27",
           "w1": "2",
           "w2": "39",
-          "w3": "26",
-          "reason": "从 $13$ 一直加到 $14$，共有 $2$ 项，首尾配对求和。"
+          "w3": "13",
+          "reason": "首个整数是 $13$，末个是 $14$，共 $2$ 个。和为 $(13+14)\\times2/2=27$。"
         },
         {
           "val_v": 13,
@@ -10620,8 +10621,8 @@
           "ok": "29",
           "w1": "2",
           "w2": "42",
-          "w3": "28",
-          "reason": "从 $14$ 一直加到 $15$，共有 $2$ 项，首尾配对求和。"
+          "w3": "14",
+          "reason": "首个整数是 $14$，末个是 $15$，共 $2$ 个。和为 $(14+15)\\times2/2=29$。"
         },
         {
           "val_v": 2,
@@ -10631,7 +10632,7 @@
           "w1": "3",
           "w2": "14",
           "w3": "7",
-          "reason": "从 $3$ 一直加到 $5$，共有 $3$ 项，首尾配对求和。"
+          "reason": "首个整数是 $3$，末个是 $5$，共 $3$ 个。和为 $(3+5)\\times3/2=12$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -10641,46 +10642,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t07.s3",
-          "prompt_zh": "从整数 $m$ 到整数 $n$ 两端都取且 $m\\le n$，有多少个整数？",
+          "prompt_zh": "整数 $m\\le n$，从 $m$ 到 $n$ 两端都取，一共有几个整数？",
           "action_zh": "$n-m+1$。",
-          "why_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
+          "why_zh": "两端距离数的是间隔。要数整数，还要加上出发的那个。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$n-m-1$",
+            "A": "$n-m$",
             "B": "$n-m+1$",
-            "C": "$n-m$"
+            "C": "$n-m-1$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_ineq_set_union_swap",
-            "C": "jm_ineq_endpt_open_closed"
+            "A": "jm_ineq_endpt_open_closed",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$-2<x\\le2$ 的整数解为 $-1,0,1,2$，共四个，和为二。",
-              "text_zh": "$-2<x\\le2$ 的整数解为 $-1,0,1,2$，共四个，和为二。"
+              "prompt_zh": "若两个端点相等，应该有几个整数？",
+              "text_zh": "若两个端点相等，应该有几个整数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "找整数解时能把严格不等式的整数端点算进去吗？",
-              "text_zh": "找整数解时能把严格不等式的整数端点算进去吗？",
+              "prompt_zh": "严格不等式的端点是整数，能把它算作解吗？",
+              "text_zh": "严格不等式的端点是整数，能把它算作解吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$n-m+1$。先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
-              "text_zh": "$n-m+1$。先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。"
+              "prompt_zh": "$n-m+1$。两端距离数的是间隔。要数整数，还要加上出发的那个。",
+              "text_zh": "$n-m+1$。两端距离数的是间隔。要数整数，还要加上出发的那个。"
             }
           ]
         },
@@ -10690,7 +10691,7 @@
           "kc_id": "j_math.u05.t07.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
+          "why_zh": "先确定首尾两个实际整数，再求个数或求和。连续整数只有一个时，首尾相同。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10701,27 +10702,27 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_ineq_set_union_swap",
-            "C": "jm_ineq_neg_no_flip",
-            "D": "jm_ineq_endpt_open_closed"
+            "B": "jm_ineq_endpt_open_closed",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
-              "text_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。"
+              "prompt_zh": "题目要的是解的个数还是这些解加起来的值？",
+              "text_zh": "题目要的是解的个数还是这些解加起来的值？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从整数 $m$ 到整数 $n$ 两端都取且 $m\\le n$，有多少个整数？",
-              "text_zh": "从整数 $m$ 到整数 $n$ 两端都取且 $m\\le n$，有多少个整数？",
+              "prompt_zh": "整数 $m\\le n$，从 $m$ 到 $n$ 两端都取，一共有几个整数？",
+              "text_zh": "整数 $m\\le n$，从 $m$ 到 $n$ 两端都取，一共有几个整数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n-m-1$",
+                "$n-m$",
                 "$n-m+1$",
-                "$n-m$"
+                "$n-m-1$"
               ],
               "sub_expected": "$n-m+1$",
               "sub_checker": "check_closed_choice"
@@ -10729,8 +10730,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -10744,17 +10745,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -10768,25 +10769,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
+          "point_zh": "先确定首尾两个实际整数，再求个数或求和。连续整数只有一个时，首尾相同。",
           "required": true
         },
         {
@@ -10796,7 +10797,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$-2<x\\le2$ 的整数解为 $-1,0,1,2$，共四个，和为二。",
+          "point_zh": "题目要的是解的个数还是这些解加起来的值？",
           "required": false
         }
       ],
@@ -10817,8 +10818,8 @@
         "stem_zh": "不等式组 $x\\ge-2,\\ x<3$ 有几个整数解？",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "首个为 $-2$，末个是 $2$，用末数减首数再加一。",
-        "why_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
+        "action_zh": "最小整数为 $-2$，最大整数为 $2$。两端都计入，整数个数为 $2-(-2)+1=5$，其中包含零。",
+        "why_zh": "先确定首末两个整数，再计算项数。",
         "final_options": [
           {
             "key": "A",
@@ -10827,18 +10828,18 @@
           },
           {
             "key": "B",
-            "text": "无穷多个",
-            "misconception_code": "jm_ineq_neg_no_flip"
+            "text": "6",
+            "misconception_code": "jm_ineq_endpt_open_closed"
           },
           {
             "key": "C",
-            "text": "6",
-            "misconception_code": "jm_ineq_set_union_swap"
+            "text": "4",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "4",
-            "misconception_code": "jm_ineq_endpt_open_closed"
+            "text": "无穷多个",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -10846,14 +10847,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t07.s3",
-            "prompt_zh": "找整数解时能把严格不等式的整数端点算进去吗？",
-            "action_zh": "否。先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
-            "why_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
+            "prompt_zh": "严格不等式的端点是整数，能把它算作解吗？",
+            "action_zh": "不能。",
+            "why_zh": "严格不等式只取一侧，不包括端点本身。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -10863,19 +10864,19 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$-2<x\\le2$ 的整数解为 $-1,0,1,2$，共四个，和为二",
-                "text_zh": "$-2<x\\le2$ 的整数解为 $-1,0,1,2$，共四个，和为二"
+                "prompt_zh": "代入端点以后还能严格成立吗？",
+                "text_zh": "代入端点以后还能严格成立吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从整数 $m$ 到整数 $n$ 两端都取且 $m\\le n$，有多少个整数？",
-                "text_zh": "从整数 $m$ 到整数 $n$ 两端都取且 $m\\le n$，有多少个整数？",
+                "prompt_zh": "整数 $m\\le n$，从 $m$ 到 $n$ 两端都取，一共有几个整数？",
+                "text_zh": "整数 $m\\le n$，从 $m$ 到 $n$ 两端都取，一共有几个整数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n-m-1$",
+                  "$n-m$",
                   "$n-m+1$",
-                  "$n-m$"
+                  "$n-m-1$"
                 ],
                 "sub_expected": "$n-m+1$",
                 "sub_checker": "check_closed_choice"
@@ -10883,8 +10884,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
-                "text_zh": "否。先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。"
+                "prompt_zh": "不能。严格不等式只取一侧，不包括端点本身。",
+                "text_zh": "不能。严格不等式只取一侧，不包括端点本身。"
               }
             ]
           },
@@ -10893,47 +10894,47 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t07.s3",
             "prompt_zh": "不等式组 $x\\ge-2,\\ x<3$ 有几个整数解？",
-            "action_zh": "首个为 $-2$，末个是 $2$，用末数减首数再加一。",
-            "why_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
+            "action_zh": "最小整数为 $-2$，最大整数为 $2$。两端都计入，整数个数为 $2-(-2)+1=5$，其中包含零。",
+            "why_zh": "先确定首末两个整数，再计算项数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "5",
-              "B": "无穷多个",
-              "C": "6",
-              "D": "4"
+              "B": "6",
+              "C": "4",
+              "D": "无穷多个"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_ineq_neg_no_flip",
-              "C": "jm_ineq_set_union_swap",
-              "D": "jm_ineq_endpt_open_closed"
+              "B": "jm_ineq_endpt_open_closed",
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
-                "text_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。"
+                "prompt_zh": "你把零和两个负整数都算上了吗？",
+                "text_zh": "你把零和两个负整数都算上了吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "找整数解时能把严格不等式的整数端点算进去吗？",
-                "text_zh": "找整数解时能把严格不等式的整数端点算进去吗？",
+                "prompt_zh": "严格不等式的端点是整数，能把它算作解吗？",
+                "text_zh": "严格不等式的端点是整数，能把它算作解吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "首个为 $-2$，末个是 $2$，用末数减首数再加一。因此，答案为$5$。",
-                "text_zh": "首个为 $-2$，末个是 $2$，用末数减首数再加一。因此，答案为$5$。"
+                "prompt_zh": "最小整数为 $-2$，最大整数为 $2$。两端都计入，整数个数为 $2-(-2)+1=5$，其中包含零。所以选 5。",
+                "text_zh": "最小整数为 $-2$，最大整数为 $2$。两端都计入，整数个数为 $2-(-2)+1=5$，其中包含零。所以选 5。"
               }
             ]
           }
@@ -10941,17 +10942,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先定位满足条件的首末整数，再由末数减首数加一求个数，求和时注意负数项。",
+            "point_zh": "先确定首末两个整数，再计算项数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "首个为 $-2$，末个是 $2$，用末数减首数再加一。",
+            "point_zh": "最小整数为 $-2$，最大整数为 $2$。两端都计入，整数个数为 $2-(-2)+1=5$，其中包含零。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$-2<x\\le2$ 的整数解为 $-1,0,1,2$，共四个，和为二。",
+            "point_zh": "你把零和两个负整数都算上了吗？",
             "required": false
           }
         ],
@@ -10985,16 +10986,18 @@
           "w1": "$(-\\infty,2)$",
           "w2": "$[2,+\\infty)$",
           "w3": "$(2,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=2$ 时仍有一个解。"
+          "reason": "当 $a<2$ 时取 $x=2$ 即有解。当 $a>2$ 时不可能同时满足。两边都可取等，$a=2$ 时有唯一解 $x=2$，故 $a\\le2$。",
+          "val_open": 0
         },
         {
           "val_v": 3,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 3$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,3]$",
-          "w1": "$(-\\infty,3)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 3$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,3)$",
+          "w1": "$(-\\infty,3]$",
           "w2": "$[3,+\\infty)$",
           "w3": "$(3,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=3$ 时仍有一个解。"
+          "reason": "当 $a<3$ 时取 $x=3$ 即有解。当 $a>3$ 时不可能同时满足。下界不取等，$a=3$ 时无解，故须 $a<3$。",
+          "val_open": 1
         },
         {
           "val_v": 4,
@@ -11003,16 +11006,18 @@
           "w1": "$(-\\infty,4)$",
           "w2": "$[4,+\\infty)$",
           "w3": "$(4,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=4$ 时仍有一个解。"
+          "reason": "当 $a<4$ 时取 $x=4$ 即有解。当 $a>4$ 时不可能同时满足。两边都可取等，$a=4$ 时有唯一解 $x=4$，故 $a\\le4$。",
+          "val_open": 0
         },
         {
           "val_v": 5,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 5$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,5]$",
-          "w1": "$(-\\infty,5)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 5$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,5)$",
+          "w1": "$(-\\infty,5]$",
           "w2": "$[5,+\\infty)$",
           "w3": "$(5,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=5$ 时仍有一个解。"
+          "reason": "当 $a<5$ 时取 $x=5$ 即有解。当 $a>5$ 时不可能同时满足。下界不取等，$a=5$ 时无解，故须 $a<5$。",
+          "val_open": 1
         },
         {
           "val_v": 6,
@@ -11021,16 +11026,18 @@
           "w1": "$(-\\infty,6)$",
           "w2": "$[6,+\\infty)$",
           "w3": "$(6,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=6$ 时仍有一个解。"
+          "reason": "当 $a<6$ 时取 $x=6$ 即有解。当 $a>6$ 时不可能同时满足。两边都可取等，$a=6$ 时有唯一解 $x=6$，故 $a\\le6$。",
+          "val_open": 0
         },
         {
           "val_v": 7,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 7$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,7]$",
-          "w1": "$(-\\infty,7)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 7$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,7)$",
+          "w1": "$(-\\infty,7]$",
           "w2": "$[7,+\\infty)$",
           "w3": "$(7,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=7$ 时仍有一个解。"
+          "reason": "当 $a<7$ 时取 $x=7$ 即有解。当 $a>7$ 时不可能同时满足。下界不取等，$a=7$ 时无解，故须 $a<7$。",
+          "val_open": 1
         },
         {
           "val_v": 8,
@@ -11039,16 +11046,18 @@
           "w1": "$(-\\infty,8)$",
           "w2": "$[8,+\\infty)$",
           "w3": "$(8,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=8$ 时仍有一个解。"
+          "reason": "当 $a<8$ 时取 $x=8$ 即有解。当 $a>8$ 时不可能同时满足。两边都可取等，$a=8$ 时有唯一解 $x=8$，故 $a\\le8$。",
+          "val_open": 0
         },
         {
           "val_v": 9,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 9$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,9]$",
-          "w1": "$(-\\infty,9)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 9$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,9)$",
+          "w1": "$(-\\infty,9]$",
           "w2": "$[9,+\\infty)$",
           "w3": "$(9,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=9$ 时仍有一个解。"
+          "reason": "当 $a<9$ 时取 $x=9$ 即有解。当 $a>9$ 时不可能同时满足。下界不取等，$a=9$ 时无解，故须 $a<9$。",
+          "val_open": 1
         },
         {
           "val_v": 10,
@@ -11057,16 +11066,18 @@
           "w1": "$(-\\infty,10)$",
           "w2": "$[10,+\\infty)$",
           "w3": "$(10,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=10$ 时仍有一个解。"
+          "reason": "当 $a<10$ 时取 $x=10$ 即有解。当 $a>10$ 时不可能同时满足。两边都可取等，$a=10$ 时有唯一解 $x=10$，故 $a\\le10$。",
+          "val_open": 0
         },
         {
           "val_v": 11,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 11$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,11]$",
-          "w1": "$(-\\infty,11)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 11$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,11)$",
+          "w1": "$(-\\infty,11]$",
           "w2": "$[11,+\\infty)$",
           "w3": "$(11,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=11$ 时仍有一个解。"
+          "reason": "当 $a<11$ 时取 $x=11$ 即有解。当 $a>11$ 时不可能同时满足。下界不取等，$a=11$ 时无解，故须 $a<11$。",
+          "val_open": 1
         },
         {
           "val_v": 12,
@@ -11075,16 +11086,18 @@
           "w1": "$(-\\infty,12)$",
           "w2": "$[12,+\\infty)$",
           "w3": "$(12,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=12$ 时仍有一个解。"
+          "reason": "当 $a<12$ 时取 $x=12$ 即有解。当 $a>12$ 时不可能同时满足。两边都可取等，$a=12$ 时有唯一解 $x=12$，故 $a\\le12$。",
+          "val_open": 0
         },
         {
           "val_v": 13,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 13$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,13]$",
-          "w1": "$(-\\infty,13)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 13$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,13)$",
+          "w1": "$(-\\infty,13]$",
           "w2": "$[13,+\\infty)$",
           "w3": "$(13,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=13$ 时仍有一个解。"
+          "reason": "当 $a<13$ 时取 $x=13$ 即有解。当 $a>13$ 时不可能同时满足。下界不取等，$a=13$ 时无解，故须 $a<13$。",
+          "val_open": 1
         },
         {
           "val_v": 14,
@@ -11093,16 +11106,18 @@
           "w1": "$(-\\infty,14)$",
           "w2": "$[14,+\\infty)$",
           "w3": "$(14,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=14$ 时仍有一个解。"
+          "reason": "当 $a<14$ 时取 $x=14$ 即有解。当 $a>14$ 时不可能同时满足。两边都可取等，$a=14$ 时有唯一解 $x=14$，故 $a\\le14$。",
+          "val_open": 0
         },
         {
           "val_v": 15,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 15$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,15]$",
-          "w1": "$(-\\infty,15)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 15$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,15)$",
+          "w1": "$(-\\infty,15]$",
           "w2": "$[15,+\\infty)$",
           "w3": "$(15,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=15$ 时仍有一个解。"
+          "reason": "当 $a<15$ 时取 $x=15$ 即有解。当 $a>15$ 时不可能同时满足。下界不取等，$a=15$ 时无解，故须 $a<15$。",
+          "val_open": 1
         },
         {
           "val_v": 16,
@@ -11111,16 +11126,18 @@
           "w1": "$(-\\infty,16)$",
           "w2": "$[16,+\\infty)$",
           "w3": "$(16,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=16$ 时仍有一个解。"
+          "reason": "当 $a<16$ 时取 $x=16$ 即有解。当 $a>16$ 时不可能同时满足。两边都可取等，$a=16$ 时有唯一解 $x=16$，故 $a\\le16$。",
+          "val_open": 0
         },
         {
           "val_v": 17,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 17$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,17]$",
-          "w1": "$(-\\infty,17)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 17$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,17)$",
+          "w1": "$(-\\infty,17]$",
           "w2": "$[17,+\\infty)$",
           "w3": "$(17,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=17$ 时仍有一个解。"
+          "reason": "当 $a<17$ 时取 $x=17$ 即有解。当 $a>17$ 时不可能同时满足。下界不取等，$a=17$ 时无解，故须 $a<17$。",
+          "val_open": 1
         },
         {
           "val_v": 18,
@@ -11129,16 +11146,18 @@
           "w1": "$(-\\infty,18)$",
           "w2": "$[18,+\\infty)$",
           "w3": "$(18,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=18$ 时仍有一个解。"
+          "reason": "当 $a<18$ 时取 $x=18$ 即有解。当 $a>18$ 时不可能同时满足。两边都可取等，$a=18$ 时有唯一解 $x=18$，故 $a\\le18$。",
+          "val_open": 0
         },
         {
           "val_v": 19,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 19$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,19]$",
-          "w1": "$(-\\infty,19)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 19$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,19)$",
+          "w1": "$(-\\infty,19]$",
           "w2": "$[19,+\\infty)$",
           "w3": "$(19,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=19$ 时仍有一个解。"
+          "reason": "当 $a<19$ 时取 $x=19$ 即有解。当 $a>19$ 时不可能同时满足。下界不取等，$a=19$ 时无解，故须 $a<19$。",
+          "val_open": 1
         },
         {
           "val_v": 20,
@@ -11147,16 +11166,18 @@
           "w1": "$(-\\infty,20)$",
           "w2": "$[20,+\\infty)$",
           "w3": "$(20,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=20$ 时仍有一个解。"
+          "reason": "当 $a<20$ 时取 $x=20$ 即有解。当 $a>20$ 时不可能同时满足。两边都可取等，$a=20$ 时有唯一解 $x=20$，故 $a\\le20$。",
+          "val_open": 0
         },
         {
           "val_v": 21,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 21$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,21]$",
-          "w1": "$(-\\infty,21)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 21$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,21)$",
+          "w1": "$(-\\infty,21]$",
           "w2": "$[21,+\\infty)$",
           "w3": "$(21,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=21$ 时仍有一个解。"
+          "reason": "当 $a<21$ 时取 $x=21$ 即有解。当 $a>21$ 时不可能同时满足。下界不取等，$a=21$ 时无解，故须 $a<21$。",
+          "val_open": 1
         },
         {
           "val_v": 22,
@@ -11165,16 +11186,18 @@
           "w1": "$(-\\infty,22)$",
           "w2": "$[22,+\\infty)$",
           "w3": "$(22,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=22$ 时仍有一个解。"
+          "reason": "当 $a<22$ 时取 $x=22$ 即有解。当 $a>22$ 时不可能同时满足。两边都可取等，$a=22$ 时有唯一解 $x=22$，故 $a\\le22$。",
+          "val_open": 0
         },
         {
           "val_v": 23,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 23$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,23]$",
-          "w1": "$(-\\infty,23)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 23$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,23)$",
+          "w1": "$(-\\infty,23]$",
           "w2": "$[23,+\\infty)$",
           "w3": "$(23,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=23$ 时仍有一个解。"
+          "reason": "当 $a<23$ 时取 $x=23$ 即有解。当 $a>23$ 时不可能同时满足。下界不取等，$a=23$ 时无解，故须 $a<23$。",
+          "val_open": 1
         },
         {
           "val_v": 24,
@@ -11183,16 +11206,18 @@
           "w1": "$(-\\infty,24)$",
           "w2": "$[24,+\\infty)$",
           "w3": "$(24,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=24$ 时仍有一个解。"
+          "reason": "当 $a<24$ 时取 $x=24$ 即有解。当 $a>24$ 时不可能同时满足。两边都可取等，$a=24$ 时有唯一解 $x=24$，故 $a\\le24$。",
+          "val_open": 0
         },
         {
           "val_v": 25,
-          "sc": "若不等式组 $x\\ge a,\\ x\\le 25$ 有实数解，实数 $a$ 的取值范围是什么？",
-          "ok": "$(-\\infty,25]$",
-          "w1": "$(-\\infty,25)$",
+          "sc": "若不等式组 $x> a,\\ x\\le 25$ 有实数解，实数 $a$ 的取值范围是什么？",
+          "ok": "$(-\\infty,25)$",
+          "w1": "$(-\\infty,25]$",
           "w2": "$[25,+\\infty)$",
           "w3": "$(25,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=25$ 时仍有一个解。"
+          "reason": "当 $a<25$ 时取 $x=25$ 即有解。当 $a>25$ 时不可能同时满足。下界不取等，$a=25$ 时无解，故须 $a<25$。",
+          "val_open": 1
         },
         {
           "val_v": 26,
@@ -11201,7 +11226,8 @@
           "w1": "$(-\\infty,26)$",
           "w2": "$[26,+\\infty)$",
           "w3": "$(26,+\\infty)$",
-          "reason": "下界不能大于上界，且 $a=26$ 时仍有一个解。"
+          "reason": "当 $a<26$ 时取 $x=26$ 即有解。当 $a>26$ 时不可能同时满足。两边都可取等，$a=26$ 时有唯一解 $x=26$，故 $a\\le26$。",
+          "val_open": 0
         }
       ],
       "stem_zh_template": "{sc}",
@@ -11211,46 +11237,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t08.s1",
-          "prompt_zh": "当下界等于上界，实数解集中何时保留这一个端点？",
-          "action_zh": "两个不等式都含等号。",
-          "why_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
+          "prompt_zh": "上下界相等时，哪种情况会留下一个实数解？",
+          "action_zh": "两端均含等号。",
+          "why_zh": "两个不等式都要允许取到这个端点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两个都不含等号",
-            "B": "只有上界含等号",
-            "C": "两个不等式都含等号"
+            "A": "仅上界含等号",
+            "B": "两端均无等号",
+            "C": "两端均含等号"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_ineq_set_union_swap",
-            "B": "jm_ineq_param_eq_boundary"
+            "A": "jm_ineq_param_eq_boundary",
+            "B": "jm_ineq_endpt_open_closed"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$x\\ge3,x\\le3$ 有解，而 $x>3,x\\le3$ 无解。",
-              "text_zh": "$x\\ge3,x\\le3$ 有解，而 $x>3,x\\le3$ 无解。"
+              "prompt_zh": "如果有一端是严格不等号，那个数还在公共部分吗？",
+              "text_zh": "如果有一端是严格不等号，那个数还在公共部分吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "判断有解参数范围时，有必要单独检查上下界相等的情况吗？",
-              "text_zh": "判断有解参数范围时，有必要单独检查上下界相等的情况吗？",
+              "prompt_zh": "两个解集恰有一个公共点，能称这个不等式组无解吗？",
+              "text_zh": "两个解集恰有一个公共点，能称这个不等式组无解吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两个不等式都含等号。下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
-              "text_zh": "两个不等式都含等号。下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。"
+              "prompt_zh": "两端均含等号。两个不等式都要允许取到这个端点。",
+              "text_zh": "两端均含等号。两个不等式都要允许取到这个端点。"
             }
           ]
         },
@@ -11260,7 +11286,7 @@
           "kc_id": "j_math.u05.t08.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
+          "why_zh": "下界小于上界时有公共实数解，下界大于上界时无解。两端重合时要同时检查两个不等号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -11272,28 +11298,28 @@
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "jm_ineq_param_eq_boundary",
-            "B": "jm_ineq_endpt_open_closed",
+            "B": "sign_inversion",
             "D": "jm_ineq_set_union_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
-              "text_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。"
+              "prompt_zh": "把上下界重合的点分别代入两个式子。",
+              "text_zh": "把上下界重合的点分别代入两个式子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当下界等于上界，实数解集中何时保留这一个端点？",
-              "text_zh": "当下界等于上界，实数解集中何时保留这一个端点？",
+              "prompt_zh": "上下界相等时，哪种情况会留下一个实数解？",
+              "text_zh": "上下界相等时，哪种情况会留下一个实数解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两个都不含等号",
-                "只有上界含等号",
-                "两个不等式都含等号"
+                "仅上界含等号",
+                "两端均无等号",
+                "两端均含等号"
               ],
-              "sub_expected": "两个不等式都含等号",
+              "sub_expected": "两端均含等号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11314,7 +11340,7 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -11338,7 +11364,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -11356,7 +11382,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
+          "point_zh": "下界小于上界时有公共实数解，下界大于上界时无解。两端重合时要同时检查两个不等号。",
           "required": true
         },
         {
@@ -11366,11 +11392,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "$x\\ge3,x\\le3$ 有解，而 $x>3,x\\le3$ 无解。",
+          "point_zh": "把上下界重合的点分别代入两个式子。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:Interval(-oo,val_v)",
+      "reference_solver": "sympy:Interval(-oo,val_v,True,Eq(val_open,1))",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u05.t08.s1",
         "atlas_kc_id": "j_math.u05.t08.s1",
@@ -11387,13 +11413,13 @@
         "stem_zh": "若 $x>a,\\ x\\le 2$ 无公共实数解，参数 $a$ 的最小值是多少？",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "当 $a=2$ 时严格下界已排除唯一可能的端点，故无解条件为 $a\\ge 2$。",
-        "why_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
+        "action_zh": "$a<2$ 时可取 $x=2$。当 $a=2$ 时要求 $x>2$ 且 $x\\le2$，已经无解。再增大下界也无解。故无解时 $a\\ge2$，最小值为 $2$。",
+        "why_zh": "下界严格，检查下界与上界相等时能否留下一个点。",
         "final_options": [
           {
             "key": "A",
             "text": "不存在最小值",
-            "misconception_code": "jm_ineq_set_union_swap"
+            "misconception_code": "jm_ineq_param_eq_boundary"
           },
           {
             "key": "B",
@@ -11403,12 +11429,12 @@
           {
             "key": "C",
             "text": "1",
-            "misconception_code": "jm_ineq_param_eq_boundary"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "-2",
-            "misconception_code": "jm_ineq_endpt_open_closed"
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -11416,45 +11442,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t08.s1",
-            "prompt_zh": "判断有解参数范围时，有必要单独检查上下界相等的情况吗？",
-            "action_zh": "是。下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
-            "why_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
+            "prompt_zh": "两个解集恰有一个公共点，能称这个不等式组无解吗？",
+            "action_zh": "不能。",
+            "why_zh": "即使只有一个数同时满足，仍然是有解。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_ineq_param_eq_boundary"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$x\\ge3,x\\le3$ 有解，而 $x>3,x\\le3$ 无解",
-                "text_zh": "$x\\ge3,x\\le3$ 有解，而 $x>3,x\\le3$ 无解"
+                "prompt_zh": "把唯一的公共点代入两个式子，是否都成立？",
+                "text_zh": "把唯一的公共点代入两个式子，是否都成立？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当下界等于上界，实数解集中何时保留这一个端点？",
-                "text_zh": "当下界等于上界，实数解集中何时保留这一个端点？",
+                "prompt_zh": "上下界相等时，哪种情况会留下一个实数解？",
+                "text_zh": "上下界相等时，哪种情况会留下一个实数解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个不等式都含等号",
-                  "两个都不含等号",
-                  "只有上界含等号"
+                  "仅上界含等号",
+                  "两端均无等号",
+                  "两端均含等号"
                 ],
-                "sub_expected": "两个不等式都含等号",
+                "sub_expected": "两端均含等号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
-                "text_zh": "是。下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。"
+                "prompt_zh": "不能。即使只有一个数同时满足，仍然是有解。",
+                "text_zh": "不能。即使只有一个数同时满足，仍然是有解。"
               }
             ]
           },
@@ -11463,8 +11489,8 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t08.s1",
             "prompt_zh": "若 $x>a,\\ x\\le 2$ 无公共实数解，参数 $a$ 的最小值是多少？",
-            "action_zh": "当 $a=2$ 时严格下界已排除唯一可能的端点，故无解条件为 $a\\ge 2$。",
-            "why_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
+            "action_zh": "$a<2$ 时可取 $x=2$。当 $a=2$ 时要求 $x>2$ 且 $x\\le2$，已经无解。再增大下界也无解。故无解时 $a\\ge2$，最小值为 $2$。",
+            "why_zh": "下界严格，检查下界与上界相等时能否留下一个点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -11475,35 +11501,35 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_ineq_set_union_swap",
-              "C": "jm_ineq_param_eq_boundary",
-              "D": "jm_ineq_endpt_open_closed"
+              "A": "jm_ineq_param_eq_boundary",
+              "C": "domain_boundary_omitted",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
-                "text_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。"
+                "prompt_zh": "把参数设成上界，两个不等式能否同时满足？",
+                "text_zh": "把参数设成上界，两个不等式能否同时满足？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断有解参数范围时，有必要单独检查上下界相等的情况吗？",
-                "text_zh": "判断有解参数范围时，有必要单独检查上下界相等的情况吗？",
+                "prompt_zh": "两个解集恰有一个公共点，能称这个不等式组无解吗？",
+                "text_zh": "两个解集恰有一个公共点，能称这个不等式组无解吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "当 $a=2$ 时严格下界已排除唯一可能的端点，故无解条件为 $a\\ge 2$。因此，答案为$2$。",
-                "text_zh": "当 $a=2$ 时严格下界已排除唯一可能的端点，故无解条件为 $a\\ge 2$。因此，答案为$2$。"
+                "prompt_zh": "$a<2$ 时可取 $x=2$。当 $a=2$ 时要求 $x>2$ 且 $x\\le2$，已经无解。再增大下界也无解。故无解时 $a\\ge2$，最小值为 $2$。所以选 2。",
+                "text_zh": "$a<2$ 时可取 $x=2$。当 $a=2$ 时要求 $x>2$ 且 $x\\le2$，已经无解。再增大下界也无解。故无解时 $a\\ge2$，最小值为 $2$。所以选 2。"
               }
             ]
           }
@@ -11511,17 +11537,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "下界小于上界时有实数解，下界大于上界时无解，相等时要看两端能否同时取到。",
+            "point_zh": "下界严格，检查下界与上界相等时能否留下一个点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "当 $a=2$ 时严格下界已排除唯一可能的端点，故无解条件为 $a\\ge 2$。",
+            "point_zh": "$a<2$ 时可取 $x=2$。当 $a=2$ 时要求 $x>2$ 且 $x\\le2$，已经无解。再增大下界也无解。故无解时 $a\\ge2$，最小值为 $2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x\\ge3,x\\le3$ 有解，而 $x>3,x\\le3$ 无解。",
+            "point_zh": "把参数设成上界，两个不等式能否同时满足？",
             "required": false
           }
         ],
@@ -11592,7 +11618,7 @@
           "part_3": "val_v+val_w+1",
           "w1": "val_v+val_w+1",
           "w2": "val_w",
-          "w3": "val_w-val_v"
+          "w3": "val_v+val_w-1"
         }
       },
       "stem_zh_template": "不等式组 $x>{val_v},\\ x\\le a$ 恰有 ${val_w}$ 个整数解。实数 $a$ 的最小值是多少？",
@@ -11602,46 +11628,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t08.s2",
-          "prompt_zh": "要求正好有指定个数的整数解，除最后一个应取到外，还要检查什么？",
-          "action_zh": "紧邻的下一个整数被排除。",
-          "why_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
+          "prompt_zh": "有连续整数恰好取到 $n$ 为止。检验上界时，紧接着应排除哪个整数？",
+          "action_zh": "$n+1$。",
+          "why_zh": "最后一个要求的整数本身要符合，而比它多一的整数不能再符合。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "上界一定是整数",
-            "B": "下界必须是零",
-            "C": "紧邻的下一个整数被排除"
+            "A": "$n-1$",
+            "B": "$n$",
+            "C": "$n+1$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_ineq_param_eq_boundary",
+            "A": "sign_inversion",
             "B": "jm_ineq_endpt_open_closed"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$0<x\\le a$ 恰有两个整数解时，$2\\le a<3$。",
-              "text_zh": "$0<x\\le a$ 恰有两个整数解时，$2\\le a<3$。"
+              "prompt_zh": "若这个新整数也符合，数量会怎样变化？",
+              "text_zh": "若这个新整数也符合，数量会怎样变化？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实参数范围的端点能否取到与不等号是否严格有关吗？",
-              "text_zh": "实参数范围的端点能否取到与不等号是否严格有关吗？",
+              "prompt_zh": "整数解个数固定，实数参数一定只有一个取值吗？",
+              "text_zh": "整数解个数固定，实数参数一定只有一个取值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "紧邻的下一个整数被排除。列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
-              "text_zh": "紧邻的下一个整数被排除。列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。"
+              "prompt_zh": "$n+1$。最后一个要求的整数本身要符合，而比它多一的整数不能再符合。",
+              "text_zh": "$n+1$。最后一个要求的整数本身要符合，而比它多一的整数不能再符合。"
             }
           ]
         },
@@ -11650,43 +11676,43 @@
           "step_index": 2,
           "kc_id": "j_math.u05.t08.s2",
           "prompt_zh": "不等式组 $x>{val_v},\\ x\\le a$ 恰有 ${val_w}$ 个整数解。实数 $a$ 的最小值是多少？",
-          "action_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个为 ${part_2}$，故 ${part_2}\\le a<{part_3}$。",
-          "why_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
+          "action_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个是 ${part_2}$。为保留它并排除下一个整数，必须且只需 ${part_2}\\le a<{part_3}$。故最小值为 ${part_2}$。",
+          "why_zh": "整数解个数固定，实数参数仍可能有很多个取值。让最后一个要保留的整数符合要求，并让紧接着的整数不符合。",
           "answer_type": "numeric",
           "checker": "check_ineq_system",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_ineq_param_eq_boundary",
-            "{w2}": "jm_ineq_endpt_open_closed",
-            "{w3}": "jm_ineq_neg_no_flip"
+            "{w2}": "formula_misapplied",
+            "{w3}": "jm_ineq_endpt_open_closed"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
-              "text_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。"
+              "prompt_zh": "先列出所需的首末整数，再看上界是否允许取等。",
+              "text_zh": "先列出所需的首末整数，再看上界是否允许取等。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要求正好有指定个数的整数解，除最后一个应取到外，还要检查什么？",
-              "text_zh": "要求正好有指定个数的整数解，除最后一个应取到外，还要检查什么？",
+              "prompt_zh": "有连续整数恰好取到 $n$ 为止。检验上界时，紧接着应排除哪个整数？",
+              "text_zh": "有连续整数恰好取到 $n$ 为止。检验上界时，紧接着应排除哪个整数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "上界一定是整数",
-                "下界必须是零",
-                "紧邻的下一个整数被排除"
+                "$n-1$",
+                "$n$",
+                "$n+1$"
               ],
-              "sub_expected": "紧邻的下一个整数被排除",
+              "sub_expected": "$n+1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个为 ${part_2}$，故 ${part_2}\\le a<{part_3}$。因此，答案为${ok}$。",
-              "text_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个为 ${part_2}$，故 ${part_2}\\le a<{part_3}$。因此，答案为${ok}$。"
+              "prompt_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个是 ${part_2}$。为保留它并排除下一个整数，必须且只需 ${part_2}\\le a<{part_3}$。故最小值为 ${part_2}$。因此，答案为${ok}$。",
+              "text_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个是 ${part_2}$。为保留它并排除下一个整数，必须且只需 ${part_2}\\le a<{part_3}$。故最小值为 ${part_2}$。因此，答案为${ok}$。"
             }
           ]
         }
@@ -11703,13 +11729,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -11721,17 +11747,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
+          "point_zh": "整数解个数固定，实数参数仍可能有很多个取值。让最后一个要保留的整数符合要求，并让紧接着的整数不符合。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个为 ${part_2}$，故 ${part_2}\\le a<{part_3}$。",
+          "point_zh": "首个整数是 ${part_1}$，第 ${val_w}$ 个是 ${part_2}$。为保留它并排除下一个整数，必须且只需 ${part_2}\\le a<{part_3}$。故最小值为 ${part_2}$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "$0<x\\le a$ 恰有两个整数解时，$2\\le a<3$。",
+          "point_zh": "先列出所需的首末整数，再看上界是否允许取等。",
           "required": false
         }
       ],
@@ -11752,53 +11778,53 @@
         "stem_zh": "已知 $x\\ge 2,\\ x<a$ 恰有 $3$ 个整数解，求实数 $a$ 的最大值。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "最后一个整数为 $4$，下一个整数须排除，所以 $4<a\\le 5$。",
-        "why_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
+        "action_zh": "恰有三个整数解，就要保留 $2,3,4$，排除 $5$。因 $x<a$，故 $4<a\\le5$。取 $a=5$ 时仍不含 $5$，最大值是 $5$。",
+        "why_zh": "先确定最后一个要保留的整数，再排除下一个整数。参数取到端点与未知数取到端点是两件事。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t08.s2",
-            "prompt_zh": "实参数范围的端点能否取到与不等号是否严格有关吗？",
-            "action_zh": "是。列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
-            "why_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
+            "prompt_zh": "整数解个数固定，实数参数一定只有一个取值吗？",
+            "action_zh": "不一定。",
+            "why_zh": "上界在两个相邻整数间变化时，可能一直得到相同的整数解。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "一定",
+              "B": "不一定"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_ineq_param_eq_boundary"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$0<x\\le a$ 恰有两个整数解时，$2\\le a<3$",
-                "text_zh": "$0<x\\le a$ 恰有两个整数解时，$2\\le a<3$"
+                "prompt_zh": "上界从三点一变为三点二，可能多出一个整数吗？",
+                "text_zh": "上界从三点一变为三点二，可能多出一个整数吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要求正好有指定个数的整数解，除最后一个应取到外，还要检查什么？",
-                "text_zh": "要求正好有指定个数的整数解，除最后一个应取到外，还要检查什么？",
+                "prompt_zh": "有连续整数恰好取到 $n$ 为止。检验上界时，紧接着应排除哪个整数？",
+                "text_zh": "有连续整数恰好取到 $n$ 为止。检验上界时，紧接着应排除哪个整数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "上界一定是整数",
-                  "下界必须是零",
-                  "紧邻的下一个整数被排除"
+                  "$n-1$",
+                  "$n$",
+                  "$n+1$"
                 ],
-                "sub_expected": "紧邻的下一个整数被排除",
+                "sub_expected": "$n+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
-                "text_zh": "是。列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。"
+                "prompt_zh": "不一定。上界在两个相邻整数间变化时，可能一直得到相同的整数解。",
+                "text_zh": "不一定。上界在两个相邻整数间变化时，可能一直得到相同的整数解。"
               }
             ]
           },
@@ -11807,42 +11833,42 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t08.s2",
             "prompt_zh": "已知 $x\\ge 2,\\ x<a$ 恰有 $3$ 个整数解，求实数 $a$ 的最大值。",
-            "action_zh": "最后一个整数为 $4$，下一个整数须排除，所以 $4<a\\le 5$。",
-            "why_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
+            "action_zh": "恰有三个整数解，就要保留 $2,3,4$，排除 $5$。因 $x<a$，故 $4<a\\le5$。取 $a=5$ 时仍不含 $5$，最大值是 $5$。",
+            "why_zh": "先确定最后一个要保留的整数，再排除下一个整数。参数取到端点与未知数取到端点是两件事。",
             "answer_type": "numeric",
             "checker": "check_ineq_system",
             "options": [],
             "expected_answer": "5",
             "distractor_misconceptions": {
               "4": "jm_ineq_param_eq_boundary",
-              "6": "jm_ineq_endpt_open_closed",
-              "3": "jm_ineq_neg_no_flip"
+              "6": "domain_boundary_omitted",
+              "3": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
-                "text_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。"
+                "prompt_zh": "把参数设成五，五本身符合严格不等式吗？",
+                "text_zh": "把参数设成五，五本身符合严格不等式吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实参数范围的端点能否取到与不等号是否严格有关吗？",
-                "text_zh": "实参数范围的端点能否取到与不等号是否严格有关吗？",
+                "prompt_zh": "整数解个数固定，实数参数一定只有一个取值吗？",
+                "text_zh": "整数解个数固定，实数参数一定只有一个取值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "最后一个整数为 $4$，下一个整数须排除，所以 $4<a\\le 5$。因此，答案为$5$。",
-                "text_zh": "最后一个整数为 $4$，下一个整数须排除，所以 $4<a\\le 5$。因此，答案为$5$。"
+                "prompt_zh": "恰有三个整数解，就要保留 $2,3,4$，排除 $5$。因 $x<a$，故 $4<a\\le5$。取 $a=5$ 时仍不含 $5$，最大值是 $5$。因此，答案为$5$。",
+                "text_zh": "恰有三个整数解，就要保留 $2,3,4$，排除 $5$。因 $x<a$，故 $4<a\\le5$。取 $a=5$ 时仍不含 $5$，最大值是 $5$。因此，答案为$5$。"
               }
             ]
           }
@@ -11850,17 +11876,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "列出首个和最后一个需要的整数，让最后一个成立且下一个不成立，联立得到参数范围。",
+            "point_zh": "先确定最后一个要保留的整数，再排除下一个整数。参数取到端点与未知数取到端点是两件事。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "最后一个整数为 $4$，下一个整数须排除，所以 $4<a\\le 5$。",
+            "point_zh": "恰有三个整数解，就要保留 $2,3,4$，排除 $5$。因 $x<a$，故 $4<a\\le5$。取 $a=5$ 时仍不含 $5$，最大值是 $5$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$0<x\\le a$ 恰有两个整数解时，$2\\le a<3$。",
+            "point_zh": "把参数设成五，五本身符合严格不等式吗？",
             "required": false
           }
         ],
@@ -11889,147 +11915,163 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "若 $x+y=2a,\\ x-y=4$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=4$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "3",
           "w1": "2",
-          "w2": "1",
-          "w3": "-2",
-          "reason": "两式相减得 $2y=2a-4$，故 $a>2$，取最小整数。"
+          "w2": "5",
+          "w3": "-1",
+          "reason": "两式相减得 $2y=2a-4$，即 $y=a-2$。所以 $a> 2$，最小整数为 $3$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 3,
-          "sc": "若 $x+y=2a,\\ x-y=6$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "4",
-          "w1": "3",
-          "w2": "2",
+          "sc": "若 $x+y=2a,\\ x-y=6$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "3",
+          "w1": "4",
+          "w2": "6",
           "w3": "-3",
-          "reason": "两式相减得 $2y=2a-6$，故 $a>3$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-6$，即 $y=a-3$。所以 $a\\ge 3$，最小整数为 $3$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         },
         {
           "val_v": 4,
-          "sc": "若 $x+y=2a,\\ x-y=8$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=8$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "5",
           "w1": "4",
-          "w2": "3",
-          "w3": "-4",
-          "reason": "两式相减得 $2y=2a-8$，故 $a>4$，取最小整数。"
+          "w2": "9",
+          "w3": "-3",
+          "reason": "两式相减得 $2y=2a-8$，即 $y=a-4$。所以 $a> 4$，最小整数为 $5$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 5,
-          "sc": "若 $x+y=2a,\\ x-y=10$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "6",
-          "w1": "5",
-          "w2": "4",
+          "sc": "若 $x+y=2a,\\ x-y=10$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "5",
+          "w1": "6",
+          "w2": "10",
           "w3": "-5",
-          "reason": "两式相减得 $2y=2a-10$，故 $a>5$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-10$，即 $y=a-5$。所以 $a\\ge 5$，最小整数为 $5$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         },
         {
           "val_v": 6,
-          "sc": "若 $x+y=2a,\\ x-y=12$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=12$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "7",
           "w1": "6",
-          "w2": "5",
-          "w3": "-6",
-          "reason": "两式相减得 $2y=2a-12$，故 $a>6$，取最小整数。"
+          "w2": "13",
+          "w3": "-5",
+          "reason": "两式相减得 $2y=2a-12$，即 $y=a-6$。所以 $a> 6$，最小整数为 $7$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 7,
-          "sc": "若 $x+y=2a,\\ x-y=14$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "8",
-          "w1": "7",
-          "w2": "6",
+          "sc": "若 $x+y=2a,\\ x-y=14$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "7",
+          "w1": "8",
+          "w2": "14",
           "w3": "-7",
-          "reason": "两式相减得 $2y=2a-14$，故 $a>7$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-14$，即 $y=a-7$。所以 $a\\ge 7$，最小整数为 $7$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         },
         {
           "val_v": 8,
-          "sc": "若 $x+y=2a,\\ x-y=16$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=16$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "9",
           "w1": "8",
-          "w2": "7",
-          "w3": "-8",
-          "reason": "两式相减得 $2y=2a-16$，故 $a>8$，取最小整数。"
+          "w2": "17",
+          "w3": "-7",
+          "reason": "两式相减得 $2y=2a-16$，即 $y=a-8$。所以 $a> 8$，最小整数为 $9$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 9,
-          "sc": "若 $x+y=2a,\\ x-y=18$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "10",
-          "w1": "9",
-          "w2": "8",
+          "sc": "若 $x+y=2a,\\ x-y=18$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "9",
+          "w1": "10",
+          "w2": "18",
           "w3": "-9",
-          "reason": "两式相减得 $2y=2a-18$，故 $a>9$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-18$，即 $y=a-9$。所以 $a\\ge 9$，最小整数为 $9$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         },
         {
           "val_v": 10,
-          "sc": "若 $x+y=2a,\\ x-y=20$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=20$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "11",
           "w1": "10",
-          "w2": "9",
-          "w3": "-10",
-          "reason": "两式相减得 $2y=2a-20$，故 $a>10$，取最小整数。"
+          "w2": "21",
+          "w3": "-9",
+          "reason": "两式相减得 $2y=2a-20$，即 $y=a-10$。所以 $a> 10$，最小整数为 $11$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 11,
-          "sc": "若 $x+y=2a,\\ x-y=22$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "12",
-          "w1": "11",
-          "w2": "10",
+          "sc": "若 $x+y=2a,\\ x-y=22$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "11",
+          "w1": "12",
+          "w2": "22",
           "w3": "-11",
-          "reason": "两式相减得 $2y=2a-22$，故 $a>11$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-22$，即 $y=a-11$。所以 $a\\ge 11$，最小整数为 $11$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         },
         {
           "val_v": 12,
-          "sc": "若 $x+y=2a,\\ x-y=24$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=24$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "13",
           "w1": "12",
-          "w2": "11",
-          "w3": "-12",
-          "reason": "两式相减得 $2y=2a-24$，故 $a>12$，取最小整数。"
+          "w2": "25",
+          "w3": "-11",
+          "reason": "两式相减得 $2y=2a-24$，即 $y=a-12$。所以 $a> 12$，最小整数为 $13$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 13,
-          "sc": "若 $x+y=2a,\\ x-y=26$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "14",
-          "w1": "13",
-          "w2": "12",
+          "sc": "若 $x+y=2a,\\ x-y=26$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "13",
+          "w1": "14",
+          "w2": "26",
           "w3": "-13",
-          "reason": "两式相减得 $2y=2a-26$，故 $a>13$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-26$，即 $y=a-13$。所以 $a\\ge 13$，最小整数为 $13$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         },
         {
           "val_v": 14,
-          "sc": "若 $x+y=2a,\\ x-y=28$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=28$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "15",
           "w1": "14",
-          "w2": "13",
-          "w3": "-14",
-          "reason": "两式相减得 $2y=2a-28$，故 $a>14$，取最小整数。"
+          "w2": "29",
+          "w3": "-13",
+          "reason": "两式相减得 $2y=2a-28$，即 $y=a-14$。所以 $a> 14$，最小整数为 $15$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 15,
-          "sc": "若 $x+y=2a,\\ x-y=30$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "16",
-          "w1": "15",
-          "w2": "14",
+          "sc": "若 $x+y=2a,\\ x-y=30$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "15",
+          "w1": "16",
+          "w2": "30",
           "w3": "-15",
-          "reason": "两式相减得 $2y=2a-30$，故 $a>15$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-30$，即 $y=a-15$。所以 $a\\ge 15$，最小整数为 $15$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         },
         {
           "val_v": 16,
-          "sc": "若 $x+y=2a,\\ x-y=32$ 且 $y>0$，求整数 $a$ 的最小值。",
+          "sc": "若 $x+y=2a,\\ x-y=32$ 且 $y> 0$，求整数 $a$ 的最小值。",
           "ok": "17",
           "w1": "16",
-          "w2": "15",
-          "w3": "-16",
-          "reason": "两式相减得 $2y=2a-32$，故 $a>16$，取最小整数。"
+          "w2": "33",
+          "w3": "-15",
+          "reason": "两式相减得 $2y=2a-32$，即 $y=a-16$。所以 $a> 16$，最小整数为 $17$。代回得到 $y=1$，符合原条件。",
+          "val_closed": 0
         },
         {
           "val_v": 17,
-          "sc": "若 $x+y=2a,\\ x-y=34$ 且 $y>0$，求整数 $a$ 的最小值。",
-          "ok": "18",
-          "w1": "17",
-          "w2": "16",
+          "sc": "若 $x+y=2a,\\ x-y=34$ 且 $y\\ge 0$，求整数 $a$ 的最小值。",
+          "ok": "17",
+          "w1": "18",
+          "w2": "34",
           "w3": "-17",
-          "reason": "两式相减得 $2y=2a-34$，故 $a>17$，取最小整数。"
+          "reason": "两式相减得 $2y=2a-34$，即 $y=a-17$。所以 $a\\ge 17$，最小整数为 $17$。代回得到 $y=0$，符合原条件。",
+          "val_closed": 1
         }
       ],
       "stem_zh_template": "{sc}",
@@ -12039,46 +12081,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t08.s3",
-          "prompt_zh": "方程组求出 $x=a-2$，还要求 $x$ 非负，应怎样写？",
+          "prompt_zh": "若 $x=a-2$ 且 $x$ 非负，参数必须满足什么条件？",
           "action_zh": "$a-2\\ge0$。",
-          "why_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
+          "why_zh": "非负指大于或等于零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$a-2\\le0$",
-            "B": "$a-2>0$",
+            "A": "$a-2>0$",
+            "B": "$a-2\\le0$",
             "C": "$a-2\\ge0$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_linear_sys_elim_err",
-            "B": "jm_ineq_param_eq_boundary"
+            "A": "jm_ineq_endpt_open_closed",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若 $x=a+1,y=3-a$，两者都非负时 $-1\\le a\\le3$。",
-              "text_zh": "若 $x=a+1,y=3-a$，两者都非负时 $-1\\le a\\le3$。"
+              "prompt_zh": "当这个未知数恰好等于零时，是否符合非负条件？",
+              "text_zh": "当这个未知数恰好等于零时，是否符合非负条件？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "非负解要求所有未知数都严格大于零吗？",
-              "text_zh": "非负解要求所有未知数都严格大于零吗？",
+              "prompt_zh": "用边界等式求得参数后，是否还需验证它满足全部条件？",
+              "text_zh": "用边界等式求得参数后，是否还需验证它满足全部条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "无需",
+                "需要"
               ],
-              "sub_expected": "否",
+              "sub_expected": "需要",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$a-2\\ge0$。先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
-              "text_zh": "$a-2\\ge0$。先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。"
+              "prompt_zh": "$a-2\\ge0$。非负指大于或等于零。",
+              "text_zh": "$a-2\\ge0$。非负指大于或等于零。"
             }
           ]
         },
@@ -12088,7 +12130,7 @@
           "kc_id": "j_math.u05.t08.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
+          "why_zh": "由方程先解出受限制的未知数，再用不等式确定参数。若要求参数是整数，检验临界整数及其相邻值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -12099,26 +12141,26 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_ineq_param_eq_boundary",
-            "B": "jm_ineq_neg_no_flip",
-            "C": "jm_linear_sys_elim_err"
+            "A": "jm_ineq_endpt_open_closed",
+            "B": "sign_inversion",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
-              "text_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。"
+              "prompt_zh": "题目要求严格为正，还是允许等于零？",
+              "text_zh": "题目要求严格为正，还是允许等于零？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "方程组求出 $x=a-2$，还要求 $x$ 非负，应怎样写？",
-              "text_zh": "方程组求出 $x=a-2$，还要求 $x$ 非负，应怎样写？",
+              "prompt_zh": "若 $x=a-2$ 且 $x$ 非负，参数必须满足什么条件？",
+              "text_zh": "若 $x=a-2$ 且 $x$ 非负，参数必须满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$a-2\\le0$",
                 "$a-2>0$",
+                "$a-2\\le0$",
                 "$a-2\\ge0$"
               ],
               "sub_expected": "$a-2\\ge0$",
@@ -12127,8 +12169,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -12137,17 +12179,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jm_ineq_param_eq_boundary"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jm_linear_sys_elim_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -12160,19 +12202,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jm_ineq_param_eq_boundary"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_linear_sys_elim_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -12184,7 +12226,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
+          "point_zh": "由方程先解出受限制的未知数，再用不等式确定参数。若要求参数是整数，检验临界整数及其相邻值。",
           "required": true
         },
         {
@@ -12194,11 +12236,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "若 $x=a+1,y=3-a$，两者都非负时 $-1\\le a\\le3$。",
+          "point_zh": "题目要求严格为正，还是允许等于零？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:floor((2*val_v)/2)+1",
+      "reference_solver": "sympy:ceiling(solve(2*x-2*val_v,x)[0])+1-val_closed",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u05.t08.s3",
         "atlas_kc_id": "j_math.u05.t08.s3",
@@ -12215,8 +12257,8 @@
         "stem_zh": "若 $x+y=a,\\ x-y=2$ 且 $x\\le 3$，求 $a$ 的最大值。",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "相加得 $2x=a+2$，由 $x\\le 3$ 推出 $a\\le 4$。",
-        "why_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
+        "action_zh": "两式相加得 $2x=a+2$。因 $x\\le3$，所以 $a+2\\le6$，得 $a\\le4$。取 $a=4$ 时 $x=3,y=1$，满足原式。",
+        "why_zh": "先用参数表示受约束的未知数，再把限制转换为参数不等式。",
         "final_options": [
           {
             "key": "A",
@@ -12226,17 +12268,17 @@
           {
             "key": "B",
             "text": "6",
-            "misconception_code": "jm_ineq_neg_no_flip"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "1",
-            "misconception_code": "jm_linear_sys_elim_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "8",
-            "misconception_code": "jm_ineq_param_eq_boundary"
+            "misconception_code": "jm_transposition_no_flip"
           }
         ],
         "steps": [
@@ -12244,31 +12286,31 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t08.s3",
-            "prompt_zh": "非负解要求所有未知数都严格大于零吗？",
-            "action_zh": "否。先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
-            "why_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
+            "prompt_zh": "用边界等式求得参数后，是否还需验证它满足全部条件？",
+            "action_zh": "需要。",
+            "why_zh": "等式给出候选边界，还要检查不等号是否允许取到这个值。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "无需",
+              "B": "需要"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_ineq_param_eq_boundary"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若 $x=a+1,y=3-a$，两者都非负时 $-1\\le a\\le3$",
-                "text_zh": "若 $x=a+1,y=3-a$，两者都非负时 $-1\\le a\\le3$"
+                "prompt_zh": "把候选参数代回原式，可以取到等号吗？",
+                "text_zh": "把候选参数代回原式，可以取到等号吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方程组求出 $x=a-2$，还要求 $x$ 非负，应怎样写？",
-                "text_zh": "方程组求出 $x=a-2$，还要求 $x$ 非负，应怎样写？",
+                "prompt_zh": "若 $x=a-2$ 且 $x$ 非负，参数必须满足什么条件？",
+                "text_zh": "若 $x=a-2$ 且 $x$ 非负，参数必须满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$a-2>0$",
@@ -12281,8 +12323,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
-                "text_zh": "否。先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。"
+                "prompt_zh": "需要。等式给出候选边界，还要检查不等号是否允许取到这个值。",
+                "text_zh": "需要。等式给出候选边界，还要检查不等号是否允许取到这个值。"
               }
             ]
           },
@@ -12291,8 +12333,8 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t08.s3",
             "prompt_zh": "若 $x+y=a,\\ x-y=2$ 且 $x\\le 3$，求 $a$ 的最大值。",
-            "action_zh": "相加得 $2x=a+2$，由 $x\\le 3$ 推出 $a\\le 4$。",
-            "why_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
+            "action_zh": "两式相加得 $2x=a+2$。因 $x\\le3$，所以 $a+2\\le6$，得 $a\\le4$。取 $a=4$ 时 $x=3,y=1$，满足原式。",
+            "why_zh": "先用参数表示受约束的未知数，再把限制转换为参数不等式。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -12303,35 +12345,35 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_ineq_neg_no_flip",
-              "C": "jm_linear_sys_elim_err",
-              "D": "jm_ineq_param_eq_boundary"
+              "B": "domain_boundary_omitted",
+              "C": "formula_misapplied",
+              "D": "jm_transposition_no_flip"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
-                "text_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。"
+                "prompt_zh": "要求的是哪个量的最大值？",
+                "text_zh": "要求的是哪个量的最大值？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非负解要求所有未知数都严格大于零吗？",
-                "text_zh": "非负解要求所有未知数都严格大于零吗？",
+                "prompt_zh": "用边界等式求得参数后，是否还需验证它满足全部条件？",
+                "text_zh": "用边界等式求得参数后，是否还需验证它满足全部条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "无需",
+                  "需要"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相加得 $2x=a+2$，由 $x\\le 3$ 推出 $a\\le 4$。因此，答案为$4$。",
-                "text_zh": "相加得 $2x=a+2$，由 $x\\le 3$ 推出 $a\\le 4$。因此，答案为$4$。"
+                "prompt_zh": "两式相加得 $2x=a+2$。因 $x\\le3$，所以 $a+2\\le6$，得 $a\\le4$。取 $a=4$ 时 $x=3,y=1$，满足原式。所以选 4。",
+                "text_zh": "两式相加得 $2x=a+2$。因 $x\\le3$，所以 $a+2\\le6$，得 $a\\le4$。取 $a=4$ 时 $x=3,y=1$，满足原式。所以选 4。"
               }
             ]
           }
@@ -12339,17 +12381,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先用含参数的式子表示未知数或目标组合，再代入所有限制求公共范围。",
+            "point_zh": "先用参数表示受约束的未知数，再把限制转换为参数不等式。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "相加得 $2x=a+2$，由 $x\\le 3$ 推出 $a\\le 4$。",
+            "point_zh": "两式相加得 $2x=a+2$。因 $x\\le3$，所以 $a+2\\le6$，得 $a\\le4$。取 $a=4$ 时 $x=3,y=1$，满足原式。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $x=a+1,y=3-a$，两者都非负时 $-1\\le a\\le3$。",
+            "point_zh": "要求的是哪个量的最大值？",
             "required": false
           }
         ],
