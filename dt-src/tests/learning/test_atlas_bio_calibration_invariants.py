@@ -4536,6 +4536,24 @@ def test_homeostasis_hints_prompt_controls_and_paths_without_identifying_the_sig
         assert any(all(w in tip for w in words) for tip in guide), (k, guide)
 
 
+def test_immune_and_plant_hints_ask_what_the_evidence_supports():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u09"] == 3571
+    assert not problems["u09"], sorted(problems["u09"])[:6]
+    examples = {
+        "t02.s2": ["物质", "清除"],
+        "t05.s2": ["方向", "生长速度"],
+        "t07.s3": ["曲线", "因素"],
+        "t08.s2": ["参照", "比较"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u09." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
