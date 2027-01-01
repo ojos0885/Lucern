@@ -206,7 +206,7 @@ _CONDITIONS = {
         ("点燃", "Cl2/Fe Fe/O2 CH4/O2 Mg/O2 O2/S O2/P"),
         (
             "加热",
-            "KMnO4 Cu/O2 Cu/S Cu(OH)2 Cu2(OH)2CO3 CO/CuO Fe/S NaHCO3 Ag2O NH4+/OH- HCl/MnO2 Ca(OH)2/NH4Cl FeCl3/H2O Cu/H2SO4 C/H2SO4 C/HNO3 CH3CHO/Cu(OH)2/NaOH C6H12O6/Cu(OH)2/NaOH CH3CH2OH/CuO CH3CONH2/NaOH CH3COOC2H5/NaOH CH3COOC6H5/NaOH",
+            "KMnO4 Cu/O2 Cu/S Cu(OH)2 Cu2(OH)2CO3 CO/CuO Fe/S Ag2O NH4+/OH- HCl/MnO2 Ca(OH)2/NH4Cl FeCl3/H2O Cu/H2SO4 C/H2SO4 C/HNO3 CH3CHO/Cu(OH)2/NaOH C6H12O6/Cu(OH)2/NaOH CH3CH2OH/CuO CH3CONH2/NaOH CH3COOC2H5/NaOH CH3COOC6H5/NaOH",
         ),
         ("催化剂、加热", "CH3CHO/H2 CH2=CH2/H2 NH3/O2"),
         ("二氧化锰", "H2O2"),
@@ -229,6 +229,7 @@ def _verify_notation(text, *, fuel_cell=False):
         lhs in _REVERSIBLE_LEFT
         or (lhs in {"C/CO2", "CaCO3"} and a.get("C", a.get("CaCO3"))[1] == "(s)")
         or (lhs == "H2O" and "H+" in b and "OH-" in b)
+        or (lhs == "HCO3-" and set(b) == {"H+", "CO3^2-"})
     )
     assert (arrow == "⇌") == equilibrium, text
     if "H+" in a and "OH-" in a:
@@ -261,6 +262,12 @@ def _verify_notation(text, *, fuel_cell=False):
                 expect = ""
         assert mark == expect, (text, name, mark, expect)
     need = _CONDITIONS.get(lhs, "")
+    if lhs == "NaHCO3":
+        if "Na+" in b:
+            assert set(b) == {"Na+", "HCO3-"} and not condition, text
+        else:
+            assert set(b) == {"Na2CO3", "H2O", "CO2"}, text
+            need = "加热"
     if lhs in {"H2/O2", "C/O2", "CO/O2"} and not a["O2"][1] and not fuel_cell:
         need = "点燃"
     if lhs in {"C/CO2", "CaCO3"} and not equilibrium:
@@ -5042,6 +5049,26 @@ def test_twenty_seed_full_symbolic_no_exemptions(subject):
 def test_reaction_verifier_rejects_bad_atoms_charge_conditions_and_notation(error):
     with pytest.raises(AssertionError):
         _verify_notation(error)
+
+
+def test_bicarbonate_notation_separates_dissociation_equilibrium_and_decomposition():
+    for good in (
+        r"\ce{ NaHCO3 -> Na+ + HCO3- }",
+        r"\ce{ HCO3- <=> H+ + CO3^2- }",
+        r"\ce{ HCO3- + H2O <=> H2CO3 + OH- }",
+        r"\ce{ 2NaHCO3 } \xrightarrow{\text{加热}} \ce{ Na2CO3 + H2O + CO2 }\uparrow",
+    ):
+        _verify_notation(good)
+    for bad in (
+        "NaHCO₃ —加热→ Na⁺ + HCO₃⁻",
+        "NaHCO₃ ⇌ Na⁺ + HCO₃⁻",
+        "NaHCO₃ → Na⁺ + H⁺ + CO₃²⁻",
+        "HCO₃⁻ → H⁺ + CO₃²⁻",
+        "2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑",
+        "2NaHCO₃ —加热→ Na₂CO₃ + H₂O + CO₂",
+    ):
+        with pytest.raises(AssertionError):
+            _verify_notation(bad)
 
 
 def test_reaction_parser_counts_groups_hydrates_and_electrons():
