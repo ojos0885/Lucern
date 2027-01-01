@@ -92,7 +92,9 @@ _UNIT_TOKEN = (
     r"C|F|H|T|K|s|m|g|Ω|°)(?:\^[23])?"
 )
 _UNIT_TEXT_RE = re.compile(rf"\\(?:text|mathrm|mathbf)\s*\{{\s*({_UNIT_TOKEN})\s*\}}")
-_INLINE_UNIT_RE = re.compile(rf"(?<=[\d}})])\s+({_UNIT_TOKEN})(?=$|\s|[+\-*),;.$]|/(?![a-zA-Z]))")
+_INLINE_UNIT_RE = re.compile(
+    rf"(?:(?<=[\d}})π])|(?<=pi)(?<![a-zA-Z_]pi)|(?<=e)(?<![a-zA-Z_]e))\s+({_UNIT_TOKEN})(?=$|\s|[+\-*),;.$]|/(?![a-zA-Z]))"
+)
 
 
 def _unit_markup(raw: str) -> str:
@@ -104,6 +106,7 @@ def _unit_markup(raw: str) -> str:
         raw,
     )
     raw = _UNIT_TEXT_RE.sub(r" \1", raw)
+    raw = re.sub(r"\\mathrm\s*\{\s*e\s*\}", "e", raw)
     return re.sub(r"(?<=[a-zA-Z])\^\{([23])\}", r"^\1", raw)
 
 
@@ -467,7 +470,7 @@ def normalize_latex_to_python_math(segment: str) -> str:
     def _num_ident_repl(m: re.Match[str]) -> str:
         num, nxt = m.group(1), m.group(2)
         end_pos = m.end()
-        if nxt in ("e", "E") and end_pos < len(s) and (s[end_pos].isdigit() or s[end_pos] in "+-"):
+        if nxt in ("e", "E") and re.match(r"[+-]?\d", s[end_pos:]):
             return f"{num}{nxt}"
         return f"{num}*{nxt}"
 
@@ -544,7 +547,7 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
             name = values[0]
             if _is_function_definition_lhs(raw[0], values[1:]):
                 continue
-            if _BARE_IDENT_RE.fullmatch(name) and name != "pi" and name not in bindings:
+            if _BARE_IDENT_RE.fullmatch(name) and name not in {"pi", "e"} and name not in bindings:
                 if (
                     len(values) == 2
                     and ops[0] == "="
@@ -692,6 +695,8 @@ def interpret(node, pow_depth=0):
             raise ValueError("forbidden_name")
         if ident == "pi":
             return sympy.pi
+        if ident == "e":
+            return sympy.E
         return sympy.Symbol(ident)
     if isinstance(node, ast.UnaryOp):
         if isinstance(node.op, ast.UAdd):
