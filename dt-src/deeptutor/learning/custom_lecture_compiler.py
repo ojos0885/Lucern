@@ -32,6 +32,7 @@ import asyncio
 from collections.abc import AsyncGenerator, Mapping
 import hashlib
 import inspect
+from itertools import pairwise
 import logging
 import math
 import re
@@ -1304,7 +1305,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "def real(*values):",
             "    return all(v.is_real is True and v.is_finite is True for v in values)",
         ]
-        if interval or eval_at or spec.get("domain_terms"):
+        if interval or spec.get("domain_terms"):
             # Terms come only from the expression whitelist, before cancellation.
             terms = ", ".join(f"({code}, {rule!r})" for code, rule in spec.get("domain_terms", ()))
             lines.append(f"domain_terms = [{terms}]")
@@ -1333,25 +1334,20 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             )
         else:
             lines.append(f"raw_crit = sp.solve(sp.Eq(d1, 0), {var})")
-            if spec.get("domain_terms"):
-                # A root of the simplified derivative can be a hole in the
-                # original expression, even when its simplified value is real.
-                lines.extend(
-                    [
-                        "for term, rule in domain_terms:",
-                        f"    tested = [(r, term.subs({var}, r)) for r in raw_crit]",
-                        "    raw_crit = [r for r, v in tested if real(v) and (rule != 'nonzero' or v.is_zero is False)]",
-                    ]
-                )
-        if any(rule == "interior" for _, rule in spec.get("domain_terms", ())):
-            # A closed domain may include its boundary for a value, but that
-            # does not make a two-sided derivative at the boundary valid.
+        if spec.get("domain_terms"):
+            # Both tangents and stationary points require an interior point of
+            # the original domain. Share the check inside the bounded script.
             lines.extend(
                 [
-                    "for term, rule in domain_terms:",
-                    "    if raw_crit and rule == 'interior':",
-                    f"        interior = sp.calculus.util.continuous_domain(term, {var}, sp.S.Reals).interior",
-                    "        raw_crit = [r for r in raw_crit if r in interior]",
+                    "def interior_point(u):",
+                    "    for term, rule in domain_terms:",
+                    f"        value = term.subs({var}, u)",
+                    "        if not real(value) or (rule == 'nonzero' and value.is_zero is not False):",
+                    "            return False",
+                    f"        if rule == 'interior' and u not in sp.calculus.util.continuous_domain(term, {var}, sp.S.Reals).interior:",
+                    "            return False",
+                    "    return True",
+                    "raw_crit = [r for r in raw_crit if interior_point(r)]",
                 ]
             )
         lines.extend(
@@ -1418,39 +1414,99 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     f"pt_x = {eval_at}",
                     f"pt_y = sp.simplify(expr.subs({var}, pt_x))",
                     f"pt_slope = sp.simplify(d1.subs({var}, pt_x))",
-                    "pt_ok = real(pt_x, pt_y, pt_slope)",
-                    "for term, rule in domain_terms:",
-                    f"    val = term.subs({var}, pt_x)",
-                    "    pt_ok = pt_ok and real(val)",
-                    "    if rule == 'nonzero':",
-                    "        pt_ok = pt_ok and val.is_zero is False",
-                    "    if pt_ok and rule == 'interior':",
-                    f"        pt_ok = pt_x in sp.calculus.util.continuous_domain(term, {var}, sp.S.Reals).interior",
+                    "pt_ok = real(pt_x, pt_y, pt_slope)"
+                    + (" and interior_point(pt_x)" if spec.get("domain_terms") else ""),
                     "if pt_ok and not polynomial:",
                     "    h = sp.Symbol('h', positive=True)",
-                    f"    left = sp.limit((pt_y - expr.subs({var}, pt_x - h))/h, h, 0)",
-                    f"    right = sp.limit((expr.subs({var}, pt_x + h) - pt_y)/h, h, 0)",
-                    "    pt_ok = sp.simplify(left - pt_slope) == 0 and sp.simplify(right - pt_slope) == 0",
+                    "    for delta in (-h, h):",
+                    f"        quotient = (expr.subs({var}, pt_x + delta) - pt_y)/delta",
+                    "        pt_ok = pt_ok and sp.simplify(sp.limit(quotient, h, 0) - pt_slope) == 0",
                     "eval_point = {'x': str(pt_x), 'y': str(pt_y), 'slope': str(pt_slope)} if pt_ok else None",
                 ]
             )
         else:
             lines.append("eval_point = None")
 
+        # The closed-interval path has already checked continuity. Otherwise
+        # intersect the plotting window with the original domain before sampling.
+        restrict_plot = not interval and bool(spec.get("domain_terms"))
+        if restrict_plot:
+            has_tan = any("sp.tan(" in code for code, _ in spec["domain_terms"])
+            lines.extend(
+                [
+                    # Keep exact window bounds through the symbolic intersections.
+                    "window = sp.Interval(sp.Rational(str(x_min)), sp.Rational(str(x_max)))",
+                    *(
+                        [
+                            # The full set of poles can be expensive to enumerate.
+                            # For more branches than samples can represent, test
+                            # the domain on one period and omit the polyline.
+                            f"periods = [sp.calculus.util.periodicity(wave, {var}) for term, rule in domain_terms for wave in term.atoms(sp.tan)]",
+                            "dense_periods = [p for p in periods if p and 12*p < window.measure]",
+                            "if dense_periods:",
+                            "    window = sp.Interval(0, min(dense_periods))",
+                        ]
+                        if has_tan
+                        else []
+                    ),
+                    "visible = window",
+                    "for term, rule in domain_terms:",
+                    "    part = 1/term if rule == 'nonzero' else term",
+                    f"    domain = sp.calculus.util.continuous_domain(part, {var}, window)",
+                    "    visible = domain if visible == window else visible.intersect(domain)",
+                    "parts = visible.args if visible.is_Union else (visible,)",
+                    *(["if dense_periods:", "    parts = ()"] if has_tan else []),
+                    "intervals = sorted([p for p in parts if p.is_Interval], key=lambda p: p.start)",
+                    "curve_pts, breaks = [], []",
+                    "for part in intervals:",
+                    # Share the existing 25-point budget across all branches.
+                    # A single sample on each side of a pole cannot form a line.
+                    "    count = 25 // len(intervals)",
+                    "    if count < 2:",
+                    "        break",
+                    "    left, right = float(part.start), float(part.end)",
+                    "    offset = int(bool(part.left_open))",
+                    "    steps = count - 1 + offset + int(bool(part.right_open))",
+                    "    segment = []",
+                    "    for idx in range(offset, offset + count):",
+                    "        xv = right if idx == steps else left + (right - left) * idx / steps",
+                    "        if (part.left_open and xv <= left) or (part.right_open and xv >= right) or (segment and xv <= segment[-1][0]):",
+                    "            continue",
+                ]
+            )
+        else:
+            lines.extend(
+                [
+                    "span = x_max - x_min",
+                    "steps = 24",
+                    "curve_pts = []",
+                    "for idx in range(steps + 1 if span > 0 else 0):",
+                    "    xv = x_max if idx == steps else x_min + span * idx / steps",
+                ]
+            )
+        indent = "        " if restrict_plot else "    "
+        target = "segment" if restrict_plot else "curve_pts"
+        lines.extend(
+            indent + line
+            for line in [
+                f"yv_raw = sp.N(expr.subs({var}, sp.Float(xv)))",
+                "if yv_raw.is_real is True:",
+                "    yv = float(yv_raw)",
+                "    if abs(yv) < 1e6:",
+                f"        {target}.append([xv, yv])",
+            ]
+        )
+        if restrict_plot:
+            lines.extend(
+                [
+                    "    if len(segment) > 1:",
+                    "        if curve_pts:",
+                    "            breaks.append(len(curve_pts))",
+                    "        curve_pts.extend(segment)",
+                ]
+            )
         lines.extend(
             [
-                "span = x_max - x_min",
-                "steps = 24",
-                "curve_pts = []",
-                "for idx in range(steps + 1 if span > 0 else 0):",
-                "    xv = x_max if idx == steps else x_min + span * idx / steps",
-                f"    yv_raw = sp.N(expr.subs({var}, sp.Float(xv)))",
-                "    if yv_raw.is_real is True:",
-                "        yv = float(yv_raw)",
-                "        if abs(yv) < 1e6:",
-                "            curve_pts.append([xv, yv])"
-                if interval
-                else "            curve_pts.append([round(xv, 4), round(yv, 4)])",
                 "out = {",
                 "    'domain': 'calculus',",
                 f"    'variable': {var!r},",
@@ -1467,6 +1523,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                 "    'global_min': global_min,",
                 "    'eval_point': eval_point,",
                 "    'curve_points': curve_pts,",
+                *(["    'curve_breaks': breaks,"] if restrict_plot else []),
                 "    'x_range': [x_min, x_max],}",
                 f"print({_FACT_PREFIX!r} + repr(out))",
             ]
@@ -2498,17 +2555,20 @@ def _build_sympy_micro_chart(
                 else "SymPy 核验函数图像与关键极值点"
             )
             var = str(cv.get("variable") or "x")
+            # A single polyline would bridge a removable hole or asymptote.
+            cuts = [0, *cv.get("curve_breaks", []), len(pts)]
             spec = FunctionMicroElementSpec(
                 title_zh=title,
                 x_range=[float(x_range[0]), float(x_range[1])],
                 y_range=[round(y_lo, 3), round(y_hi, 3)],
                 curves=[
                     FunctionCurveItem(
-                        id="f_curve",
-                        label=f"f({var}) = {cv.get('expression', '')}",
-                        points=pts,
+                        id="f_curve" if not start else f"f_curve_{start}",
+                        label=f"f({var}) = {cv.get('expression', '')}" if end == len(pts) else "",
+                        points=pts[start:end],
                         tone="focal",
                     )
+                    for start, end in pairwise(cuts)
                 ],
                 shaded_area=shaded,
                 annotations=annots,

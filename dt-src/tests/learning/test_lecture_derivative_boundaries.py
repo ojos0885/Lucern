@@ -391,3 +391,92 @@ async def test_stationary_point_classification_uses_exact_signs_and_multiplicity
                 continue
             left, right = ("<", ">") if point["nature"] == "local_min" else (">", "<")
             assert rf"f'(x) {left} 0 \to f'(x) {right} 0" in board
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("expr", "holes"),
+    [
+        ("x^3/x", [0.0]),
+        ("1/x", [0.0]),
+        ("1/(x-0.37)", [0.37]),
+        ("1/(x-2.95)", [2.95]),
+        ("1/(x+2.95)", [-2.95]),
+        ("1/((x-0.32)*(x-0.35))", [0.32, 0.35]),
+        ("(x^2-1)^3/(x^2-1)", [-1.0, 1.0]),
+        ("1/(1/x)", [0.0]),
+        (r"\tan x", [-1.5707963267948966, 1.5707963267948966]),
+        ("1/(x^2-2)", [-(2**0.5), 2**0.5]),
+    ],
+)
+async def test_verified_plot_separates_holes_even_between_sampled_abscissas(expr, holes):
+    req = lecture.CustomLectureRequest(question_text=f"求函数 $f(x)={expr}$ 的导数。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    chart = lecture._build_sympy_micro_chart(facts, "zh", frame_id="a")
+    assert chart
+    curves = chart.normalized_spec.curves
+    assert len(curves) == len(holes) + 1
+    assert len({c.id for c in curves}) == len(curves)
+    assert sum(bool(c.label) for c in curves) == 1
+    assert [p for c in curves for p in c.points] == facts.computed_values["curve_points"]
+    assert sum(len(c.points) for c in curves) <= 25
+    for curve in curves:
+        xs = [p[0] for p in curve.points]
+        assert xs == sorted(set(xs))
+        assert len(xs) >= 2
+        assert all(h < xs[0] or h > xs[-1] for h in holes)
+    for left, hole, right in zip(curves[:-1], holes, curves[1:], strict=True):
+        assert left.points[-1][0] < hole < right.points[0][0]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("expr", "zero_included"),
+    [
+        ("x^2+log(x)-log(x)", False),
+        ("x^2+sqrt(x)-sqrt(x)", True),
+        ("log(x)", False),
+        (r"\sqrt{x}", True),
+    ],
+)
+async def test_plot_respects_uncancelled_log_and_root_domains(expr, zero_included):
+    req = lecture.CustomLectureRequest(question_text=f"求函数 $f(x)={expr}$ 的导数。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    chart = lecture._build_sympy_micro_chart(facts, "zh", frame_id="a")
+    assert len(chart.normalized_spec.curves) == 1
+    points = chart.normalized_spec.curves[0].points
+    assert all(x >= 0 for x, _ in points)
+    assert (points[0][0] == 0) is zero_included
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variable", ["x", "t"])
+async def test_too_many_poles_use_the_formula_instead_of_a_false_polyline(variable):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f({variable})=tan(20*{variable})$ 的导数。"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    chart = lecture._build_sympy_micro_chart(facts, "zh", frame_id="a")
+    assert chart and chart.chart_type == "formula_anatomy_card"
+    assert not facts.computed_values["curve_points"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("interval", ["", "在闭区间 $[3,4]$ 上的最值及"])
+async def test_plot_and_point_checks_share_the_original_domain_in_the_bounded_worker(interval):
+    expr = "x^2+sqrt(x-1)-sqrt(x-1)+log(x)-log(x)+1/(x-2)-1/(x-2)"
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ {interval}在 $x=3$ 处的切线斜率。"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert facts.computed_values["eval_point"] == {"x": "3", "y": "9", "slope": "6"}
+    chart = lecture._build_sympy_micro_chart(facts, "zh", frame_id="a")
+    assert len(chart.normalized_spec.curves) == (1 if interval else 2)
+    for curve in chart.normalized_spec.curves:
+        xs = [p[0] for p in curve.points]
+        assert min(xs) >= 1
+        assert max(xs) < 2 or min(xs) > 2
