@@ -5,6 +5,8 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from deeptutor.services.practice.math_verifier import _MUL_TERM_CAP
+
 from ..base import CalcLevelSpec, CalcProblem
 from ..ugly_filter import UglyNumberFilter, generate_with_filter
 
@@ -263,6 +265,16 @@ class DerivLogPowerGenerator:
                 q = rng.randint(1, 4)
                 r = rng.randint(1, 4)
                 d = rng.randint(2, 5)
+                # The parser bounds work before cancelling denominator factors.
+                # A small derivative can still come from a 5*5*5 term quotient.
+                # Equal numerator bases merge first, giving at most 9*5 terms.
+                for _ in range(p + q - 2):
+                    if a == b or (p + 1) * (q + 1) * (r + 1) <= _MUL_TERM_CAP:
+                        break
+                    if p > q:
+                        p -= 1
+                    else:
+                        q -= 1
                 expr_p = ((x + a) ** p * (x + b) ** q) / ((x + c) ** r)
                 ans = sp.diff(expr_p, x).subs(x, d)
                 # Adding instead of subtracting the denominator's log derivative
