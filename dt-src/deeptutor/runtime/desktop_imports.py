@@ -4,10 +4,8 @@ import _imp
 import atexit
 import hashlib
 from importlib import machinery, util
-import json
 import os
 import sys
-import sysconfig
 import zipimport
 
 
@@ -138,10 +136,12 @@ def _already_enabled(key):
 def _enable_archive(core, basename):
     filename = os.path.join(core, "deeptutor", basename)
     key = os.path.normcase(os.path.abspath(filename))
-    if _already_enabled(key):
+    if _already_enabled(key) or not os.path.isfile(filename):
         return
     pending_stream = None
     try:
+        import json
+
         if os.name == "nt":
             from zipfile import BadZipFile
 
@@ -166,6 +166,8 @@ def _enable_archive(core, basename):
             or not isinstance(index.get("modules"), dict)
         ):
             return
+        import sysconfig
+
         roots = {
             "core": core,
             "stdlib": sysconfig.get_path("stdlib"),
