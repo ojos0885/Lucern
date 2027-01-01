@@ -2048,7 +2048,7 @@ def test_junior_u01_reciprocals_and_order_of_operations():
 
 
 @pytest.mark.parametrize(
-    ("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4)]
+    ("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4), (_H, 4)]
 )
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
@@ -6486,3 +6486,82 @@ def test_pep_a_senior_keeps_statistical_decisions_after_contingency_tables():
     assert "计费" in positions["h_math.u02.t10.s3"][2]
     assert not _later_prerequisites(_H, positions)
     _check_prerequisite_labels(_H, positions)
+
+
+def test_senior_u04_triangle_and_wheel_models_keep_their_constraints():
+    from fractions import Fraction
+    from math import cos, isclose, pi
+
+    seen = Counter()
+    signs = set()
+    tide_hours = set()
+    heights = set()
+    for item in _unit_questions(_H, 4, "t10.s1", "t11.s1", "t11.s2", "t11.s3"):
+        st = item["stem_zh"]
+        ns = list(map(int, re.findall(r"\d+", st)))
+        answer = Fraction(item["final_answer"])
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if ".boss09" in item["problem_id"]:
+            lo, hi, hour, t = ns
+            a, b, c = item["steps"]
+            radius = Fraction(hi - lo, 2)
+            assert radius > 0 and Fraction(a["options"][a["expected_answer"]]) == radius
+            assert int(b["options"][b["expected_answer"]]) == hour * 2
+            assert isclose(
+                float(answer),
+                float(lo + radius) - float(radius) * cos(pi * t / hour),
+                abs_tol=1e-10,
+            )
+            assert lo <= answer <= hi
+            heights.add((answer - lo) / radius)
+            if "transfer" not in item["problem_id"]:
+                assert radius != hour
+            seen["wheel"] += 1
+        elif item["sub_kc_id"].endswith("t10.s1"):
+            continue
+        elif r"\tan" in st:
+            n = int(re.search(r"=(-?\d+)", st)[1])
+            signs.add(n < 0)
+            c = Fraction(1 - n * n, 1 + n * n)
+            v = Fraction(2 * n, 1 + n * n)
+            num, den = (
+                (v, 1 + c)
+                if r"1+\cos" in st
+                else (1 - c, v)
+                if r"\dfrac{1-\cos" in st
+                else (v, 1 - c)
+            )
+            assert den != 0 and answer * den == num
+            assert "分母" in item["steps"][-1]["action_zh"]
+            seen["division"] += 1
+        elif "三角形" in st:
+            if "直径" in st:
+                assert "不与两端点重合" in st and answer * 4 == ns[0] ** 2
+            elif "限定" in st:
+                assert r"\le30" in st and 4 * answer == ns[0] * ns[1]
+            else:
+                assert r"0<\theta<180" in st and 2 * answer == ns[0] * ns[1]
+            seen["triangle"] += 1
+        elif "潮位" in st:
+            mid, amp, base, t = ns
+            assert "分米" in st
+            assert isclose(float(answer), mid + amp * cos(pi * t / base), abs_tol=1e-10)
+            tide_hours.add(t)
+            seen["tide"] += 1
+        elif "首次" in st:
+            lo, hi, period, goal = ns
+            assert hi + lo == 2 * goal and answer * 4 == period
+            seen["quarter"] += 1
+        else:
+            assert 2 * answer == sum(ns)
+            seen["mid"] += 1
+    assert signs == {True, False} and len(heights) == 5 and len(tide_hours) == 6
+    assert seen == {
+        "wheel": 41,
+        "triangle": 79,
+        "division": 79,
+        "tide": 31,
+        "quarter": 30,
+        "mid": 18,
+    }

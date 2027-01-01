@@ -16318,16 +16318,16 @@
           "w1": "1/2",
           "w2": "-2",
           "w3": "4",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 3,
-          "sc": "若 $\\tan x=3$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "3",
-          "w1": "1/3",
-          "w2": "-3",
-          "w3": "6",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -3,
+          "sc": "若 $\\tan x=-3$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-3",
+          "w1": "-1/3",
+          "w2": "3",
+          "w3": "-6",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
           "val_v": 4,
@@ -16336,16 +16336,16 @@
           "w1": "1/4",
           "w2": "-4",
           "w3": "8",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 5,
-          "sc": "若 $\\tan x=5$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "5",
-          "w1": "1/5",
-          "w2": "-5",
-          "w3": "10",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -5,
+          "sc": "若 $\\tan x=-5$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-5",
+          "w1": "-1/5",
+          "w2": "5",
+          "w3": "-10",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
           "val_v": 6,
@@ -16354,16 +16354,16 @@
           "w1": "1/6",
           "w2": "-6",
           "w3": "12",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 7,
-          "sc": "若 $\\tan x=7$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "7",
-          "w1": "1/7",
-          "w2": "-7",
-          "w3": "14",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -7,
+          "sc": "若 $\\tan x=-7$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-7",
+          "w1": "-1/7",
+          "w2": "7",
+          "w3": "-14",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
           "val_v": 8,
@@ -16372,16 +16372,16 @@
           "w1": "1/8",
           "w2": "-8",
           "w3": "16",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 9,
-          "sc": "若 $\\tan x=9$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "9",
-          "w1": "1/9",
-          "w2": "-9",
-          "w3": "18",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -9,
+          "sc": "若 $\\tan x=-9$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-9",
+          "w1": "-1/9",
+          "w2": "9",
+          "w3": "-18",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
           "val_v": 10,
@@ -16390,16 +16390,16 @@
           "w1": "1/10",
           "w2": "-10",
           "w3": "20",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 11,
-          "sc": "若 $\\tan x=11$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "11",
-          "w1": "1/11",
-          "w2": "-11",
-          "w3": "22",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -11,
+          "sc": "若 $\\tan x=-11$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-11",
+          "w1": "-1/11",
+          "w2": "11",
+          "w3": "-22",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
           "val_v": 12,
@@ -16408,16 +16408,16 @@
           "w1": "1/12",
           "w2": "-12",
           "w3": "24",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 13,
-          "sc": "若 $\\tan x=13$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "13",
-          "w1": "1/13",
-          "w2": "-13",
-          "w3": "26",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -13,
+          "sc": "若 $\\tan x=-13$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-13",
+          "w1": "-1/13",
+          "w2": "13",
+          "w3": "-26",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
           "val_v": 14,
@@ -16426,16 +16426,16 @@
           "w1": "1/14",
           "w2": "-14",
           "w3": "28",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 15,
-          "sc": "若 $\\tan x=15$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "15",
-          "w1": "1/15",
-          "w2": "-15",
-          "w3": "30",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -15,
+          "sc": "若 $\\tan x=-15$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-15",
+          "w1": "-1/15",
+          "w2": "15",
+          "w3": "-30",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
           "val_v": 16,
@@ -16444,16 +16444,16 @@
           "w1": "1/16",
           "w2": "-16",
           "w3": "32",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         },
         {
-          "val_v": 17,
-          "sc": "若 $\\tan x=17$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
-          "ok": "17",
-          "w1": "1/17",
-          "w2": "-17",
-          "w3": "34",
-          "reason": "正切为非零实数，正弦和余弦都非零。分式化为 $2\\sin^2x/(2\\sin x\\cos x)$。"
+          "val_v": -17,
+          "sc": "若 $\\tan x=-17$，计算 $\\dfrac{1-\\cos 2x}{\\sin 2x}$。",
+          "ok": "-17",
+          "w1": "-1/17",
+          "w2": "17",
+          "w3": "-34",
+          "reason": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $\\sin 2x=2\\sin x\\cos x\\ne0$，分子为 $2\\sin^2x$，约去 $2\\sin x$ 后为 $\\tan x$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -16463,46 +16463,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t11.s1",
-          "prompt_zh": "化简分母含 $1-\\cos2x$ 的分式，至少要排除哪些角？",
-          "action_zh": "$x=k\\pi,\\ k\\in\\mathbb Z$。",
-          "why_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
+          "prompt_zh": "若 $\\tan x$ 有定义且不为零，$\\sin x$ 和 $\\cos x$ 中有多少个为零？",
+          "action_zh": "0。",
+          "why_zh": "正切是正弦除以余弦，分母不为零，商又不为零，因此分子也不能为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "仅 $x=0$",
-            "B": "$x=k\\pi,\\ k\\in\\mathbb Z$",
-            "C": "$x=\\pi/2+k\\pi,\\ k\\in\\mathbb Z$"
+            "A": "1",
+            "B": "0",
+            "C": "2"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_double_angle_err",
-            "C": "hm_trig_aux_angle_err"
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$x=0$ 时 $1-\\cos2x=0$，含它作分母的原式无意义。",
-              "text_zh": "$x=0$ 时 $1-\\cos2x=0$，含它作分母的原式无意义。"
+              "prompt_zh": "从商有定义和商不为零分别能推出什么？",
+              "text_zh": "从商有定义和商不为零分别能推出什么？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "分式约分后可以把原来的分母零点也作为解吗？",
-              "text_zh": "分式约分后可以把原来的分母零点也作为解吗？",
+              "prompt_zh": "$1-\\cos 2x$ 恒等于什么？",
+              "text_zh": "$1-\\cos 2x$ 恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$2\\sin^2 x$",
+                "$2\\cos^2 x$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$2\\sin^2 x$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$x=k\\pi,\\ k\\in\\mathbb Z$。先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
-              "text_zh": "$x=k\\pi,\\ k\\in\\mathbb Z$。先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。"
+              "prompt_zh": "0。正切是正弦除以余弦，分母不为零，商又不为零，因此分子也不能为零。",
+              "text_zh": "0。正切是正弦除以余弦，分母不为零，商又不为零，因此分子也不能为零。"
             }
           ]
         },
@@ -16512,35 +16512,35 @@
           "kc_id": "h_math.u04.t11.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
+          "why_zh": "先说明原分母及要约去的因子都不为零，再用二倍角公式把式子化为正切或它的倒数。",
           "answer_type": "numeric",
           "checker": "check_trig_identity_simplify",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_trig_double_angle_err",
-            "{w2}": "hm_trig_aux_angle_err",
-            "{w3}": "hm_trig_quadrant_sign"
+            "{w1}": "converse_confusion",
+            "{w2}": "sign_inversion",
+            "{w3}": "hm_trig_double_angle_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
-              "text_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。"
+              "prompt_zh": "正切的存在和取值分别说明了什么？写出要约去的因子。",
+              "text_zh": "正切的存在和取值分别说明了什么？写出要约去的因子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "化简分母含 $1-\\cos2x$ 的分式，至少要排除哪些角？",
-              "text_zh": "化简分母含 $1-\\cos2x$ 的分式，至少要排除哪些角？",
+              "prompt_zh": "若 $\\tan x$ 有定义且不为零，$\\sin x$ 和 $\\cos x$ 中有多少个为零？",
+              "text_zh": "若 $\\tan x$ 有定义且不为零，$\\sin x$ 和 $\\cos x$ 中有多少个为零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仅 $x=0$",
-                "$x=k\\pi,\\ k\\in\\mathbb Z$",
-                "$x=\\pi/2+k\\pi,\\ k\\in\\mathbb Z$"
+                "1",
+                "0",
+                "2"
               ],
-              "sub_expected": "$x=k\\pi,\\ k\\in\\mathbb Z$",
+              "sub_expected": "0",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -16558,13 +16558,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_aux_angle_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_trig_double_angle_err"
         },
         {
           "is_correct": true,
@@ -16576,13 +16576,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
+          "point_zh": "先说明原分母及要约去的因子都不为零，再用二倍角公式把式子化为正切或它的倒数。",
           "required": true
         },
         {
@@ -16592,7 +16592,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$x=0$ 时 $1-\\cos2x=0$，含它作分母的原式无意义。",
+          "point_zh": "正切的存在和取值分别说明了什么？写出要约去的因子。",
           "required": false
         }
       ],
@@ -16613,22 +16613,22 @@
         "stem_zh": "若 $\\tan x=2$，求 $\\dfrac{\\sin 2x}{1-\\cos 2x}$。",
         "expected_answer": "1/2",
         "final_answer": "1/2",
-        "action_zh": "用二倍角化简后分子分母约去非零因子 $2\\sin x$，得到正切的倒数。",
-        "why_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
+        "action_zh": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $1-\\cos 2x=2\\sin^2x>0$，分子为 $2\\sin x\\cos x$，约去 $2\\sin x$ 后为正切的倒数。",
+        "why_zh": "先说明原分母及要约去的因子都不为零，再用二倍角公式把式子化为正切或它的倒数。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t11.s1",
-            "prompt_zh": "分式约分后可以把原来的分母零点也作为解吗？",
-            "action_zh": "否。先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
-            "why_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
+            "prompt_zh": "$1-\\cos 2x$ 恒等于什么？",
+            "action_zh": "$2\\sin^2 x$。",
+            "why_zh": "从二倍角余弦公式中把正弦平方项移到等号一边。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$2\\sin^2 x$",
+              "B": "$2\\cos^2 x$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -16638,28 +16638,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$x=0$ 时 $1-\\cos2x=0$，含它作分母的原式无意义",
-                "text_zh": "$x=0$ 时 $1-\\cos2x=0$，含它作分母的原式无意义"
+                "prompt_zh": "代入零角先作检验。",
+                "text_zh": "代入零角先作检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "化简分母含 $1-\\cos2x$ 的分式，至少要排除哪些角？",
-                "text_zh": "化简分母含 $1-\\cos2x$ 的分式，至少要排除哪些角？",
+                "prompt_zh": "若 $\\tan x$ 有定义且不为零，$\\sin x$ 和 $\\cos x$ 中有多少个为零？",
+                "text_zh": "若 $\\tan x$ 有定义且不为零，$\\sin x$ 和 $\\cos x$ 中有多少个为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x=\\pi/2+k\\pi,\\ k\\in\\mathbb Z$",
-                  "$x=k\\pi,\\ k\\in\\mathbb Z$",
-                  "仅 $x=0$"
+                  "1",
+                  "0",
+                  "2"
                 ],
-                "sub_expected": "$x=k\\pi,\\ k\\in\\mathbb Z$",
+                "sub_expected": "0",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
-                "text_zh": "否。先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。"
+                "prompt_zh": "$2\\sin^2 x$。从二倍角余弦公式中把正弦平方项移到等号一边。",
+                "text_zh": "$2\\sin^2 x$。从二倍角余弦公式中把正弦平方项移到等号一边。"
               }
             ]
           },
@@ -16668,42 +16668,42 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t11.s1",
             "prompt_zh": "若 $\\tan x=2$，求 $\\dfrac{\\sin 2x}{1-\\cos 2x}$。",
-            "action_zh": "用二倍角化简后分子分母约去非零因子 $2\\sin x$，得到正切的倒数。",
-            "why_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
+            "action_zh": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $1-\\cos 2x=2\\sin^2x>0$，分子为 $2\\sin x\\cos x$，约去 $2\\sin x$ 后为正切的倒数。",
+            "why_zh": "先说明原分母及要约去的因子都不为零，再用二倍角公式把式子化为正切或它的倒数。",
             "answer_type": "numeric",
             "checker": "check_trig_identity_simplify",
             "options": [],
             "expected_answer": "1/2",
             "distractor_misconceptions": {
-              "2": "hm_trig_double_angle_err",
-              "-1/2": "hm_trig_aux_angle_err",
-              "4": "hm_trig_quadrant_sign"
+              "2": "converse_confusion",
+              "-1/2": "sign_inversion",
+              "1": "hm_trig_double_angle_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
-                "text_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。"
+                "prompt_zh": "正切的存在和取值分别说明了什么？写出要约去的因子。",
+                "text_zh": "正切的存在和取值分别说明了什么？写出要约去的因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分式约分后可以把原来的分母零点也作为解吗？",
-                "text_zh": "分式约分后可以把原来的分母零点也作为解吗？",
+                "prompt_zh": "$1-\\cos 2x$ 恒等于什么？",
+                "text_zh": "$1-\\cos 2x$ 恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$2\\sin^2 x$",
+                  "$2\\cos^2 x$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$2\\sin^2 x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用二倍角化简后分子分母约去非零因子 $2\\sin x$，得到正切的倒数。因此，答案为$1/2$。",
-                "text_zh": "用二倍角化简后分子分母约去非零因子 $2\\sin x$，得到正切的倒数。因此，答案为$1/2$。"
+                "prompt_zh": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $1-\\cos 2x=2\\sin^2x>0$，分子为 $2\\sin x\\cos x$，约去 $2\\sin x$ 后为正切的倒数。因此，答案为$1/2$。",
+                "text_zh": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $1-\\cos 2x=2\\sin^2x>0$，分子为 $2\\sin x\\cos x$，约去 $2\\sin x$ 后为正切的倒数。因此，答案为$1/2$。"
               }
             ]
           }
@@ -16711,17 +16711,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先按原分母判定可取范围，再用倍角公式把各项转成同一角的乘积。",
+            "point_zh": "先说明原分母及要约去的因子都不为零，再用二倍角公式把式子化为正切或它的倒数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "用二倍角化简后分子分母约去非零因子 $2\\sin x$，得到正切的倒数。",
+            "point_zh": "正切存在且不为零，故 $\\sin x,\\cos x$ 都不为零。分母 $1-\\cos 2x=2\\sin^2x>0$，分子为 $2\\sin x\\cos x$，约去 $2\\sin x$ 后为正切的倒数。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x=0$ 时 $1-\\cos2x=0$，含它作分母的原式无意义。",
+            "point_zh": "正切的存在和取值分别说明了什么？写出要约去的因子。",
             "required": false
           }
         ],
@@ -16751,162 +16751,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "两边长分别为 $4$ 和 $3$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $4$ 和 $3$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "6",
           "w1": "12",
           "w2": "3",
-          "w3": "5",
-          "reason": "面积为 $6\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $4\\times3\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "两边长分别为 $6$ 和 $4$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $6$ 和 $4$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "12",
           "w1": "24",
           "w2": "6",
-          "w3": "7",
-          "reason": "面积为 $12\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $6\\times4\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "两边长分别为 $8$ 和 $5$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $8$ 和 $5$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "20",
           "w1": "40",
           "w2": "10",
-          "w3": "9",
-          "reason": "面积为 $20\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $8\\times5\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "两边长分别为 $10$ 和 $6$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $10$ 和 $6$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "30",
           "w1": "60",
           "w2": "15",
-          "w3": "11",
-          "reason": "面积为 $30\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $10\\times6\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "两边长分别为 $12$ 和 $7$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $12$ 和 $7$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "42",
           "w1": "84",
           "w2": "21",
-          "w3": "13",
-          "reason": "面积为 $42\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $12\\times7\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "两边长分别为 $14$ 和 $8$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $14$ 和 $8$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "56",
           "w1": "112",
           "w2": "28",
-          "w3": "15",
-          "reason": "面积为 $56\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $14\\times8\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "两边长分别为 $16$ 和 $9$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $16$ 和 $9$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "72",
           "w1": "144",
           "w2": "36",
-          "w3": "17",
-          "reason": "面积为 $72\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $16\\times9\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "两边长分别为 $18$ 和 $10$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $18$ 和 $10$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "90",
           "w1": "180",
           "w2": "45",
-          "w3": "19",
-          "reason": "面积为 $90\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $18\\times10\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "两边长分别为 $20$ 和 $11$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $20$ 和 $11$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "110",
           "w1": "220",
           "w2": "55",
-          "w3": "21",
-          "reason": "面积为 $110\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $20\\times11\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "两边长分别为 $22$ 和 $12$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $22$ 和 $12$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "132",
           "w1": "264",
           "w2": "66",
-          "w3": "23",
-          "reason": "面积为 $132\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $22\\times12\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "两边长分别为 $24$ 和 $13$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $24$ 和 $13$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "156",
           "w1": "312",
           "w2": "78",
-          "w3": "25",
-          "reason": "面积为 $156\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $24\\times13\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "两边长分别为 $26$ 和 $14$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $26$ 和 $14$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "182",
           "w1": "364",
           "w2": "91",
-          "w3": "27",
-          "reason": "面积为 $182\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $26\\times14\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "两边长分别为 $4$ 和 $4$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $4$ 和 $4$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "8",
           "w1": "16",
           "w2": "4",
-          "w3": "6",
-          "reason": "面积为 $8\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $4\\times4\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "两边长分别为 $6$ 和 $5$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $6$ 和 $5$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "15",
           "w1": "30",
           "w2": "15/2",
-          "w3": "8",
-          "reason": "面积为 $15\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $6\\times5\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "两边长分别为 $8$ 和 $6$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $8$ 和 $6$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "24",
           "w1": "48",
           "w2": "12",
-          "w3": "10",
-          "reason": "面积为 $24\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $8\\times6\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "两边长分别为 $10$ 和 $7$ 的三角形，夹角可以变化。求最大面积。",
+          "sc": "三角形两边长分别为 $10$ 和 $7$，夹角 $\\theta$ 可以在 $0<\\theta<180^\\circ$ 内变化。求最大面积。",
           "ok": "35",
           "w1": "70",
           "w2": "35/2",
-          "w3": "12",
-          "reason": "面积为 $35\\sin C$，夹角 $90^\\circ$ 可以取到，正弦最大为一。"
+          "w3": "0",
+          "reason": "面积等于 $10\\times7\\times\\sin\\theta/2$。夹角可取 $90^\\circ$，正弦最大值为一，三角形此时不退化。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -16916,46 +16916,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t11.s2",
-          "prompt_zh": "固定三角形两条边，把它们的夹角作为变量，应使用哪条面积表达式？",
-          "action_zh": "$ab\\sin C/2$。",
-          "why_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
+          "prompt_zh": "已知三角形的底为 $a$，对应高为 $h$，面积是多少？",
+          "action_zh": "$ah/2$。",
+          "why_zh": "同底等高的两个全等三角形能拼成一个平行四边形。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$ab\\cos C/2$",
-            "B": "$ab\\sin C/2$",
-            "C": "$ab\\sin C$"
+            "A": "$ah$",
+            "B": "$ah/2$",
+            "C": "$2ah$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_aux_angle_err",
-            "C": "domain_boundary_omitted"
+            "A": "formula_misapplied",
+            "C": "hm_trig_double_angle_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "夹角只能在 $[30^\\circ,60^\\circ]$ 内取值时，最大正弦是 $\\sqrt3/2$。",
-              "text_zh": "夹角只能在 $[30^\\circ,60^\\circ]$ 内取值时，最大正弦是 $\\sqrt3/2$。"
+              "prompt_zh": "拼成平行四边形后，面积是原三角形的几倍？",
+              "text_zh": "拼成平行四边形后，面积是原三角形的几倍？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若夹角被限制为小于 $30^\\circ$，还要重新考虑正弦能否达到一吗？",
-              "text_zh": "若夹角被限制为小于 $30^\\circ$，还要重新考虑正弦能否达到一吗？",
+              "prompt_zh": "固定两边长，若允许夹角取直角，面积何时最大？",
+              "text_zh": "固定两边长，若允许夹角取直角，面积何时最大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "平角时",
+                "直角时"
               ],
-              "sub_expected": "是",
+              "sub_expected": "直角时",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$ab\\sin C/2$。由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
-              "text_zh": "$ab\\sin C/2$。由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。"
+              "prompt_zh": "$ah/2$。同底等高的两个全等三角形能拼成一个平行四边形。",
+              "text_zh": "$ah/2$。同底等高的两个全等三角形能拼成一个平行四边形。"
             }
           ]
         },
@@ -16965,35 +16965,35 @@
           "kc_id": "h_math.u04.t11.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
+          "why_zh": "选一条边作底，在给定范围内寻找最大高度，还要指出哪种位置能达到它。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_trig_aux_angle_err",
-            "{w2}": "domain_boundary_omitted",
-            "{w3}": "hm_radian_deg_mix_formula"
+            "{w1}": "formula_misapplied",
+            "{w2}": "hm_trig_double_angle_err",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
-              "text_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。"
+              "prompt_zh": "图形会不会退化？给定限制允许这个最高点吗？",
+              "text_zh": "图形会不会退化？给定限制允许这个最高点吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "固定三角形两条边，把它们的夹角作为变量，应使用哪条面积表达式？",
-              "text_zh": "固定三角形两条边，把它们的夹角作为变量，应使用哪条面积表达式？",
+              "prompt_zh": "已知三角形的底为 $a$，对应高为 $h$，面积是多少？",
+              "text_zh": "已知三角形的底为 $a$，对应高为 $h$，面积是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$ab\\cos C/2$",
-                "$ab\\sin C/2$",
-                "$ab\\sin C$"
+                "$ah$",
+                "$ah/2$",
+                "$2ah$"
               ],
-              "sub_expected": "$ab\\sin C/2$",
+              "sub_expected": "$ah/2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -17011,13 +17011,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_trig_double_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_aux_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -17029,13 +17029,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
+          "point_zh": "选一条边作底，在给定范围内寻找最大高度，还要指出哪种位置能达到它。",
           "required": true
         },
         {
@@ -17045,7 +17045,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "夹角只能在 $[30^\\circ,60^\\circ]$ 内取值时，最大正弦是 $\\sqrt3/2$。",
+          "point_zh": "图形会不会退化？给定限制允许这个最高点吗？",
           "required": false
         }
       ],
@@ -17063,56 +17063,56 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "圆内接三角形以直径 $4$ 为底，第三点在上半圆弧上移动。求面积的最大值。",
+        "stem_zh": "以水平直径 $AB$ 为底，$AB=4$。点 $P$ 在上半圆弧上移动且不与两端点重合。求三角形 $ABP$ 面积的最大值。",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "高不超过半径 $2$，取上半圆弧中点时达到半径。",
-        "why_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
+        "action_zh": "高为 $P$ 到直径所在直线的距离，至多为半径 $2$。在上半圆弧中点能取等号，此时面积为 $4\\times2/2$。",
+        "why_zh": "选一条边作底，在给定范围内寻找最大高度，还要指出哪种位置能达到它。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t11.s2",
-            "prompt_zh": "若夹角被限制为小于 $30^\\circ$，还要重新考虑正弦能否达到一吗？",
-            "action_zh": "是。由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
-            "why_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
+            "prompt_zh": "固定两边长，若允许夹角取直角，面积何时最大？",
+            "action_zh": "直角时。",
+            "why_zh": "固定底和邻边长时，邻边垂直于底，高才能等于邻边长。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "平角时",
+              "B": "直角时"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_trig_aux_angle_err"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "夹角只能在 $[30^\\circ,60^\\circ]$ 内取值时，最大正弦是 $\\sqrt3/2$",
-                "text_zh": "夹角只能在 $[30^\\circ,60^\\circ]$ 内取值时，最大正弦是 $\\sqrt3/2$"
+                "prompt_zh": "夹角是平角时还能构成三角形吗？",
+                "text_zh": "夹角是平角时还能构成三角形吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固定三角形两条边，把它们的夹角作为变量，应使用哪条面积表达式？",
-                "text_zh": "固定三角形两条边，把它们的夹角作为变量，应使用哪条面积表达式？",
+                "prompt_zh": "已知三角形的底为 $a$，对应高为 $h$，面积是多少？",
+                "text_zh": "已知三角形的底为 $a$，对应高为 $h$，面积是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$ab\\sin C$",
-                  "$ab\\cos C/2$",
-                  "$ab\\sin C/2$"
+                  "$ah$",
+                  "$ah/2$",
+                  "$2ah$"
                 ],
-                "sub_expected": "$ab\\sin C/2$",
+                "sub_expected": "$ah/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
-                "text_zh": "是。由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。"
+                "prompt_zh": "直角时。固定底和邻边长时，邻边垂直于底，高才能等于邻边长。",
+                "text_zh": "直角时。固定底和邻边长时，邻边垂直于底，高才能等于邻边长。"
               }
             ]
           },
@@ -17120,43 +17120,43 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u04.t11.s2",
-            "prompt_zh": "圆内接三角形以直径 $4$ 为底，第三点在上半圆弧上移动。求面积的最大值。",
-            "action_zh": "高不超过半径 $2$，取上半圆弧中点时达到半径。",
-            "why_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
+            "prompt_zh": "以水平直径 $AB$ 为底，$AB=4$。点 $P$ 在上半圆弧上移动且不与两端点重合。求三角形 $ABP$ 面积的最大值。",
+            "action_zh": "高为 $P$ 到直径所在直线的距离，至多为半径 $2$。在上半圆弧中点能取等号，此时面积为 $4\\times2/2$。",
+            "why_zh": "选一条边作底，在给定范围内寻找最大高度，还要指出哪种位置能达到它。",
             "answer_type": "numeric",
             "checker": "check_domain_guard",
             "options": [],
             "expected_answer": "4",
             "distractor_misconceptions": {
-              "8": "hm_trig_aux_angle_err",
-              "2": "domain_boundary_omitted",
-              "5": "hm_radian_deg_mix_formula"
+              "8": "formula_misapplied",
+              "16": "domain_boundary_omitted",
+              "2": "hm_trig_double_angle_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
-                "text_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。"
+                "prompt_zh": "图形会不会退化？给定限制允许这个最高点吗？",
+                "text_zh": "图形会不会退化？给定限制允许这个最高点吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若夹角被限制为小于 $30^\\circ$，还要重新考虑正弦能否达到一吗？",
-                "text_zh": "若夹角被限制为小于 $30^\\circ$，还要重新考虑正弦能否达到一吗？",
+                "prompt_zh": "固定两边长，若允许夹角取直角，面积何时最大？",
+                "text_zh": "固定两边长，若允许夹角取直角，面积何时最大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "平角时",
+                  "直角时"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "直角时",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "高不超过半径 $2$，取上半圆弧中点时达到半径。因此，答案为$4$。",
-                "text_zh": "高不超过半径 $2$，取上半圆弧中点时达到半径。因此，答案为$4$。"
+                "prompt_zh": "高为 $P$ 到直径所在直线的距离，至多为半径 $2$。在上半圆弧中点能取等号，此时面积为 $4\\times2/2$。因此，答案为$4$。",
+                "text_zh": "高为 $P$ 到直径所在直线的距离，至多为半径 $2$。在上半圆弧中点能取等号，此时面积为 $4\\times2/2$。因此，答案为$4$。"
               }
             ]
           }
@@ -17164,17 +17164,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "由几何位置确定可行角域，面积上界只有在对应图形能够构成时才是最大值。",
+            "point_zh": "选一条边作底，在给定范围内寻找最大高度，还要指出哪种位置能达到它。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "高不超过半径 $2$，取上半圆弧中点时达到半径。",
+            "point_zh": "高为 $P$ 到直径所在直线的距离，至多为半径 $2$。在上半圆弧中点能取等号，此时面积为 $4\\times2/2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "夹角只能在 $[30^\\circ,60^\\circ]$ 内取值时，最大正弦是 $\\sqrt3/2$。",
+            "point_zh": "图形会不会退化？给定限制允许这个最高点吗？",
             "required": false
           }
         ],
@@ -17209,7 +17209,7 @@
           "w1": "3",
           "w2": "6",
           "w3": "8",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $3$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(8+2)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 3,
@@ -17219,7 +17219,7 @@
           "w1": "4",
           "w2": "8",
           "w3": "11",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $4$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(11+3)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 4,
@@ -17229,7 +17229,7 @@
           "w1": "5",
           "w2": "10",
           "w3": "14",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $5$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(14+4)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 5,
@@ -17239,7 +17239,7 @@
           "w1": "6",
           "w2": "12",
           "w3": "17",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $6$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(17+5)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 6,
@@ -17249,7 +17249,7 @@
           "w1": "7",
           "w2": "14",
           "w3": "20",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $7$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(20+6)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 7,
@@ -17259,7 +17259,7 @@
           "w1": "8",
           "w2": "16",
           "w3": "23",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $8$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(23+7)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 8,
@@ -17269,7 +17269,7 @@
           "w1": "9",
           "w2": "18",
           "w3": "26",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $9$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(26+8)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 9,
@@ -17279,7 +17279,7 @@
           "w1": "10",
           "w2": "20",
           "w3": "29",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $10$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(29+9)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 10,
@@ -17289,7 +17289,7 @@
           "w1": "11",
           "w2": "22",
           "w3": "32",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $11$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(32+10)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 11,
@@ -17299,7 +17299,7 @@
           "w1": "12",
           "w2": "24",
           "w3": "35",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $12$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(35+11)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 12,
@@ -17309,7 +17309,7 @@
           "w1": "13",
           "w2": "26",
           "w3": "38",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $13$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(38+12)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 13,
@@ -17319,7 +17319,7 @@
           "w1": "14",
           "w2": "28",
           "w3": "41",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $14$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(41+13)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 2,
@@ -17329,7 +17329,7 @@
           "w1": "4",
           "w2": "8",
           "w3": "10",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $4$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(10+2)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 3,
@@ -17339,7 +17339,7 @@
           "w1": "5",
           "w2": "10",
           "w3": "13",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $5$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(13+3)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 4,
@@ -17349,7 +17349,7 @@
           "w1": "6",
           "w2": "12",
           "w3": "16",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $6$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(16+4)/2$。半径为高度差的一半。"
         },
         {
           "val_v": 5,
@@ -17359,7 +17359,7 @@
           "w1": "7",
           "w2": "14",
           "w3": "19",
-          "reason": "中线在最高和最低高度的正中间，轮的半径为 $7$ 米。"
+          "reason": "中线平分最高点与最低点的高度差，取平均数 $(19+5)/2$。半径为高度差的一半。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -17369,46 +17369,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t11.s3",
-          "prompt_zh": "由简谐模型的最大值和最小值，如何确定它的中线高度？",
-          "action_zh": "取两值的算术平均数。",
-          "why_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
+          "prompt_zh": "一圈里最高点离地十米，最低点离地两米。轮心离地多少米？",
+          "action_zh": "6。",
+          "why_zh": "轮心到最高、最低点距离相等，所以轮心高度取两个高度的平均值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "取两值之差的一半",
-            "B": "取两值的算术平均数",
-            "C": "取两值之和"
+            "A": "4",
+            "B": "6",
+            "C": "8"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_phase_shift_dir",
-            "C": "hm_radian_deg_mix_formula"
+            "A": "hm_func_shift_reflect_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "最高 $9$ 米、最低 $1$ 米时，中线为 $5$ 米，振幅是 $4$ 米。",
-              "text_zh": "最高 $9$ 米、最低 $1$ 米时，中线为 $5$ 米，振幅是 $4$ 米。"
+              "prompt_zh": "从最高点到最低点的竖直距离是几个半径？",
+              "text_zh": "从最高点到最低点的竖直距离是几个半径？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知周期和振幅就能确定零时刻的读数吗？",
-              "text_zh": "已知周期和振幅就能确定零时刻的读数吗？",
+              "prompt_zh": "匀速转动的座舱从最低点到最高点，首次到达要经过几个周期？",
+              "text_zh": "匀速转动的座舱从最低点到最高点，首次到达要经过几个周期？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "1/2",
+                "1/4"
               ],
-              "sub_expected": "否",
+              "sub_expected": "1/2",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "取两值的算术平均数。中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
-              "text_zh": "取两值的算术平均数。中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。"
+              "prompt_zh": "6。轮心到最高、最低点距离相等，所以轮心高度取两个高度的平均值。",
+              "text_zh": "6。轮心到最高、最低点距离相等，所以轮心高度取两个高度的平均值。"
             }
           ]
         },
@@ -17418,7 +17418,7 @@
           "kc_id": "h_math.u04.t11.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
+          "why_zh": "先分清中线和振幅，再按初始位置、周期和经过的时间读出高度。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -17429,36 +17429,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_ineq_endpt_eq_err",
-            "B": "hm_radian_deg_mix_formula",
-            "C": "hm_trig_phase_shift_dir"
+            "A": "hm_trig_aux_angle_err",
+            "B": "formula_misapplied",
+            "C": "hm_func_shift_reflect_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
-              "text_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。"
+              "prompt_zh": "题目给的是高度还是时间？模型中的常数项和三角函数的系数各表示什么？",
+              "text_zh": "题目给的是高度还是时间？模型中的常数项和三角函数的系数各表示什么？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "由简谐模型的最大值和最小值，如何确定它的中线高度？",
-              "text_zh": "由简谐模型的最大值和最小值，如何确定它的中线高度？",
+              "prompt_zh": "一圈里最高点离地十米，最低点离地两米。轮心离地多少米？",
+              "text_zh": "一圈里最高点离地十米，最低点离地两米。轮心离地多少米？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "取两值之差的一半",
-                "取两值的算术平均数",
-                "取两值之和"
+                "4",
+                "6",
+                "8"
               ],
-              "sub_expected": "取两值的算术平均数",
+              "sub_expected": "6",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -17467,17 +17467,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_trig_aux_angle_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_trig_phase_shift_dir"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "key": "D",
@@ -17490,19 +17490,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_trig_aux_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_phase_shift_dir"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "is_correct": true,
@@ -17514,7 +17514,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
+          "point_zh": "先分清中线和振幅，再按初始位置、周期和经过的时间读出高度。",
           "required": true
         },
         {
@@ -17524,7 +17524,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "最高 $9$ 米、最低 $1$ 米时，中线为 $5$ 米，振幅是 $4$ 米。",
+          "point_zh": "题目给的是高度还是时间？模型中的常数项和三角函数的系数各表示什么？",
           "required": false
         }
       ],
@@ -17542,11 +17542,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "某地潮位可用 $h(t)=3+2\\cos(\\pi t/6)$ 描述，$t$ 以小时计。求从零时起第 $6$ 小时的潮位。",
+        "stem_zh": "某地潮位模型为 $h(t)=3+2\\cos(\\pi t/6)$，$t$ 为从零时起经过的小时数，潮位单位为分米。求经过 $6$ 小时的潮位。",
         "expected_answer": "1",
         "final_answer": "1",
-        "action_zh": "六小时相位增加 $\\pi$，读数从最高降至最低。",
-        "why_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
+        "action_zh": "相位为 $6\\pi/6$，余弦为 $-1$。中线高度是 $3$ 分米，加上 $2\\times(-1)$ 分米即得潮位。",
+        "why_zh": "先分清中线和振幅，再按初始位置、周期和经过的时间读出高度。",
         "final_options": [
           {
             "key": "A",
@@ -17556,17 +17556,17 @@
           {
             "key": "B",
             "text": "5",
-            "misconception_code": "hm_trig_phase_shift_dir"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
             "text": "3",
-            "misconception_code": "hm_radian_deg_mix_formula"
+            "misconception_code": "hm_func_shift_reflect_err"
           },
           {
             "key": "D",
-            "text": "0",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "text": "2",
+            "misconception_code": "hm_trig_phase_shift_dir"
           }
         ],
         "steps": [
@@ -17574,45 +17574,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t11.s3",
-            "prompt_zh": "已知周期和振幅就能确定零时刻的读数吗？",
-            "action_zh": "否。中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
-            "why_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
+            "prompt_zh": "匀速转动的座舱从最低点到最高点，首次到达要经过几个周期？",
+            "action_zh": "1/2。",
+            "why_zh": "最低点与最高点在一条直径的两端，从一个到另一个转过半周。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "1/2",
+              "B": "1/4"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_phase_shift_dir"
+              "B": "hm_sym_period_formula_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "最高 $9$ 米、最低 $1$ 米时，中线为 $5$ 米，振幅是 $4$ 米",
-                "text_zh": "最高 $9$ 米、最低 $1$ 米时，中线为 $5$ 米，振幅是 $4$ 米"
+                "prompt_zh": "从最低点出发转过四分之一圈时，与轮心的高度关系如何？",
+                "text_zh": "从最低点出发转过四分之一圈时，与轮心的高度关系如何？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由简谐模型的最大值和最小值，如何确定它的中线高度？",
-                "text_zh": "由简谐模型的最大值和最小值，如何确定它的中线高度？",
+                "prompt_zh": "一圈里最高点离地十米，最低点离地两米。轮心离地多少米？",
+                "text_zh": "一圈里最高点离地十米，最低点离地两米。轮心离地多少米？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取两值之和",
-                  "取两值之差的一半",
-                  "取两值的算术平均数"
+                  "4",
+                  "6",
+                  "8"
                 ],
-                "sub_expected": "取两值的算术平均数",
+                "sub_expected": "6",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
-                "text_zh": "否。中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。"
+                "prompt_zh": "1/2。最低点与最高点在一条直径的两端，从一个到另一个转过半周。",
+                "text_zh": "1/2。最低点与最高点在一条直径的两端，从一个到另一个转过半周。"
               }
             ]
           },
@@ -17620,48 +17620,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u04.t11.s3",
-            "prompt_zh": "某地潮位可用 $h(t)=3+2\\cos(\\pi t/6)$ 描述，$t$ 以小时计。求从零时起第 $6$ 小时的潮位。",
-            "action_zh": "六小时相位增加 $\\pi$，读数从最高降至最低。",
-            "why_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
+            "prompt_zh": "某地潮位模型为 $h(t)=3+2\\cos(\\pi t/6)$，$t$ 为从零时起经过的小时数，潮位单位为分米。求经过 $6$ 小时的潮位。",
+            "action_zh": "相位为 $6\\pi/6$，余弦为 $-1$。中线高度是 $3$ 分米，加上 $2\\times(-1)$ 分米即得潮位。",
+            "why_zh": "先分清中线和振幅，再按初始位置、周期和经过的时间读出高度。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "1",
               "B": "5",
               "C": "3",
-              "D": "0"
+              "D": "2"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_phase_shift_dir",
-              "C": "hm_radian_deg_mix_formula",
-              "D": "hm_ineq_endpt_eq_err"
+              "B": "sign_inversion",
+              "C": "hm_func_shift_reflect_err",
+              "D": "hm_trig_phase_shift_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
-                "text_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。"
+                "prompt_zh": "题目给的是高度还是时间？模型中的常数项和三角函数的系数各表示什么？",
+                "text_zh": "题目给的是高度还是时间？模型中的常数项和三角函数的系数各表示什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知周期和振幅就能确定零时刻的读数吗？",
-                "text_zh": "已知周期和振幅就能确定零时刻的读数吗？",
+                "prompt_zh": "匀速转动的座舱从最低点到最高点，首次到达要经过几个周期？",
+                "text_zh": "匀速转动的座舱从最低点到最高点，首次到达要经过几个周期？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "1/2",
+                  "1/4"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "1/2",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "六小时相位增加 $\\pi$，读数从最高降至最低。因此，答案为$1$。",
-                "text_zh": "六小时相位增加 $\\pi$，读数从最高降至最低。因此，答案为$1$。"
+                "prompt_zh": "相位为 $6\\pi/6$，余弦为 $-1$。中线高度是 $3$ 分米，加上 $2\\times(-1)$ 分米即得潮位。所以选 1。",
+                "text_zh": "相位为 $6\\pi/6$，余弦为 $-1$。中线高度是 $3$ 分米，加上 $2\\times(-1)$ 分米即得潮位。所以选 1。"
               }
             ]
           }
@@ -17669,17 +17669,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "中线代表基准高度，振幅表示偏离中线的最大距离，初相位由起始位置和运动方向决定。",
+            "point_zh": "先分清中线和振幅，再按初始位置、周期和经过的时间读出高度。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "六小时相位增加 $\\pi$，读数从最高降至最低。",
+            "point_zh": "相位为 $6\\pi/6$，余弦为 $-1$。中线高度是 $3$ 分米，加上 $2\\times(-1)$ 分米即得潮位。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "最高 $9$ 米、最低 $1$ 米时，中线为 $5$ 米，振幅是 $4$ 米。",
+            "point_zh": "题目给的是高度还是时间？模型中的常数项和三角函数的系数各表示什么？",
             "required": false
           }
         ],
