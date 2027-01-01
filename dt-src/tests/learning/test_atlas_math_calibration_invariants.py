@@ -8429,3 +8429,58 @@ def test_senior_u06_conjugate_checkpoint_identifies_the_single_error():
                 assert options["sign_inversion"] == rf"$({-a},{-b}),\ {c}$"
                 assert options["hm_complex_div_conj_sign"] == rf"$({a},{b}),\ {c}$"
         assert quadrants == set(itertools.product((True, False), repeat=2))
+
+
+def test_junior_u06_polygon_counts_turns_and_cut_endpoints():
+    from fractions import Fraction
+    from math import comb
+
+    polygon_sizes = set()
+    for item in _unit_questions(_J, 6, "t03.s1", "t03.s2", "t03.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st = item["stem_zh"]
+        answer = _rational_option(item["final_answer"])
+        numbers = list(map(int, re.findall(r"\d+", st)))
+        n = numbers[0]
+        if ".boss03" in item["problem_id"]:
+            a, b, c = item["steps"]
+            assert "内部" in st and "相邻" in st
+            assert int(a["options"][a["expected_answer"]]) == comb(n, 2) - n
+            assert Fraction(b["options"][b["expected_answer"]]) * n == 360
+            if "对角线" in st:
+                assert answer == comb(n + 1, 2) - (n + 1) - (comb(n, 2) - n)
+            else:
+                assert {int(v) for v in c["options"].values()} == {
+                    180 * k for k in range(n - 3, n + 1)
+                }
+                assert answer == 180 * (n - 1)
+        elif "对角线共有" in st:
+            assert answer == comb(n, 2) - n
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(2 * answer): "coefficient_dropped",
+                    str(n - 3): "formula_misapplied",
+                    str(n - 1): "jm_poly_int_angle_n_err",
+                },
+            )
+        elif "一个外角" in st:
+            polygon_sizes.add(n)
+            assert answer * n == 360
+            errs = item["steps"][-1]["distractor_misconceptions"]
+            assert all(0 < Fraction(v) < 180 for v in errs)
+            assert {Fraction(v) for v in errs} == {
+                Fraction(180, n),
+                Fraction(360, n + 1),
+                Fraction(360, n + 2),
+            }
+        elif "切去" in st:
+            assert "内部" in st and n == 180 * (answer - 3)
+        elif "漏掉" in st:
+            assert sum(numbers) == 180 * (answer - 2)
+        elif "每个内角" in st:
+            assert answer * n == 180 * (n - 2)
+        else:
+            assert "凸" in st and answer == 180 * (n - 2)
+    assert polygon_sizes == set(range(3, 23))
