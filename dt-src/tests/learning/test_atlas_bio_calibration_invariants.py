@@ -3858,6 +3858,54 @@ def test_temperature_pairs_use_matched_rates_and_do_not_divide_hourly_data_again
         assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
 
 
+def test_leaf_disk_observations_separate_the_halfway_time_from_gross_photosynthesis():
+    facts, errors, why = _scenario_choices()
+    pair = [q for q in facts if q.startswith("两组各有20片起初下沉")]
+    assert len(pair) == 2 and {facts[q] for q in pair} == {"不能", "第5分钟累计上浮片数"}
+    assert pair[0].rsplit("。", 1)[0] == pair[1].rsplit("。", 1)[0]
+    (q,) = [q for q in facts if "各有十片起初下沉" in q]
+    assert facts[q] == "甲达到半数上浮所用时间较短" and "末片" in why[q]
+    (light,) = [q for q in facts if "另一组处于黑暗中，叶片材料" in q]
+    assert facts[light] == "光照" and errors[light] == {"碳源"}
+    assert "保持一致" in why[light]
+    k = "h_bio.u03.t09.s4"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    first = sp["unseen_transfer"]["steps"][0]
+    assert "只改变光强" not in first["prompt_zh"]
+    assert first["distractor_misconceptions"] == {"A": "hb_control_var_multi_change"}
+    immediate = [
+        st
+        for r in _rows("variants")
+        if r["spec"]["sub_kc_id"] == k
+        for st in r["spec"]["unseen_transfer"]["steps"]
+        if "能否把上浮时间直接当成" in st["prompt_zh"] and "①" not in st["prompt_zh"]
+    ]
+    assert len(immediate) == 1
+    assert immediate[0]["distractor_misconceptions"] == {"A": "hb_concept_wording_causal_gap"}
+    step = sp["steps"][0]
+    assert "密度" in step["prompt_zh"] and "附着气泡" in step["prompt_zh"]
+    assert "轴" not in step["hints"][0]["text_zh"]
+    trial = sp["unseen_transfer"]["steps"][-1]
+    assert trial["options"][trial["expected_answer"]] == "甲组半数上浮用时较短"
+    assert "平均值" in trial["why_zh"] and "半数上浮" not in trial["hints"][0]["text_zh"]
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == q]
+    markers = {
+        "甲组最后一片更早上浮": "末片",
+        "甲组第一片更早上浮": "第一片",
+        "甲组碳固定速率是乙的一点五倍": "碳固定速率",
+        "甲组平均上浮时间较短": "平均用时",
+        "甲组总光合速率为乙组两倍": "呼吸耗氧",
+        "甲组二氧化碳吸收量较大": "二氧化碳",
+    }
+    for st in (trial, sp["steps"][-1]):
+        for idx, code in st["distractor_misconceptions"].items():
+            wrong = st["options"][idx].format(**sc)
+            assert (
+                markers[wrong]
+                in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -5799,7 +5847,7 @@ def test_fixed_records_and_measurements():
             "一片叶在光下每小时净吸收6毫克二氧化碳，在黑暗中每小时释放2毫克二氧化碳。各段速率不变。照光两小时后再置于黑暗一小时，三小时共净吸收多少毫克二氧化碳？": 6
             * 2
             - 2,
-            "两组叶圆片数相同，甲乙在第5分钟分别上浮12片和6片，记录中没有测量圆片间隙内的气体体积。可直接比较哪项指标？": "第5分钟累计上浮片数",
+            "两组各有20片起初下沉的叶圆片。从观察开始到第5分钟末，甲组有12片浮至液面，乙组有6片浮至液面。两组其余条件相同。可直接比较哪项指标？": "第5分钟累计上浮片数",
             "某叶片上午10时至14时每小时净吸收量依次为5、3、1、4个单位，不计有机物转运。这四小时有机物存量何时最高？": 10
             + storage.index(max(storage)),
             "某叶片上午10时至14时每小时净吸收量依次为5、3、1、4个单位，不计有机物转运。用二氧化碳净吸收量表示，这一时段共净积累多少单位？": sum(
