@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 from collections.abc import Sequence
+from decimal import Decimal
 import logging
 import re
 import threading
@@ -28,10 +29,15 @@ from deeptutor.learning.grading import (
 )
 from deeptutor.learning.models import LessonPhaseState
 from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.whiteboard_compiler import WhiteboardLessonDeck, WhiteboardQuickCheckSpec
-from deeptutor.services.practice.grading import grade_deterministic
+from deeptutor.learning.whiteboard_compiler import (
+    WhiteboardLessonDeck,
+    WhiteboardQuickCheckSpec,
+    has_incomplete_board_math,
+)
+from deeptutor.services.practice.grading import _fold, grade_deterministic
 from deeptutor.services.practice.offloading_guard import evaluate_offloading_guard
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
+from deeptutor.utils.latex.balanced import incomplete_math_body, read_group
 
 logger = logging.getLogger(__name__)
 
@@ -100,11 +106,18 @@ def remember_whiteboard_deck(store: LearningStore, deck: WhiteboardLessonDeck) -
     for frame in deck.frames:
         qc = frame.quick_check
         if (
-            qc is not None and qc.check_id and frame.frame_id
-            and qc.kc_id == deck.kp_id and qc.anchor_frame_id == frame.frame_id
+            qc is not None
+            and qc.check_id
+            and frame.frame_id
+            and qc.kc_id == deck.kp_id
+            and qc.anchor_frame_id == frame.frame_id
             and qc.question_zh.strip()
-            and (qc.expected_answer_canonical.strip() or any(v.strip() for v in qc.accepted_variants)
-                 or qc.sympy_expr or qc.must_include_any)
+            and (
+                qc.expected_answer_canonical.strip()
+                or any(v.strip() for v in qc.accepted_variants)
+                or qc.sympy_expr
+                or qc.must_include_any
+            )
             and frame_counts[frame.frame_id] == check_counts[qc.check_id] == 1
         ):
             checks[frame.frame_id, qc.check_id] = qc.model_copy(deep=True)
@@ -120,13 +133,18 @@ def remember_whiteboard_deck(store: LearningStore, deck: WhiteboardLessonDeck) -
 
 
 def _resolve_quick_check_spec(
-    store: LearningStore, path_id: str, kp_id: str, deck_id: str | None,
-    frame_id: str, check_id: str,
+    store: LearningStore,
+    path_id: str,
+    kp_id: str,
+    deck_id: str | None,
+    frame_id: str,
+    check_id: str,
 ) -> tuple[str, WhiteboardQuickCheckSpec, set[str]]:
     scope = (store.event_scope, path_id, kp_id)
     with _snapshot_lock:
         key = (
-            (*scope, deck_id) if deck_id is not None
+            (*scope, deck_id)
+            if deck_id is not None
             else next((k for k in reversed(_snapshots) if k[:3] == scope), None)
         )
         if key is not None and key in _snapshots:
@@ -135,6 +153,118 @@ def _resolve_quick_check_spec(
             if expires > time.monotonic() and match is not None:
                 return key[3], match, {cid for _, cid in checks}
     raise WhiteboardReloadRequired("Reload the whiteboard lesson before retrying this check.")
+
+
+_SUBSCRIPT_DIGITS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+
+def assignment_label(label: str) -> str:
+    from .math_verifier import _split_math_lhs
+
+    label = re.sub(r"\\(?:mid|vert)(?![a-zA-Z])", "|", label)
+    label = re.sub(r"[₀-₉]+", lambda m: "_" + m[0].translate(_SUBSCRIPT_DIGITS), label)
+    folded = _fold(label, preserve_case=True)
+    name, _ = _split_math_lhs(folded + "=0")
+    return name or folded
+
+
+def named_answer_pair(key: str, answer: str) -> tuple[str, str] | None:
+    """Unwrap equal names, preserving full equations for legitimate rearrangements.
+
+    None means the submission changes a declared target. Some domain checkers
+    only compare right sides, so they must not grade mismatched assignments.
+    """
+    from .math_verifier import check_symbolic_equivalence
+
+    expected = _fold(key, preserve_case=True)
+    submitted = _fold(answer, preserve_case=True)
+    if expected.count("=") != 1 or re.search(r"[<>!=]=", expected + " " + submitted):
+        return key, answer
+    if submitted.count("=") != 1:
+        return None
+    lhs, rhs = expected.split("=")
+    left, right = submitted.split("=")
+    if not (lhs and rhs and left and right) or re.search(r"[,，.;；。]$", left):
+        return None
+    target = assignment_label(lhs)
+    if assignment_label(left) == target:
+        return rhs, right
+    if assignment_label(right) == target:
+        return rhs, left
+
+    # An equivalent equation can solve for a different variable, e.g.
+    # y=x/2 for x=2y. Keep both sides through the subject verifier.
+    equivalent, _ = check_symbolic_equivalence(answer, key, strip_lhs=False)
+    return (key, answer) if equivalent is True else None
+
+
+_BOUND_SIGN = re.compile(
+    r"[<>＜＞≤≥≦≧≠≰≱≮≯]|[!！]\s*[=＝]|\\not\s*[=＝]"
+    r"|\\(?:neq?|notin|n?[lg](?:t|e(?:q(?:q|slant)?)?))(?![a-zA-Z])"
+)
+
+
+def has_bound_sign(value: str) -> bool:
+    return _BOUND_SIGN.search(value) is not None
+
+
+def bound_instead_of_value(key: str, answer: str) -> bool:
+    """Keep the relation when a scalar verifier would otherwise compare only the RHS."""
+    if not has_bound_sign(answer) or has_bound_sign(key):
+        return False
+    # A constraint can legitimately describe the same interval or set.
+    return bool(key.strip()) and not re.search(
+        r"[,，;；∞∈∪∩]|\\(?:infty|in|cup|cap)(?![a-zA-Z])", key
+    )
+
+
+_PRICE = re.compile(r"\\?\$\s*([+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+))")
+
+
+def _dollar_amount(text: str) -> str | None:
+    raw = text.strip()
+    if wrapped := re.fullmatch(r"(\${1,2})(\\\$[^$]+)\1", raw):
+        raw = wrapped[2]
+    raw = re.sub(r"^([+-])\s*\\?\$\s*", r"$\1", raw)
+    price = _PRICE.fullmatch(raw)
+    return price[1].replace(",", "") if price else None
+
+
+def _unwrap_math_value(text: str) -> str:
+    raw = text.strip()
+    for start, end in ((r"\(", r"\)"), (r"\[", r"\]"), ("$$", "$$"), ("$", "$")):
+        if (
+            raw.startswith(start)
+            and raw.endswith(end)
+            and raw.count(start) == (2 if start == end else 1)
+        ):
+            raw = raw[len(start) : -len(end)].strip()
+            break
+    if box := re.match(r"\\boxed\s*", raw):
+        group = read_group(raw, box.end())
+        if group and group[1] == len(raw):
+            return group[0].strip()
+    return raw
+
+
+def checked_math_inputs(key: str, answer: str) -> tuple[str, str] | None:
+    """Check the original notation before domain graders can strip delimiters."""
+    if "$" in key or "$" in answer:
+        expected, submitted = _dollar_amount(key), _dollar_amount(answer)
+        if expected or submitted:
+            # Currency must not inherit a science subject's measuring tolerance.
+            if not expected or not submitted or Decimal(expected) != Decimal(submitted):
+                return None
+            return expected, submitted
+    for text in (key, answer):
+        if len(re.findall(r"(?<!\\)\$", text)) % 2 or has_incomplete_board_math(text):
+            return None
+        if incomplete_math_body(text):
+            return None
+        # Open/closed interval ends may differ. Ordinary groups must balance.
+        if not re.search(r"[\[\]]|\\(?:left|right)", text) and text.count("(") != text.count(")"):
+            return None
+    return _unwrap_math_value(key), _unwrap_math_value(answer)
 
 
 def _tier1_sympy_grade(
@@ -157,8 +287,21 @@ def _tier1_sympy_grade(
     for target in dict.fromkeys((primary, spec.sympy_expr, *spec.accepted_variants)):
         if not target or not str(target).strip():
             continue
+        key, submitted = target.replace("＝", "="), answer.replace("＝", "=")
+        if not subject_id.endswith("_chem"):
+            checked = checked_math_inputs(key, submitted)
+            if checked is None:
+                continue
+            key, submitted = checked
+            if "=" in key and "=" in submitted:
+                pair = named_answer_pair(key, submitted)
+                if pair is None:
+                    continue
+                key, submitted = pair
+            if bound_instead_of_value(key, submitted):
+                continue
         result = grade_deterministic(
-            target, answer, question=spec.question_zh, subject_id=subject_id, language="zh"
+            key, submitted, question=spec.question_zh, subject_id=subject_id, language="zh"
         )
         if result.correct is True:
             return "correct", ""
@@ -224,8 +367,10 @@ def _tier2_anchor_grade(
     groups = [[kw for kw in group if kw.strip()] for group in spec.must_include_any]
     groups = [group for group in groups if group]
     if groups:
-        if not targets and has_negation(cleaned_answer) and not any(
-            has_negation(kw) for group in groups for kw in group
+        if (
+            not targets
+            and has_negation(cleaned_answer)
+            and not any(has_negation(kw) for group in groups for kw in group)
         ):
             return "uncertain", None
 
@@ -280,7 +425,10 @@ def _build_safe_feedback(
         return nudge, "Watch out for the common trap—recheck the condition on the board."
 
     # uncertain
-    nudge = spec.gentle_nudge_zh or "暂未完全匹配标准要点，可以先点「定位板书」回看核心公式与条件后再试一次。"
+    nudge = (
+        spec.gentle_nudge_zh
+        or "暂未完全匹配标准要点，可以先点「定位板书」回看核心公式与条件后再试一次。"
+    )
     if is_strict:
         nudge = "请结合板书核心定义与成立条件再独立思考一次（自律锁模式下不直接提示答案）。"
     return nudge, "Not quite clear yet—review the board anchor and try again."
@@ -297,7 +445,7 @@ async def _tier3_tutor_fallback(
     is_strict = guidance_policy == "strict_lock"
     if allow_llm and cleaned_answer:
         try:
-            from deeptutor.services.llm import LLMConfigError, complete
+            from deeptutor.services.llm import complete
             from deeptutor.services.llm.config import get_llm_config
 
             get_llm_config()
@@ -384,7 +532,9 @@ async def grade_quick_check(
 
     if not guidance_policy:
         try:
-            from deeptutor.services.settings.interface_settings import resolve_effective_guidance_mode
+            from deeptutor.services.settings.interface_settings import (
+                resolve_effective_guidance_mode,
+            )
 
             guidance_policy = resolve_effective_guidance_mode("practice")
         except Exception:
@@ -431,7 +581,9 @@ async def grade_quick_check(
     if path_id:
         with store.transaction(path_id, create=False) as tx:
             # Recheck after a possible model wait, including a legacy client's current deck.
-            if issued != _resolve_quick_check_spec(store, path_id, kp_id, deck_id, frame_id, check_id):
+            if issued != _resolve_quick_check_spec(
+                store, path_id, kp_id, deck_id, frame_id, check_id
+            ):
                 raise WhiteboardReloadRequired("The whiteboard lesson changed. Reload and retry.")
             progress = tx.progress
             previous = progress.whiteboard_deck_ids.get(kp_id)
@@ -449,7 +601,9 @@ async def grade_quick_check(
                 elif phase.phase in {"p1_hook", "p2_build"}:
                     phase.phase = "p3_l0_demo"
             if (
-                fresh_pass or previous != version or raw_ids != sorted(passed)
+                fresh_pass
+                or previous != version
+                or raw_ids != sorted(passed)
                 or progress.whiteboard_last_frame.get(kp_id) != frame_id
             ):
                 progress.familiar_progress[kp_id] = new_familiar

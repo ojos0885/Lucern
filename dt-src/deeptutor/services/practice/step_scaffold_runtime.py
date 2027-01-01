@@ -655,7 +655,13 @@ _LATEX_MATRIX_ENV_RE = re.compile(
     r"\\begin\{(?P<env>(?:b|p|v|B|V|small)?matrix)\}(?P<body>[\s\S]*?)\\end\{(?P=env)\}",
     re.IGNORECASE,
 )
-_FORMULA_LABEL_LHS_RE = re.compile(r"^(?:[\u4e00-\u9fffA-Za-z0-9_'\s,.:：()\[\]|\\{}\^\-]+)$")
+_FORMULA_LABEL_LHS_RE = re.compile(
+    r"^[\u4e00-\u9fffA-Za-zΑ-Ωα-ω0-9₀-₉_'′\s,.:：()\[\]|\\{}\^+*/<>≤≥≠\-]+$"
+)
+_VALUE_OPERATION_RE = re.compile(
+    r"\\(?:times|cdot|div|pm|mp|sum|int|prod)(?![a-zA-Z])"
+    r"|(?<![a-zA-Z])(?:[dt]?frac|sqrt|(?:arc)?(?:sin|cos|tan)h?|ln|lg|log|exp)(?![a-zA-Z])"
+)
 
 
 def _strip_outer_math_delims(raw: str) -> str:
@@ -670,7 +676,7 @@ def _strip_outer_math_delims(raw: str) -> str:
     return text
 
 
-def _split_safe_formula_prefix(raw: str) -> tuple[str, str]:
+def _split_safe_formula_prefix(raw: str, *, value_prompt: str | None = None) -> tuple[str, str]:
     """Extract ``(lhs_label, rhs)`` when a formula blank serializes ``A = expr`` or ``P(B|A) = 1/3``."""
     text = _strip_outer_math_delims(raw)
     if text.count("=") != 1:
@@ -684,19 +690,51 @@ def _split_safe_formula_prefix(raw: str) -> tuple[str, str]:
         return "", text
     # Strip balanced (...) / {...} / [...] before checking for binary arithmetic operators on LHS
     # so `P(B|A)` or `f(x+1)` or `A^{-1}` stay valid labels, while `x + 1 = 3` is NOT stripped.
-    depth = 0
+    closers = {"(": ")", "[": "]", "{": "}"}
+    stack: list[str] = []
     top_chars: list[str] = []
-    for ch in lhs:
-        if ch in "([{":
-            depth += 1
+    for ch in re.sub(r"\\(?:left|right)(?=\s*[()[\]])", "", lhs):
+        if ch in closers:
+            stack.append(closers[ch])
             continue
         if ch in ")]}":
-            depth = max(0, depth - 1)
+            if not stack or stack.pop() != ch:
+                return "", text
             continue
-        if depth == 0:
+        if not stack:
             top_chars.append(ch)
+    if stack or re.search(r"[,.:：_^\\]\s*$|[({\[,+*/^_\-]\s*[)}\]]", lhs):
+        return "", text
     top_lhs = "".join(top_chars).strip()
-    if not top_lhs or re.search(r"[+\-*/]", top_lhs):
+    if value_prompt is not None:
+        from .quick_check_grader import has_bound_sign
+
+        if has_bound_sign(top_lhs + "="):
+            return "", text
+        # The embedded blank serializer includes the question's own left
+        # operand. A student's arbitrary intermediate equation is different.
+        prompt = re.sub(r"\s+|\$|\\[()[\]]", "", value_prompt).replace("＝", "=")
+        target = re.escape(re.sub(r"\s+", "", lhs))
+        blank = _EMBEDDED_BLANK_TOKEN_RE.search(prompt)
+        if blank and re.search(rf"(?<![A-Za-z0-9._^+*/-]){target}=$", prompt[: blank.start()]):
+            return lhs, rhs
+        # The same operand may be explicitly requested without a blank.
+        # Match the entire request, not a given or a shorter prefix of it.
+        if re.search(
+            rf"(?:^|[，。；？！,;?!])(?:请|先|再|然后)?(?:求出?|计算|算出|(?i:find|compute|evaluate|calculate|whatis))"
+            rf"[:：]?{target}(?:的值|是多少)?[。！？?!.]?$",
+            prompt,
+        ):
+            return lhs, rhs
+        if (
+            re.match(r"[\d.,:：]", top_lhs)
+            or re.search(r"(?<!\d)\.", top_lhs)
+            or re.fullmatch(r"[零〇一二两三四五六七八九十百千万亿]+", top_lhs)
+            or _VALUE_OPERATION_RE.search(top_lhs)
+            or ("^" in top_lhs and not re.fullmatch(r"[A-Z]\^(?:T|\{(?:-1|T)\})", lhs))
+        ):
+            return "", text
+    if not top_lhs or re.search(r"[+\-*/<>≤≥≠]", top_lhs):
         return "", text
     if not _FORMULA_LABEL_LHS_RE.match(lhs):
         return "", text
@@ -931,17 +969,33 @@ def _grade_step_answer(
                 grading_tier="sympy_matrix",
             )
 
+        from .quick_check_grader import (
+            assignment_label,
+            bound_instead_of_value,
+            checked_math_inputs,
+            named_answer_pair,
+        )
+
+        def invalid_submission() -> _StepGradeResult:
+            code = clean_dmap.get(_clean_prose_text(user_answer.strip()), "")
+            return _StepGradeResult(False, code, "stem_distractor" if code else "exact")
+
+        expected_answer = str(expected_answer or "").replace("＝", "=")
+        user_answer = str(user_answer or "").replace("＝", "=")
+        checked = checked_math_inputs(expected_answer, user_answer)
+        if checked is None:
+            return invalid_submission()
+        expected_answer, user_answer = checked
         # Embedded formula-blank serializer may emit `A = 1/3` or `P(B|A) = 1/3`.
         # Unwrap matching safe LHS labels (e.g. `P(B|A) = 1/3` vs `P(B|A) = \frac{1}{3}`)
         # or a single safe LHS label when expected_answer is bare RHS (`1/3`).
-        if "=" in str(user_answer or "") and "=" in str(expected_answer or ""):
-            exp_lhs, exp_rhs = _split_safe_formula_prefix(expected_answer)
-            ans_lhs, ans_rhs = _split_safe_formula_prefix(user_answer)
-            if (
-                exp_lhs
-                and ans_lhs
-                and _fold(exp_lhs, preserve_case=True) == _fold(ans_lhs, preserve_case=True)
-            ):
+        if "=" in user_answer and "=" in expected_answer:
+            pair = named_answer_pair(expected_answer, user_answer)
+            if pair is None:
+                return invalid_submission()
+            exp_rhs, ans_rhs = pair
+            if exp_rhs != expected_answer:
+                exp_lhs = _split_safe_formula_prefix(expected_answer)[0]
                 expected_answer = exp_rhs
                 user_answer = ans_rhs
                 if clean_dmap:
@@ -951,8 +1005,7 @@ def _grade_step_answer(
                         if (
                             d_lhs
                             and d_rhs
-                            and _fold(d_lhs, preserve_case=True)
-                            == _fold(exp_lhs, preserve_case=True)
+                            and assignment_label(d_lhs) == assignment_label(exp_lhs)
                             and d_rhs not in clean_dmap
                         ):
                             extra_dmap[d_rhs] = dv
@@ -960,14 +1013,21 @@ def _grade_step_answer(
                         clean_dmap.update(extra_dmap)
                 if answer_type == "equation" and "=" not in exp_rhs and "=" not in ans_rhs:
                     answer_type = "symbolic"
-        elif (
-            answer_type != "equation"
-            and "=" in str(user_answer or "")
-            and "=" not in str(expected_answer or "")
-        ):
-            lhs_label, rhs_val = _split_safe_formula_prefix(user_answer)
+        elif answer_type != "equation" and "=" in user_answer:
+            lhs_label, rhs_val = _split_safe_formula_prefix(user_answer, value_prompt=prompt_zh)
             if lhs_label and rhs_val:
                 user_answer = rhs_val
+            elif user_answer.count("=") == 1 and not re.search(r"[<>!=]=", user_answer):
+                # A few domain checkers compare only the RHS. Reject broken
+                # names/equations here, but retain recognized derivative syntax.
+                from .math_verifier import _split_math_lhs
+
+                label, value = _split_math_lhs(user_answer)
+                if not label or not value:
+                    return invalid_submission()
+                user_answer = value
+        if bound_instead_of_value(expected_answer, user_answer):
+            return invalid_submission()
 
     if not is_chem and answer_type in {"numeric", "symbolic", "equation"}:
         pair = _prepare_math_pair(expected_answer, user_answer, answer_type)
