@@ -10767,7 +10767,7 @@
           "w3": "fixed-used"
         }
       },
-      "stem_zh_template": "持续光照的叶绿体在一段时间内固定 {fixed} 微摩尔二氧化碳，每固定1分子二氧化碳形成2分子三碳化合物。同期有 {used} 微摩尔这种三碳化合物被还原，不计其他流入流出。其含量净增加多少微摩尔？",
+      "stem_zh_template": "教材模型中只统计二氧化碳固定后、还原前的三碳产物。光下叶绿体在一段时间内固定 {fixed} 微摩尔二氧化碳，每固定1分子二氧化碳形成2分子这种产物。同期有 {used} 微摩尔这种产物被还原，忽略其他收支。其物质的量净增加多少微摩尔？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -10824,33 +10824,33 @@
           "step_index": 2,
           "kc_id": "h_bio.u03.t07.s1",
           "answer_type": "numeric",
-          "prompt_zh": "持续光照的叶绿体在一段时间内固定 {fixed} 微摩尔二氧化碳，每固定1分子二氧化碳形成2分子三碳化合物。同期有 {used} 微摩尔这种三碳化合物被还原，不计其他流入流出。其含量净增加多少微摩尔？",
-          "action_zh": "叶绿体基质中固定二氧化碳新形成 {made} 微摩尔三碳化合物，再扣除还原消耗的 {used} 微摩尔，净增加 {ok} 微摩尔。",
-          "why_zh": "叶绿体的类囊体薄膜上进行光反应，水的光解与氧的释放相联系，同时形成 ATP 和 NADPH。叶绿体基质中的碳反应利用 ATP 和 NADPH 还原三碳化合物并再生五碳受体。",
+          "prompt_zh": "教材模型中只统计二氧化碳固定后、还原前的三碳产物。光下叶绿体在一段时间内固定 {fixed} 微摩尔二氧化碳，每固定1分子二氧化碳形成2分子这种产物。同期有 {used} 微摩尔这种产物被还原，忽略其他收支。其物质的量净增加多少微摩尔？",
+          "action_zh": "每固定1分子二氧化碳形成2分子三碳产物，共形成 2 × {fixed} = {made} 微摩尔。扣除还原消耗的部分，净增加 {made} − {used} = {ok} 微摩尔。",
+          "why_zh": "固定生成的三碳产物被还原后，碳原子仍在，但产物已转变为另一种物质。求还原前这种物质的净增量，要从生成量中扣除还原消耗量。",
           "checker": "check_concept_rubric",
           "expected_answer": "{ok}",
           "options": {},
           "distractor_misconceptions": {
-            "{w1}": "hb_photo_o2_source_isotope_err",
-            "{w2}": "hb_photo_c3_c5_shift_err",
-            "{w3}": "hb_concept_wording_causal_gap"
+            "{w1}": "hb_photo_c3_c5_shift_err",
+            "{w2}": "hb_concept_wording_causal_gap",
+            "{w3}": "hb_photo_o2_source_isotope_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "碳反应不直接利用光能，却需要光反应提供能量和还原力。突然遮光后一小段时间内仍可利用已有的 ATP 和 NADPH，随后受限。",
-              "prompt_zh": "碳反应不直接利用光能，却需要光反应提供能量和还原力。突然遮光后一小段时间内仍可利用已有的 ATP 和 NADPH，随后受限。"
+              "text_zh": "把固定生成和还原消耗分别记在两栏。检查两栏数字是否都已换算为同一种物质的量。",
+              "prompt_zh": "把固定生成和还原消耗分别记在两栏。检查两栏数字是否都已换算为同一种物质的量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "碳反应利用ATP后，哪种物质可返回光反应再参与合成ATP？",
-              "prompt_zh": "碳反应利用ATP后，哪种物质可返回光反应再参与合成ATP？",
-              "sub_expected": "ADP",
+              "text_zh": "三碳化合物含量稳定时，生成与消耗速率是什么关系？",
+              "prompt_zh": "三碳化合物含量稳定时，生成与消耗速率是什么关系？",
+              "sub_expected": "相等",
               "sub_options": [
-                "ADP",
-                "葡萄糖"
+                "相等",
+                "生成速率始终为零"
               ],
               "sub_answer_type": "choice",
               "sub_checker": "check_closed_choice"
@@ -10858,8 +10858,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "叶绿体基质中固定二氧化碳新形成 {made} 微摩尔三碳化合物，再扣除还原消耗的 {used} 微摩尔，净增加 {ok} 微摩尔。",
-              "prompt_zh": "叶绿体基质中固定二氧化碳新形成 {made} 微摩尔三碳化合物，再扣除还原消耗的 {used} 微摩尔，净增加 {ok} 微摩尔。"
+              "text_zh": "每固定1分子二氧化碳形成2分子三碳产物，共形成 2 × {fixed} = {made} 微摩尔。扣除还原消耗的部分，净增加 {made} − {used} = {ok} 微摩尔。",
+              "prompt_zh": "每固定1分子二氧化碳形成2分子三碳产物，共形成 2 × {fixed} = {made} 微摩尔。扣除还原消耗的部分，净增加 {made} − {used} = {ok} 微摩尔。"
             }
           ]
         }
@@ -10869,13 +10869,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hb_photo_o2_source_isotope_err"
+          "misconception_code": "hb_photo_c3_c5_shift_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_photo_o2_source_isotope_err"
         },
         {
           "is_correct": true,
@@ -10887,7 +10887,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hb_photo_c3_c5_shift_err"
+          "misconception_code": "hb_concept_wording_causal_gap"
         }
       ],
       "unseen_transfer": {
@@ -11050,12 +11050,12 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "叶绿体的类囊体薄膜上进行光反应，水的光解与氧的释放相联系，同时形成 ATP 和 NADPH。叶绿体基质中的碳反应利用 ATP 和 NADPH 还原三碳化合物并再生五碳受体。",
+          "point_zh": "固定生成的三碳产物被还原后，碳原子仍在，但产物已转变为另一种物质。求还原前这种物质的净增量，要从生成量中扣除还原消耗量。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "叶绿体基质中固定二氧化碳新形成 {made} 微摩尔三碳化合物，再扣除还原消耗的 {used} 微摩尔，净增加 {ok} 微摩尔。",
+          "point_zh": "每固定1分子二氧化碳形成2分子三碳产物，共形成 2 × {fixed} = {made} 微摩尔。扣除还原消耗的部分，净增加 {made} − {used} = {ok} 微摩尔。",
           "required": true
         },
         {
@@ -11079,13 +11079,13 @@
           "key": "A",
           "text": "{w1}",
           "is_correct": "false",
-          "misconception_code": "hb_photo_o2_source_isotope_err"
+          "misconception_code": "hb_photo_c3_c5_shift_err"
         },
         {
           "key": "B",
           "text": "{w3}",
           "is_correct": "false",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_photo_o2_source_isotope_err"
         },
         {
           "key": "C",
@@ -11096,7 +11096,7 @@
           "key": "D",
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "hb_photo_c3_c5_shift_err"
+          "misconception_code": "hb_concept_wording_causal_gap"
         }
       ],
       "variants_count": 63

@@ -3234,6 +3234,107 @@ def test_oxygen_diffusion_endpoints_do_not_relocate_the_respiratory_chain():
     assert "2层生物膜" in card["why_invent_zh"] and "4层磷脂分子" in card["why_invent_zh"]
 
 
+def _check_bio_numeric_paths(k, oracle):
+    """Check every parameter combination, then grade a shuffled instance of each form."""
+    counts = Counter()
+    binding = get_atlas_registry().get_kc(k).verifier_binding
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            if sp["sub_kc_id"] != k:
+                continue
+            raw = sp["steps"][-1]
+            if raw["answer_type"] != "numeric":
+                continue
+            assert raw["expected_answer"] == "{ok}" and raw["prompt_zh"] == sp["stem_zh_template"]
+            assert (
+                raw["action_zh"]
+                == sp["concept_rubric"][1]["point_zh"]
+                == raw["hints"][2]["text_zh"]
+            )
+            codes = raw["distractor_misconceptions"]
+            for options, field in ((sp["eedi_choices"], "text_zh"), (sp["final_options"], "text")):
+                assert {
+                    o[field]: o["misconception_code"]
+                    for o in options
+                    if o.get("misconception_code")
+                } == codes
+            for params, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+                assert valid, error
+                correct, errors = oracle(layer, SimpleNamespace(**params))
+                assert params["ok"] == correct and correct not in errors
+                assert len(errors) == len(codes) == 3
+                assert {params[slot[1:-1]]: code for slot, code in codes.items()} == errors, (
+                    k,
+                    params,
+                    codes,
+                )
+                counts[layer] += 1
+            for seed in (1, 7, 19):
+                shown, _ = _prepare_problem_spec(_sample(row, seed), seed=seed)
+                step = shown.steps[-1]
+                assert step.answer_type == "numeric"
+                assert set(step.distractor_misconceptions.values()) == set(codes.values())
+                for value, code in [
+                    (step.expected_answer, ""),
+                    *step.distractor_misconceptions.items(),
+                ]:
+                    grade = _grade_step_answer(
+                        expected_answer=step.expected_answer,
+                        user_answer=value,
+                        answer_type=step.answer_type,
+                        options=step.options,
+                        distractor_misconceptions=step.distractor_misconceptions,
+                        step_checker=step.checker,
+                        kc_default_checker=binding["checker"],
+                        kc_default_plugin=binding["plugin"],
+                        subject_id=shown.subject_id,
+                        prompt_zh=step.prompt_zh,
+                        language="zh",
+                    )
+                    assert grade.is_correct == (not code) and grade.misconception_code == code, (
+                        k,
+                        value,
+                        grade,
+                    )
+    return counts
+
+
+def test_carbon_fixation_balances_count_only_the_unreduced_product():
+    k = "h_bio.u03.t07.s1"
+    carbon = "hb_photo_o2_source_isotope_err"
+    direction = "hb_photo_c3_c5_shift_err"
+    omitted = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            made = (5 + 1) * p.fixed // 3
+            return made - p.used, {
+                made + p.used: direction,
+                made: omitted,
+                p.fixed - p.used: carbon,
+            }
+        made = p.rise + p.reduced
+        return made * 3 // (5 + 1), {
+            made: carbon,
+            (p.reduced - p.rise) // 2: direction,
+            p.reduced // 2: omitted,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=63, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        step = sp["steps"][-1]
+        assert "还原前" in step["prompt_zh"] or "尚未被还原" in step["prompt_zh"]
+        assert "消耗" in step["why_zh"] and step["hints"][1]["sub_expected"] == "相等"
+    for code, word in [(carbon, "五碳受体"), (direction, "倒推生成量"), (omitted, "漏掉")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
