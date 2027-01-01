@@ -1302,7 +1302,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "global_min = global_max = None",
             "x_min, x_max = -3.0, 3.0",
         ]
-        if interval or eval_at:
+        if interval or eval_at or spec.get("domain_terms"):
             # Terms come only from the expression whitelist, before cancellation.
             terms = ", ".join(f"({code}, {rule!r})" for code, rule in spec.get("domain_terms", ()))
             lines.append(f"domain_terms = [{terms}]")
@@ -1331,6 +1331,27 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             )
         else:
             lines.append(f"raw_crit = sp.solve(sp.Eq(d1, 0), {var})")
+            if spec.get("domain_terms"):
+                # A root of the simplified derivative can be a hole in the
+                # original expression, even when its simplified value is real.
+                lines.extend(
+                    [
+                        "for term, rule in domain_terms:",
+                        f"    tested = [(r, term.subs({var}, r)) for r in raw_crit]",
+                        "    raw_crit = [r for r, v in tested if v.is_real is True and v.is_finite is True and (rule != 'nonzero' or v.is_zero is False)]",
+                    ]
+                )
+        if any(rule == "interior" for _, rule in spec.get("domain_terms", ())):
+            # A closed domain may include its boundary for a value, but that
+            # does not make a two-sided derivative at the boundary valid.
+            lines.extend(
+                [
+                    "for term, rule in domain_terms:",
+                    "    if raw_crit and rule == 'interior':",
+                    f"        interior = sp.calculus.util.continuous_domain(term, {var}, sp.S.Reals).interior",
+                    "        raw_crit = [r for r in raw_crit if r in interior]",
+                ]
+            )
         lines.extend(
             [
                 "crit_pts = []",

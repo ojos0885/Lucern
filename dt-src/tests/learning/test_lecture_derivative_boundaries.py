@@ -268,3 +268,60 @@ async def test_closed_interval_chart_and_stationary_points_respect_exact_bounds(
         assert all(lo <= x <= hi for x, _ in points)
     if lo > 0 or hi < 0:
         assert not data["critical_points"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("expr", "roots"),
+    [
+        ("x^3/x", []),
+        (r"\frac{(x-1)^3}{x-1}", []),
+        ("(x^2-1)^3/(x^2-1)", ["0"]),
+        ("1/(1/x)^2", []),
+        ("x^2+log(x)-log(x)", []),
+        ("x^2+sqrt(x)-sqrt(x)", []),
+        ("(x+1)^2+sqrt(x)-sqrt(x)", []),
+        ("(x-2)^2+1/(x-1)-1/(x-1)", ["2"]),
+        ("(x-2)^2+log(x)-log(x)", ["2"]),
+        ("(x-1)^2+sqrt(x)-sqrt(x)", ["1"]),
+        ("(x-1)^3/(x-1)+x/2", ["3/4"]),
+    ],
+)
+async def test_stationary_points_require_an_interior_point_of_the_original_domain(expr, roots):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ 的驻点与极值。", pace_mode="socratic"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    values = facts.computed_values
+    assert [p["x"] for p in values["critical_points"]] == roots
+    assert len(facts.key_coordinates) == len(roots)
+    deck = lecture._compile_deterministic_custom_deck(
+        req,
+        facts,
+        degraded=True,
+        degraded_reason="no_llm_configured",
+        reasoning_effort_applied="medium",
+    )
+    quizzes = [
+        f.quick_check
+        for f in deck.frames
+        if f.quick_check and f.quick_check.check_id.endswith("_qc_extrema")
+    ]
+    assert len(quizzes) == (1 if roots else 0)
+    if not roots:
+        assert "极小值点" not in facts.verification_summary
+
+
+@pytest.mark.asyncio
+async def test_one_sided_boundary_remains_a_valid_endpoint_but_not_a_stationary_point():
+    req = lecture.CustomLectureRequest(
+        question_text="求函数 $f(x)=x^2+sqrt(x)-sqrt(x)$ 在闭区间 $[0,2]$ 上的最值。"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    values = facts.computed_values
+    assert not values["critical_points"]
+    assert values["global_min"]["x"] == "0"
+    assert values["global_min"]["source"] == "endpoint"
+    assert values["global_max"]["x"] == "2"
