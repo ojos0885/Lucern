@@ -1059,7 +1059,8 @@ class _ProviderOpenAIStream:
 
     def __aiter__(self) -> "_ProviderOpenAIStream":
         if not self._closed and self._queue is None:
-            self._queue = asyncio.Queue()
+            # Slow clients must backpressure the provider, including tool previews.
+            self._queue = asyncio.Queue(maxsize=64)
             self._task = asyncio.create_task(self._run())
         return self
 
@@ -1071,10 +1072,11 @@ class _ProviderOpenAIStream:
         queue = self._queue
         assert queue is not None
         item = await queue.get()
+        # If the producer ended with a full queue, the last reader supplies EOF.
+        if queue.empty() and (self._closed or (self._task is not None and self._task.done())):
+            queue.put_nowait(None)
         if self._closed or item is None:
             self._closed = True
-            if queue.empty():
-                queue.put_nowait(None)
             raise StopAsyncIteration
         if isinstance(item, Exception):
             raise item
@@ -1150,17 +1152,20 @@ class _ProviderOpenAIStream:
         raise LLMProviderError(detail)
 
     async def _run(self) -> None:
-        assert self._queue is not None
+        async def _put(item: Any) -> None:
+            # Providers can return a final result or error after cancellation.
+            if not self._closed and self._queue is not None:
+                await self._queue.put(item)
 
         async def _on_content_delta(text: str) -> None:
             if text:
                 self._emitted_content = True
-                await self._queue.put(_openai_stream_chunk(content=text))
+                await _put(_openai_stream_chunk(content=text))
 
         async def _on_reasoning_delta(text: str) -> None:
             if text:
                 self._emitted_reasoning = True
-                await self._queue.put(_openai_stream_chunk(reasoning_content=text))
+                await _put(_openai_stream_chunk(reasoning_content=text))
 
         async def _on_tool_args_delta(call_id: str, name: str, arguments: str) -> None:
             self._emitted_tool_args = True
@@ -1168,7 +1173,7 @@ class _ProviderOpenAIStream:
             # still queued whole below. Consumers that do not know the field
             # see an ordinary chunk with an empty delta and skip it, so this
             # cannot double-count arguments in a tool-call accumulator.
-            await self._queue.put(
+            await _put(
                 _openai_stream_chunk(
                     provider_specific_fields={
                         "tool_args_preview": {
@@ -1202,13 +1207,11 @@ class _ProviderOpenAIStream:
             # A provider that reports reasoning only on the finished message
             # still gets it onto the thinking channel, once.
             if response.reasoning_content and not self._emitted_reasoning:
-                await self._queue.put(
-                    _openai_stream_chunk(reasoning_content=response.reasoning_content)
-                )
+                await _put(_openai_stream_chunk(reasoning_content=response.reasoning_content))
             if response.content and not self._emitted_content:
-                await self._queue.put(_openai_stream_chunk(content=response.content))
+                await _put(_openai_stream_chunk(content=response.content))
             for index, tool_call in enumerate(response.tool_calls or []):
-                await self._queue.put(_openai_stream_chunk(tool_call=tool_call, index=index))
+                await _put(_openai_stream_chunk(tool_call=tool_call, index=index))
             provider_fields = _response_fields(response)
             if response.reasoning_content:
                 provider_fields["reasoning_content"] = response.reasoning_content
@@ -1218,7 +1221,7 @@ class _ProviderOpenAIStream:
                 # them out, but nothing carried them back, so the loop had no
                 # way to return them and every round dropped its signature.
                 provider_fields["thinking_blocks"] = response.thinking_blocks
-            await self._queue.put(
+            await _put(
                 _openai_stream_chunk(
                     finish_reason=_adapter_finish(response),
                     usage=response.usage or None,
@@ -1227,9 +1230,12 @@ class _ProviderOpenAIStream:
                 )
             )
         except Exception as exc:
-            await self._queue.put(exc)
+            await _put(exc)
         finally:
-            await self._queue.put(None)
+            # Never wait for a reader during cancellation or loop shutdown.
+            queue = self._queue
+            if queue is not None and not queue.full():
+                queue.put_nowait(None)
 
 
 _AnthropicOpenAIAdapter = _ProviderOpenAIAdapter

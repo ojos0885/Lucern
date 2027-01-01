@@ -125,3 +125,104 @@ async def test_exhausted_provider_never_restarts_or_waits_for_another_end_marker
             assert calls == [1]
     finally:
         await stream.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["drain", "disconnect", "late-result", "late-error"])
+async def test_slow_reader_applies_backpressure_without_blocking_shutdown(mode):
+    first = asyncio.Event()
+    sent = []
+    stopped = asyncio.Event()
+
+    async def chat(*, on_content_delta, on_reasoning_delta, on_tool_args_delta, **kwargs):
+        try:
+            for i in range(300):
+                value = str(i)
+                if i % 3 == 0:
+                    await on_content_delta(value)
+                elif i % 3 == 1:
+                    await on_reasoning_delta(value)
+                else:
+                    await on_tool_args_delta("fixture", "offline", value)
+                sent.append(value)
+                first.set()
+        except asyncio.CancelledError:
+            if mode == "late-error":
+                raise ConnectionResetError("late error during disconnect") from None
+            if mode != "late-result":
+                raise
+            await on_content_delta("late")
+        finally:
+            stopped.set()
+        return _done()
+
+    stream = _stream(chat)
+    try:
+        async with asyncio.timeout(3):
+            stream.__aiter__()
+            await first.wait()
+            await asyncio.sleep(0)
+            assert 0 < len(sent) <= 64
+            if mode == "drain":
+                frames = [frame async for frame in stream]
+                assert frames[-1].choices[0].finish_reason == "stop"
+                assert frames[-1].usage == {"total_tokens": 1}
+                received = []
+                for frame in frames[:-1]:
+                    choice = frame.choices[0]
+                    received.append(
+                        choice.delta.content
+                        or getattr(choice.delta, "reasoning_content", None)
+                        or choice.provider_specific_fields["tool_args_preview"]["arguments"]
+                    )
+                assert received == sent == [str(i) for i in range(300)]
+            await stream.close()
+            assert stopped.is_set()
+            with pytest.raises(StopAsyncIteration):
+                await anext(stream)
+    finally:
+        async with asyncio.timeout(2):
+            await stream.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("end", ["done", "error", "shutdown"])
+async def test_full_provider_queue_preserves_the_last_frame_and_allows_shutdown(end):
+    ready = asyncio.Event()
+
+    async def chat(*, on_content_delta, **kwargs):
+        for i in range(63):
+            await on_content_delta(str(i))
+        ready.set()
+        if end == "error":
+            raise ConnectionResetError("fixture")
+        if end == "shutdown":
+            await on_content_delta("63")
+            await asyncio.Future()
+        return _done()
+
+    stream = _stream(chat)
+    stream.__aiter__()
+    try:
+        async with asyncio.timeout(2):
+            await ready.wait()
+            if end == "shutdown":
+                stream._task.cancel()
+            # Shutdown must not require a reader to make room for an EOF marker.
+            await asyncio.wait({stream._task}, timeout=1)
+            assert stream._task.done()
+            assert stream._queue.full()
+            for i in range(63):
+                assert (await anext(stream)).choices[0].delta.content == str(i)
+            if end == "error":
+                with pytest.raises(ConnectionResetError, match="fixture"):
+                    await anext(stream)
+            elif end == "shutdown":
+                assert (await anext(stream)).choices[0].delta.content == "63"
+            else:
+                assert (await anext(stream)).usage == {"total_tokens": 1}
+            with pytest.raises(StopAsyncIteration):
+                await anext(stream)
+    finally:
+        async with asyncio.timeout(2):
+            await stream.close()
