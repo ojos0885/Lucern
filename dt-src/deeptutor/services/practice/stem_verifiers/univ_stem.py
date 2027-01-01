@@ -5916,6 +5916,84 @@ def _matrix_requirements(root: Any, sp: Any, deadline: float) -> tuple[set[Any],
     return matrices, scalars
 
 
+# Commuting scalar factors (sorted letters), followed by the ordered matrix word.
+_MatrixTerms = dict[tuple[str, tuple[str, ...]], Fraction]
+
+
+def _matrix_polynomial(node: Any, order: int | None, deadline: float) -> _MatrixTerms | None:
+    """Exact comparison for small polynomials. Leave other operations to matrix probes."""
+    unit = ("", ())
+    one = {unit: Fraction(1)}
+
+    def product(left: _MatrixTerms, right: _MatrixTerms) -> _MatrixTerms | None:
+        if time.monotonic() >= deadline:
+            raise ValueError("Matrix product comparison timed out")
+        if len(left) * len(right) > _MUL_TERM_CAP:
+            return None
+        result: _MatrixTerms = {}
+        for (a, ab), c in left.items():
+            for (b, bb), d in right.items():
+                if len(a) + len(b) + len(ab) + len(bb) > 128:
+                    return None
+                key = ("".join(sorted(a + b)), ab + bb)
+                result[key] = result.get(key, 0) + c * d
+        return {k: v for k, v in result.items() if v}
+
+    def visit(part: Any, transpose: bool = False) -> _MatrixTerms | None:
+        if time.monotonic() >= deadline:
+            raise ValueError("Matrix polynomial comparison timed out")
+        tag = part[0]
+        if tag == "NUM":
+            value = Fraction(part[1])
+            return {unit: value} if value else {}
+        if tag == "SCAL":
+            if part[1] == "n" and order is not None:
+                return {unit: Fraction(order)}
+            return {(part[1], ()): Fraction(1)}
+        if tag == "MAT":
+            if part[1] in {"I", "E"}:
+                return one
+            if part[1] == "O":
+                return {}
+            name = part[1] + ("^T" if transpose else "")
+            return {("", (name,)): Fraction(1)}
+        if tag == "T":
+            return visit(part[1], not transpose)
+        if tag not in {"NEG", "PLUS", "MINUS", "MUL", "DIV", "POW"}:
+            return None
+        left = visit(part[1], transpose)
+        if left is None:
+            return None
+        if tag == "NEG":
+            return {k: -v for k, v in left.items()}
+        if tag == "POW":
+            if part[2] < 0:
+                return None
+            power = one
+            for _ in range(part[2]):
+                power = product(power, left)
+                if power is None:
+                    return None
+            return power
+        right = visit(part[2], transpose)
+        if right is None:
+            return None
+        if tag == "MUL":
+            return product(right, left) if transpose else product(left, right)
+        if tag == "DIV":
+            if right.keys() != {unit}:
+                return None
+            return {k: v / right[unit] for k, v in left.items()}
+        if len(left) + len(right) > _MUL_TERM_CAP:
+            return None
+        result = left.copy()
+        for key, value in right.items():
+            result[key] = result.get(key, 0) + (value if tag == "PLUS" else -value)
+        return {k: v for k, v in result.items() if v}
+
+    return visit(node)
+
+
 def _double_blind_matrix_ast_equiv(
     exp_expr: str,
     ans_expr: str,
@@ -6026,6 +6104,17 @@ def _double_blind_matrix_ast_equiv(
             return "DIV_MATRIX"
         except Exception:
             return None
+    if not c_env and used_scals and ast_e is not None and ast_a is not None:
+        # Numeric checks validate types and dimensions first. A polynomial
+        # can still vanish at every sample without being an identity.
+        order = dims[0] if len(dims) == 1 else None
+        try:
+            poly_e = _matrix_polynomial(ast_e, order, deadline)
+            poly_a = _matrix_polynomial(ast_a, order, deadline)
+            if poly_e is not None and poly_a is not None and poly_e != poly_a:
+                return False
+        except (ValueError, ArithmeticError):
+            return False
     return True
 
 
