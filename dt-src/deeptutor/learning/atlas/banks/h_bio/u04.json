@@ -5400,9 +5400,9 @@
           "step_index": 1,
           "kc_id": "h_bio.u04.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "比较同一细胞有丝分裂中期和后期，染色体数变化的直接原因是什么？",
-          "action_zh": "同一个着丝粒分成两个，原本相连的姐妹染色单体从此分别计数。因此选择“着丝粒分裂”。",
-          "why_zh": "同一个着丝粒分成两个，原本相连的姐妹染色单体从此分别计数。",
+          "prompt_zh": "一个细胞由有丝分裂中期进入后期，胞质尚未分裂。此时引起染色体数改变的直接事件是什么？",
+          "action_zh": "按教材用着丝粒数统计染色体。后期着丝粒分裂，两条姐妹染色单体分开，各成为一条子染色体。这里没有再次复制DNA。因此选择“着丝粒分裂”。",
+          "why_zh": "按教材用着丝粒数统计染色体。后期着丝粒分裂，两条姐妹染色单体分开，各成为一条子染色体。这里没有再次复制DNA。",
           "checker": "check_closed_choice",
           "expected_answer": "C",
           "options": {
@@ -5412,22 +5412,22 @@
             "D": "同源染色体联会"
           },
           "distractor_misconceptions": {
-            "A": "hb_mitosis_meiosis_count",
-            "B": "hb_dna_per_chrom_ratio_curve",
-            "D": "hb_concept_wording_causal_gap"
+            "A": "hb_dna_per_chrom_ratio_curve",
+            "B": "hb_concept_wording_causal_gap",
+            "D": "hb_mitosis_meiosis_count"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "用着丝粒数计染色体，用双链分子数计核 DNA，并标明统计的是整个细胞还是一极。",
-              "prompt_zh": "用着丝粒数计染色体，用双链分子数计核 DNA，并标明统计的是整个细胞还是一极。"
+              "text_zh": "找出从中期到后期发生的结构变化，判断它是否改变了独立计数的单位。",
+              "prompt_zh": "找出从中期到后期发生的结构变化，判断它是否改变了独立计数的单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "体细胞有8条染色体，有丝分裂后期整个细胞中有多少个核DNA分子？",
-              "prompt_zh": "体细胞有8条染色体，有丝分裂后期整个细胞中有多少个核DNA分子？",
+              "text_zh": "某种生物体细胞通常有8条染色体。一个这样的细胞到达正常有丝分裂后期，胞质尚未分开，全细胞共有多少个核DNA分子？",
+              "prompt_zh": "某种生物体细胞通常有8条染色体。一个这样的细胞到达正常有丝分裂后期，胞质尚未分开，全细胞共有多少个核DNA分子？",
               "sub_expected": "16个",
               "sub_options": [
                 "32个",
@@ -5439,8 +5439,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "同一个着丝粒分成两个，原本相连的姐妹染色单体从此分别计数。因此选择“着丝粒分裂”。",
-              "prompt_zh": "同一个着丝粒分成两个，原本相连的姐妹染色单体从此分别计数。因此选择“着丝粒分裂”。"
+              "text_zh": "按教材用着丝粒数统计染色体。后期着丝粒分裂，两条姐妹染色单体分开，各成为一条子染色体。这里没有再次复制DNA。因此选择“着丝粒分裂”。",
+              "prompt_zh": "按教材用着丝粒数统计染色体。后期着丝粒分裂，两条姐妹染色单体分开，各成为一条子染色体。这里没有再次复制DNA。因此选择“着丝粒分裂”。"
             }
           ]
         },
@@ -5457,21 +5457,21 @@
           "options": {},
           "distractor_misconceptions": {
             "{w1}": "hb_mitosis_meiosis_count",
-            "{w2}": "hb_dna_per_chrom_ratio_curve",
-            "{w3}": "hb_concept_wording_causal_gap"
+            "{w2}": "hb_concept_wording_causal_gap",
+            "{w3}": "hb_dna_per_chrom_ratio_curve"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "后期着丝粒分裂，原来的姐妹染色单体各成为一条染色体。未分开的整细胞中有4n条染色体、0条染色单体和4n个核 DNA 分子。两极各得2n条染色体，不能把一极的数当成整细胞的数。",
-              "prompt_zh": "后期着丝粒分裂，原来的姐妹染色单体各成为一条染色体。未分开的整细胞中有4n条染色体、0条染色单体和4n个核 DNA 分子。两极各得2n条染色体，不能把一极的数当成整细胞的数。"
+              "text_zh": "先标出一个后期细胞的边界，注意两极是否仍在同一个细胞内。再考虑题中的细胞个数。",
+              "prompt_zh": "先标出一个后期细胞的边界，注意两极是否仍在同一个细胞内。再考虑题中的细胞个数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "体细胞有8条染色体，有丝分裂完成后每个子细胞核有多少个DNA分子？",
-              "prompt_zh": "体细胞有8条染色体，有丝分裂完成后每个子细胞核有多少个DNA分子？",
+              "text_zh": "某种生物体细胞通常有8条染色体。一个这样的细胞正常完成有丝分裂和胞质分裂，下一轮复制前，每个子细胞核内有多少个双链DNA分子？",
+              "prompt_zh": "某种生物体细胞通常有8条染色体。一个这样的细胞正常完成有丝分裂和胞质分裂，下一轮复制前，每个子细胞核内有多少个双链DNA分子？",
               "sub_expected": "8个",
               "sub_options": [
                 "8个",
@@ -5500,7 +5500,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_dna_per_chrom_ratio_curve"
         },
         {
           "is_correct": false,
@@ -5512,15 +5512,15 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hb_dna_per_chrom_ratio_curve"
+          "misconception_code": "hb_concept_wording_causal_gap"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "有丝分裂中期细胞中有24个核DNA分子。后期尚未分裂为两个细胞时，染色体、染色单体和核DNA分子数依次是多少？",
+        "stem_zh": "某正常有丝分裂中期细胞共有24个核DNA分子。进入后期，姐妹染色单体均已分开，胞质尚未分开。按教材计法，整个细胞中染色体、染色单体和核DNA分子数依次是多少？",
         "expected_answer": "24、0、24",
-        "action_zh": "24个 DNA 分子随单体分开各归一条子染色体，分开后不再计染色单体。因此选择“24、0、24”。",
-        "why_zh": "24个 DNA 分子随单体分开各归一条子染色体，分开后不再计染色单体。",
+        "action_zh": "中期的24个核DNA分子分属12条染色体。后期分开的染色单体各算一条子染色体，全细胞有24条染色体、0条染色单体和24个核DNA分子。只算一极会少一半。因此选择“24、0、24”。",
+        "why_zh": "中期的24个核DNA分子分属12条染色体。后期分开的染色单体各算一条子染色体，全细胞有24条染色体、0条染色单体和24个核DNA分子。只算一极会少一半。",
         "final_answer": "24、0、24",
         "final_options": [
           {
@@ -5531,7 +5531,7 @@
           },
           {
             "key": "B",
-            "text": "24、24、48",
+            "text": "24、0、48",
             "is_correct": "false",
             "misconception_code": "hb_dna_per_chrom_ratio_curve"
           },
@@ -5554,9 +5554,9 @@
             "step_index": 1,
             "kc_id": "h_bio.u04.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "体细胞有8条染色体，有丝分裂中期含多少条染色单体？",
-            "action_zh": "中期每条染色体有两条姐妹染色单体，共8×2＝16条。因此选择“16条”。",
-            "why_zh": "中期每条染色体有两条姐妹染色单体，共8×2＝16条。",
+            "prompt_zh": "某种生物体细胞通常有8条染色体。一个这样的细胞处于正常有丝分裂中期，全细胞有多少条姐妹染色单体？",
+            "action_zh": "复制已经完成，姐妹染色单体仍相连。中期每条染色体含两条染色单体，共8×2＝16条。因此选择“16条”。",
+            "why_zh": "复制已经完成，姐妹染色单体仍相连。中期每条染色体含两条染色单体，共8×2＝16条。",
             "checker": "check_closed_choice",
             "expected_answer": "A",
             "options": {
@@ -5570,14 +5570,14 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "用着丝粒数计染色体，用双链分子数计核 DNA，并标明统计的是整个细胞还是一极。",
-                "prompt_zh": "用着丝粒数计染色体，用双链分子数计核 DNA，并标明统计的是整个细胞还是一极。"
+                "text_zh": "画出一条中期染色体，先辨认它由几条相连的结构组成。",
+                "prompt_zh": "画出一条中期染色体，先辨认它由几条相连的结构组成。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "体细胞有8条染色体，有丝分裂后期整个细胞共有多少条染色体？",
-                "prompt_zh": "体细胞有8条染色体，有丝分裂后期整个细胞共有多少条染色体？",
+                "text_zh": "某种生物体细胞通常有8条染色体。正常有丝分裂后期，姐妹染色单体均已分开，胞质尚未分开，整个细胞共有多少条染色体？",
+                "prompt_zh": "某种生物体细胞通常有8条染色体。正常有丝分裂后期，姐妹染色单体均已分开，胞质尚未分开，整个细胞共有多少条染色体？",
                 "sub_expected": "16条",
                 "sub_options": [
                   "16条",
@@ -5589,8 +5589,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "中期每条染色体有两条姐妹染色单体，共8×2＝16条。因此选择“16条”。",
-                "prompt_zh": "中期每条染色体有两条姐妹染色单体，共8×2＝16条。因此选择“16条”。"
+                "text_zh": "复制已经完成，姐妹染色单体仍相连。中期每条染色体含两条染色单体，共8×2＝16条。因此选择“16条”。",
+                "prompt_zh": "复制已经完成，姐妹染色单体仍相连。中期每条染色体含两条染色单体，共8×2＝16条。因此选择“16条”。"
               }
             ]
           },
@@ -5599,14 +5599,14 @@
             "step_index": 2,
             "kc_id": "h_bio.u04.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "有丝分裂中期细胞中有24个核DNA分子。后期尚未分裂为两个细胞时，染色体、染色单体和核DNA分子数依次是多少？",
-            "action_zh": "24个 DNA 分子随单体分开各归一条子染色体，分开后不再计染色单体。因此选择“24、0、24”。",
-            "why_zh": "24个 DNA 分子随单体分开各归一条子染色体，分开后不再计染色单体。",
+            "prompt_zh": "某正常有丝分裂中期细胞共有24个核DNA分子。进入后期，姐妹染色单体均已分开，胞质尚未分开。按教材计法，整个细胞中染色体、染色单体和核DNA分子数依次是多少？",
+            "action_zh": "中期的24个核DNA分子分属12条染色体。后期分开的染色单体各算一条子染色体，全细胞有24条染色体、0条染色单体和24个核DNA分子。只算一极会少一半。因此选择“24、0、24”。",
+            "why_zh": "中期的24个核DNA分子分属12条染色体。后期分开的染色单体各算一条子染色体，全细胞有24条染色体、0条染色单体和24个核DNA分子。只算一极会少一半。",
             "checker": "check_closed_choice",
             "expected_answer": "C",
             "options": {
               "A": "12、0、12",
-              "B": "24、24、48",
+              "B": "24、0、48",
               "C": "24、0、24",
               "D": "12、24、24"
             },
@@ -5619,8 +5619,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "按着丝粒数统计染色体，按每条染色单体中有一分子 DNA 核算复制后的 DNA 数。二倍体细胞中期有2n条染色体、4n条染色单体和4n个核 DNA 分子。",
-                "prompt_zh": "按着丝粒数统计染色体，按每条染色单体中有一分子 DNA 核算复制后的 DNA 数。二倍体细胞中期有2n条染色体、4n条染色单体和4n个核 DNA 分子。"
+                "text_zh": "按题中顺序列三栏，标明每一栏统计什么。先确定统计范围，再分别考虑复制和分离的影响。",
+                "prompt_zh": "按题中顺序列三栏，标明每一栏统计什么。先确定统计范围，再分别考虑复制和分离的影响。"
               },
               {
                 "level": 2,
@@ -5638,8 +5638,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "24个 DNA 分子随单体分开各归一条子染色体，分开后不再计染色单体。因此选择“24、0、24”。",
-                "prompt_zh": "24个 DNA 分子随单体分开各归一条子染色体，分开后不再计染色单体。因此选择“24、0、24”。"
+                "text_zh": "中期的24个核DNA分子分属12条染色体。后期分开的染色单体各算一条子染色体，全细胞有24条染色体、0条染色单体和24个核DNA分子。只算一极会少一半。因此选择“24、0、24”。",
+                "prompt_zh": "中期的24个核DNA分子分属12条染色体。后期分开的染色单体各算一条子染色体，全细胞有24条染色体、0条染色单体和24个核DNA分子。只算一极会少一半。因此选择“24、0、24”。"
               }
             ]
           }
@@ -5708,7 +5708,7 @@
           "key": "B",
           "text": "{w3}",
           "is_correct": "false",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_dna_per_chrom_ratio_curve"
         },
         {
           "key": "C",
@@ -5720,7 +5720,7 @@
           "key": "D",
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "hb_dna_per_chrom_ratio_curve"
+          "misconception_code": "hb_concept_wording_causal_gap"
         }
       ]
     },

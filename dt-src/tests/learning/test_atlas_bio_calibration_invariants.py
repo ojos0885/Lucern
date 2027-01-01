@@ -4115,6 +4115,37 @@ def test_biology_variant_shards_preserve_each_family_and_its_kc_order():
     assert [(r["sub_kc_id"], r["variant_family"]) for r in _rows("variants")] == expected
 
 
+def test_mitotic_counts_use_the_whole_cell_before_cytokinesis_and_drop_sister_pairs():
+    k = "h_bio.u04.t04.s1"
+    count = "hb_mitosis_meiosis_count"
+    ratio = "hb_dna_per_chrom_ratio_curve"
+    causal = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        d = _division(p.n)
+        if layer == "banks":
+            total = d["M_ana"][0] * p.count
+            return total, {total // 2: count, p.n * p.count: causal, total * 2: ratio}
+        total = sum(d[phase][2] * p.count for phase in ("S_end", "M_ana"))
+        return total, {2 * total: count, p.diploid * p.count: ratio, 0: causal}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=88, variants=60)
+    sp = next(row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == k)
+    st = sp["unseen_transfer"]["steps"][-1]
+    assert "整个细胞" in st["prompt_zh"] and "胞质尚未分开" in st["prompt_zh"]
+    paths = {"12、0、12": "一极", "24、0、48": "又复制", "12、24、24": "中期"}
+    for key, code in st["distractor_misconceptions"].items():
+        assert (
+            paths[st["options"][key]]
+            in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        )
+    for layer in ("banks", "variants"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            if sp["sub_kc_id"] == k and sp["steps"][-1]["answer_type"] == "numeric":
+                assert "4n" not in sp["steps"][-1]["hints"][0]["text_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4391,12 +4422,21 @@ def test_fixed_cell_cycles_and_chromosome_counts():
             "某周期20小时，前期占10%，前期约多长？": 20 * F(10, 100),
             "随机计数800个不同步的周期细胞，其中间期720个、前期40个。已知周期16小时，按比例估计前期约多少小时？": 16
             * F(40, 800),
-            "体细胞有8条染色体，有丝分裂中期含多少条染色单体？": d["S_end"][2],
-            "体细胞有8条染色体，有丝分裂后期整个细胞共有多少条染色体？": d["M_ana"][0],
-            "体细胞有8条染色体，有丝分裂后期整个细胞中有多少个核DNA分子？": d["M_ana"][1],
+            "某种生物体细胞通常有8条染色体。一个这样的细胞处于正常有丝分裂中期，全细胞有多少条姐妹染色单体？": d[
+                "S_end"
+            ][2],
+            "某种生物体细胞通常有8条染色体。正常有丝分裂后期，姐妹染色单体均已分开，胞质尚未分开，整个细胞共有多少条染色体？": d[
+                "M_ana"
+            ][0],
+            "某种生物体细胞通常有8条染色体。一个这样的细胞到达正常有丝分裂后期，胞质尚未分开，全细胞共有多少个核DNA分子？": d[
+                "M_ana"
+            ][1],
             "按教材计法，有丝分裂后期姐妹染色单体已完全分开，染色单体计为多少？": d["M_ana"][2],
-            "体细胞有8条染色体，有丝分裂完成后每个子细胞核有多少个DNA分子？": d["M_ana"][1] // 2,
-            "有丝分裂中期细胞中有24个核DNA分子。后期尚未分裂为两个细胞时，染色体、染色单体和核DNA分子数依次是多少？": (
+            "某种生物体细胞通常有8条染色体。一个这样的细胞正常完成有丝分裂和胞质分裂，下一轮复制前，每个子细胞核内有多少个双链DNA分子？": d[
+                "M_ana"
+            ][1]
+            // 2,
+            "某正常有丝分裂中期细胞共有24个核DNA分子。进入后期，姐妹染色单体均已分开，胞质尚未分开。按教材计法，整个细胞中染色体、染色单体和核DNA分子数依次是多少？": (
                 stage[0],
                 stage[2],
                 stage[1],
