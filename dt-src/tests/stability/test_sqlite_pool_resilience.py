@@ -414,3 +414,72 @@ def test_oom_while_returning_a_lease_releases_the_database(existing_db, monkeypa
         with db._POOL_REGISTRY_LOCK:
             db._POOL_REGISTRY.pop(id(entry), None)
         raw.close()
+
+
+@pytest.mark.parametrize("mode", ["drain", "thread"])
+def test_checkpoint_oom_cannot_skip_other_idle_handles(existing_db, monkeypatch, mode):
+    import gc
+    import shutil
+    import sys
+    import threading
+
+    files = [existing_db]
+    for i in range(2):
+        files.append(existing_db.with_name(f"next-{i}.db"))
+        shutil.copyfile(existing_db, files[-1])
+
+    raw = []
+    errors = []
+    unraisable = []
+    marker = "insufficient memory for WAL checkpoint"
+
+    class FailingCheckpoint:
+        def __init__(self, connection):
+            self.connection = connection
+
+        def execute(self, sql):
+            assert "wal_checkpoint" in sql
+            raise MemoryError(marker)
+
+        def close(self):
+            self.connection.close()
+
+    def seed():
+        try:
+            for file in files:
+                with closing(db.connect_sqlite(file)) as lease:
+                    assert lease.execute("PRAGMA user_version").fetchone() == (7,)
+                    item = lease._entry
+                    raw.append(item.raw_conn)
+                if len(raw) == 1:
+                    item.raw_conn = FailingCheckpoint(raw[0])
+        except BaseException as exc:
+            errors.append(exc)
+
+    try:
+        if mode == "thread":
+            monkeypatch.setattr(
+                sys, "unraisablehook", lambda error: unraisable.append(error.exc_type)
+            )
+            worker = threading.Thread(target=seed)
+            worker.start()
+            worker.join(5)
+            assert not worker.is_alive()
+            gc.collect()
+        else:
+            seed()
+            with pytest.raises(MemoryError, match=marker):
+                db.checkpoint_and_close_sqlite_pool(existing_db.parent)
+        assert not errors
+        assert len(raw) == len(files)
+        for handle in raw:
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                handle.execute("SELECT 1")
+        assert unraisable == []
+        for file in files:
+            with closing(sqlite3.connect(file)) as check:
+                assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+                assert check.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        for handle in raw:
+            handle.close()

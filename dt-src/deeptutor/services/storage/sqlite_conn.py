@@ -207,16 +207,11 @@ class _ThreadPoolState:
             for entry in entries:
                 _POOL_REGISTRY.pop(id(entry), None)
                 entry.retired = True
-        for entry in entries:
-            if not entry.readonly:
-                try:
-                    entry.raw_conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
-                except sqlite3.Error:
-                    pass
-            try:
-                entry.raw_conn.close()
-            except sqlite3.Error:
-                pass
+        try:
+            _close_raw_entries(entries, checkpoint=True)
+        except Exception:
+            # A worker finalizer has no caller to report checkpoint failure to.
+            pass
 
 
 @dataclass
@@ -270,15 +265,31 @@ def _path_matches_prefix(entry_path_str: str, prefix_resolved: Path) -> bool:
 
 
 def _close_raw_entry(entry: _PoolEntry, *, checkpoint: bool) -> None:
-    if checkpoint and not entry.readonly:
+    try:
+        if checkpoint and not entry.readonly:
+            try:
+                entry.raw_conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            except sqlite3.Error:
+                pass
+    finally:
         try:
-            entry.raw_conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            entry.raw_conn.close()
         except sqlite3.Error:
             pass
-    try:
-        entry.raw_conn.close()
-    except sqlite3.Error:
-        pass
+
+
+def _close_raw_entries(entries: list[_PoolEntry], *, checkpoint: bool) -> None:
+    # All of these entries have already been removed from the registry. If
+    # one fails, nobody else can come back to close the remaining handles.
+    failure = None
+    for entry in entries:
+        try:
+            _close_raw_entry(entry, checkpoint=checkpoint)
+        except BaseException as exc:
+            if failure is None:
+                failure = exc
+    if failure is not None:
+        raise failure
 
 
 def _discard_lease(entry: _PoolEntry) -> None:
@@ -618,8 +629,7 @@ def close_thread_local_connections(
                     bucket.idle.pop(entry.key, None)
                 to_close.append(entry)
 
-    for entry in to_close:
-        _close_raw_entry(entry, checkpoint=checkpoint)
+    _close_raw_entries(to_close, checkpoint=checkpoint)
     return len(to_close)
 
 
