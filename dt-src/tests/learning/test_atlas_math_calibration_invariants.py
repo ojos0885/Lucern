@@ -8900,3 +8900,62 @@ def test_senior_u06_conjugate_pairs_loci_and_nonreal_cube_roots():
             else:
                 assert int(ans) == (q if "求 $q$" in st else p)
     assert signs == {-1, 0, 1}
+
+
+def test_junior_u06_right_triangles_and_ray_intersections():
+    positions = set()
+    gaps = set()
+    criteria = set()
+    matches = set()
+    for item in _unit_questions(_J, 6, "t06.s1", "t06.s2", "t06.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        v = list(map(int, re.findall(r"\d+", st)))
+        if ".boss07" in item["problem_id"]:
+            length, theta, r = v
+            assert theta == 30 and length % 2 == 0
+            h = length // 2
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == h
+            assert int(b["options"][b["expected_answer"]]) == r - h
+            if "改为" in st:
+                assert "AP=AH" in st and int(ans) == 1
+            else:
+                assert "不含" in st and "端点" in st
+                gaps.add(((r > h) - (r < h), (r > length) - (r < length)))
+                # Compare both roots OH ± HP with the open end of the ray.
+                delta = r * r - h * h
+                expected = 0 if delta < 0 else 1 + int(0 < delta < length * length - h * h)
+                assert int(ans) == expected
+                if r == length:
+                    assert "舍去" in item["steps"][-1]["action_zh"]
+        elif "直接" in st:
+            criteria.add(ans)
+            if "斜边" in st:
+                assert v[0] > v[1] > 0 and ans == "HL"
+            elif "两条直角边" in st:
+                assert min(v) > 0 and ans == "SAS"
+            else:
+                assert 0 < v[0] < 90 and ans == ("ASA" if "夹边" in st else "AAS")
+        elif "对应边" in st:
+            assert "依次" in st and "两侧" in st and v[0] < v[1]
+            target = re.search(r"\$([ABO]{2})\$ 的对应边", st)[1]
+            assert ans == {"AB": "$CD$", "AO": "$CO$", "BO": "$DO$"}[target]
+            matches.add(target)
+        elif "底边" in st:
+            x, y, z = v
+            n = 0 if x + y <= z else 1 if "上方" in st else 2
+            assert ans == str(n)
+            positions.add(n)
+            if x + y == z:
+                assert "共线" in item["steps"][-1]["action_zh"]
+        elif "AOB" in st:
+            assert "同侧" in st and "两侧" in st and v == [90, 2, 3] and ans == "2"
+        elif "斜边来比较" in st:
+            assert ans == "$AB$"
+        else:
+            assert "圆" in st and ans == "$B,3$"
+    assert criteria == {"SAS", "HL", "ASA", "AAS"}
+    assert matches == {"AB", "AO", "BO"} and positions == {0, 1, 2}
+    assert gaps == {(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1)}

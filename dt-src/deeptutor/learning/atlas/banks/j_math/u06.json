@@ -7384,162 +7384,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "在两个直角三角形中，斜边都长 $3$，一条直角边都长 $2$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $3>2$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的斜边长为 $3$，一条直角边长为 $2$。不另求边角，直接采用哪个全等判定？",
+          "ok": "HL",
+          "w1": "SAS",
+          "w2": "ASA",
+          "w3": "AAS",
+          "reason": "两条斜边分别长于给出的直角边。已知斜边和一条直角边对应相等，可用斜边、直角边。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "在两个直角三角形中，斜边都长 $4$，一条直角边都长 $3$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $4>3$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的两条直角边长分别为 $3,4$。不另求边角，直接采用哪个全等判定？",
+          "ok": "SAS",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "ASA",
+          "reason": "两条直角边夹着直角，直接用边角边。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "在两个直角三角形中，斜边都长 $5$，一条直角边都长 $4$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $5>4$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $38^\\circ$，它与直角的夹边长为 $5$。不另求边角，直接采用哪个全等判定？",
+          "ok": "ASA",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "SAS",
+          "reason": "已知两个角和它们的夹边对应相等，直接用角边角。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "在两个直角三角形中，斜边都长 $6$，一条直角边都长 $5$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $6>5$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $40^\\circ$，这个锐角的对边长为 $6$。不另求边角，直接采用哪个全等判定？",
+          "ok": "AAS",
+          "w1": "HL",
+          "w2": "ASA",
+          "w3": "SAS",
+          "reason": "已知一个锐角、直角和锐角的对边，直接用角角边。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "在两个直角三角形中，斜边都长 $7$，一条直角边都长 $6$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $7>6$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的斜边长为 $7$，一条直角边长为 $6$。不另求边角，直接采用哪个全等判定？",
+          "ok": "HL",
+          "w1": "SAS",
+          "w2": "ASA",
+          "w3": "AAS",
+          "reason": "两条斜边分别长于给出的直角边。已知斜边和一条直角边对应相等，可用斜边、直角边。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "在两个直角三角形中，斜边都长 $8$，一条直角边都长 $7$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $8>7$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的两条直角边长分别为 $7,8$。不另求边角，直接采用哪个全等判定？",
+          "ok": "SAS",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "ASA",
+          "reason": "两条直角边夹着直角，直接用边角边。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "在两个直角三角形中，斜边都长 $9$，一条直角边都长 $8$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $9>8$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $46^\\circ$，它与直角的夹边长为 $9$。不另求边角，直接采用哪个全等判定？",
+          "ok": "ASA",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "SAS",
+          "reason": "已知两个角和它们的夹边对应相等，直接用角边角。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "在两个直角三角形中，斜边都长 $10$，一条直角边都长 $9$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $10>9$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $48^\\circ$，这个锐角的对边长为 $10$。不另求边角，直接采用哪个全等判定？",
+          "ok": "AAS",
+          "w1": "HL",
+          "w2": "ASA",
+          "w3": "SAS",
+          "reason": "已知一个锐角、直角和锐角的对边，直接用角角边。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "在两个直角三角形中，斜边都长 $11$，一条直角边都长 $10$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $11>10$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的斜边长为 $11$，一条直角边长为 $10$。不另求边角，直接采用哪个全等判定？",
+          "ok": "HL",
+          "w1": "SAS",
+          "w2": "ASA",
+          "w3": "AAS",
+          "reason": "两条斜边分别长于给出的直角边。已知斜边和一条直角边对应相等，可用斜边、直角边。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "在两个直角三角形中，斜边都长 $12$，一条直角边都长 $11$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $12>11$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的两条直角边长分别为 $11,12$。不另求边角，直接采用哪个全等判定？",
+          "ok": "SAS",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "ASA",
+          "reason": "两条直角边夹着直角，直接用边角边。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "在两个直角三角形中，斜边都长 $13$，一条直角边都长 $12$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $13>12$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $54^\\circ$，它与直角的夹边长为 $13$。不另求边角，直接采用哪个全等判定？",
+          "ok": "ASA",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "SAS",
+          "reason": "已知两个角和它们的夹边对应相等，直接用角边角。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "在两个直角三角形中，斜边都长 $14$，一条直角边都长 $13$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $14>13$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $56^\\circ$，这个锐角的对边长为 $14$。不另求边角，直接采用哪个全等判定？",
+          "ok": "AAS",
+          "w1": "HL",
+          "w2": "ASA",
+          "w3": "SAS",
+          "reason": "已知一个锐角、直角和锐角的对边，直接用角角边。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "在两个直角三角形中，斜边都长 $4$，一条直角边都长 $2$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $4>2$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的斜边长为 $4$，一条直角边长为 $2$。不另求边角，直接采用哪个全等判定？",
+          "ok": "HL",
+          "w1": "SAS",
+          "w2": "ASA",
+          "w3": "AAS",
+          "reason": "两条斜边分别长于给出的直角边。已知斜边和一条直角边对应相等，可用斜边、直角边。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "在两个直角三角形中，斜边都长 $5$，一条直角边都长 $3$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $5>3$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的两条直角边长分别为 $3,5$。不另求边角，直接采用哪个全等判定？",
+          "ok": "SAS",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "ASA",
+          "reason": "两条直角边夹着直角，直接用边角边。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "在两个直角三角形中，斜边都长 $6$，一条直角边都长 $4$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $6>4$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $38^\\circ$，它与直角的夹边长为 $6$。不另求边角，直接采用哪个全等判定？",
+          "ok": "ASA",
+          "w1": "HL",
+          "w2": "AAS",
+          "w3": "SAS",
+          "reason": "已知两个角和它们的夹边对应相等，直接用角边角。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "在两个直角三角形中，斜边都长 $7$，一条直角边都长 $5$，可直接用什么判定两三角形全等？",
-          "ok": "斜边、直角边",
-          "w1": "角角边",
-          "w2": "两角分别相等",
-          "w3": "仅由斜边相等",
-          "reason": "先确认均为直角三角形，且 $7>5$，两斜边与一组直角边分别对应相等。"
+          "sc": "两个直角三角形各自的一个锐角为 $40^\\circ$，这个锐角的对边长为 $7$。不另求边角，直接采用哪个全等判定？",
+          "ok": "AAS",
+          "w1": "HL",
+          "w2": "ASA",
+          "w3": "SAS",
+          "reason": "已知一个锐角、直角和锐角的对边，直接用角角边。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7549,46 +7549,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t06.s1",
-          "prompt_zh": "使用斜边、直角边判定前，首先要确认什么？",
-          "action_zh": "两个三角形都是直角三角形。",
-          "why_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
+          "prompt_zh": "斜边、直角边判定可用于哪类三角形？",
+          "action_zh": "直角三角形。",
+          "why_zh": "先确认两三角形都有直角，再核对直角所对的边和一条直角边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两三角形都是锐角三角形",
-            "B": "两个三角形都是直角三角形",
-            "C": "两三角形都有钝角"
+            "A": "锐角三角形",
+            "B": "直角三角形",
+            "C": "钝角三角形"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_geom_angle_cong_err",
-            "C": "jm_cong_vertex_order_swap"
+            "A": "domain_boundary_omitted",
+            "C": "jm_geom_angle_cong_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两个直角三角形若只有一条直角边相等，另一条可以不同。",
-              "text_zh": "两个直角三角形若只有一条直角边相等，另一条可以不同。"
+              "prompt_zh": "要在三角形中认出斜边，先找哪一类角？",
+              "text_zh": "要在三角形中认出斜边，先找哪一类角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一般三角形也能无条件套用斜边、直角边判定吗？",
-              "text_zh": "一般三角形也能无条件套用斜边、直角边判定吗？",
+              "prompt_zh": "直角三角形中，直角所对的边是哪种边？",
+              "text_zh": "直角三角形中，直角所对的边是哪种边？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "斜边",
+                "直角边"
               ],
-              "sub_expected": "否",
+              "sub_expected": "斜边",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两个三角形都是直角三角形。直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
-              "text_zh": "两个三角形都是直角三角形。直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。"
+              "prompt_zh": "直角三角形。先确认两三角形都有直角，再核对直角所对的边和一条直角边。",
+              "text_zh": "直角三角形。先确认两三角形都有直角，再核对直角所对的边和一条直角边。"
             }
           ]
         },
@@ -7598,7 +7598,7 @@
           "kc_id": "j_math.u06.t06.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
+          "why_zh": "把两个直角也记为一组相等的角，核对已知边与角的位置。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -7609,29 +7609,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_tri_alt_outside_miss",
-            "C": "jm_geom_angle_cong_err",
-            "D": "jm_cong_vertex_order_swap"
+            "B": "formula_misapplied",
+            "C": "jm_pythagoras_hyp_swap",
+            "D": "jm_geom_angle_cong_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
-              "text_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。"
+              "prompt_zh": "已知的长度中是否包含斜边？",
+              "text_zh": "已知的长度中是否包含斜边？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "使用斜边、直角边判定前，首先要确认什么？",
-              "text_zh": "使用斜边、直角边判定前，首先要确认什么？",
+              "prompt_zh": "斜边、直角边判定可用于哪类三角形？",
+              "text_zh": "斜边、直角边判定可用于哪类三角形？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两三角形都是锐角三角形",
-                "两个三角形都是直角三角形",
-                "两三角形都有钝角"
+                "锐角三角形",
+                "直角三角形",
+                "钝角三角形"
               ],
-              "sub_expected": "两个三角形都是直角三角形",
+              "sub_expected": "直角三角形",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7652,17 +7652,17 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "jm_pythagoras_hyp_swap"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "jm_geom_angle_cong_err"
         }
       ],
       "eedi_choices": [
@@ -7676,25 +7676,25 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "jm_pythagoras_hyp_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "jm_geom_angle_cong_err"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
+          "point_zh": "把两个直角也记为一组相等的角，核对已知边与角的位置。",
           "required": true
         },
         {
@@ -7704,7 +7704,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "两个直角三角形若只有一条直角边相等，另一条可以不同。",
+          "point_zh": "已知的长度中是否包含斜边？",
           "required": false
         }
       ],
@@ -7724,13 +7724,13 @@
         "stem_zh": "在直角三角形 $ABC$ 中，$\\angle C=90^\\circ,AC=2,BC=3$。要使用斜边、直角边判定，哪条边必须作为斜边来比较？",
         "expected_answer": "$AB$",
         "final_answer": "$AB$",
-        "action_zh": "直角的对边是斜边，与直角相接的两条均为直角边。",
-        "why_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
+        "action_zh": "直角顶点为 $C$，不经过 $C$ 的边 $AB$ 为斜边。",
+        "why_zh": "直角的位置决定斜边。",
         "final_options": [
           {
             "key": "A",
             "text": "$AC$",
-            "misconception_code": "jm_geom_angle_cong_err"
+            "misconception_code": "jm_pythagoras_hyp_swap"
           },
           {
             "key": "B",
@@ -7744,8 +7744,8 @@
           },
           {
             "key": "D",
-            "text": "没有给出三边长度，无法确定",
-            "misconception_code": "jm_tri_alt_outside_miss"
+            "text": "不确定",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -7753,45 +7753,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t06.s1",
-            "prompt_zh": "一般三角形也能无条件套用斜边、直角边判定吗？",
-            "action_zh": "否。直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
-            "why_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
+            "prompt_zh": "直角三角形中，直角所对的边是哪种边？",
+            "action_zh": "斜边。",
+            "why_zh": "斜边在直角的对面，另外两条边相交成直角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "斜边",
+              "B": "直角边"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_geom_angle_cong_err"
+              "B": "jm_pythagoras_hyp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两个直角三角形若只有一条直角边相等，另一条可以不同",
-                "text_zh": "两个直角三角形若只有一条直角边相等，另一条可以不同"
+                "prompt_zh": "在图中遮住直角顶点，哪条边还能完整看到？",
+                "text_zh": "在图中遮住直角顶点，哪条边还能完整看到？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "使用斜边、直角边判定前，首先要确认什么？",
-                "text_zh": "使用斜边、直角边判定前，首先要确认什么？",
+                "prompt_zh": "斜边、直角边判定可用于哪类三角形？",
+                "text_zh": "斜边、直角边判定可用于哪类三角形？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个三角形都是直角三角形",
-                  "两三角形都是锐角三角形",
-                  "两三角形都有钝角"
+                  "锐角三角形",
+                  "直角三角形",
+                  "钝角三角形"
                 ],
-                "sub_expected": "两个三角形都是直角三角形",
+                "sub_expected": "直角三角形",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
-                "text_zh": "否。直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。"
+                "prompt_zh": "斜边。斜边在直角的对面，另外两条边相交成直角。",
+                "text_zh": "斜边。斜边在直角的对面，另外两条边相交成直角。"
               }
             ]
           },
@@ -7800,47 +7800,47 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t06.s1",
             "prompt_zh": "在直角三角形 $ABC$ 中，$\\angle C=90^\\circ,AC=2,BC=3$。要使用斜边、直角边判定，哪条边必须作为斜边来比较？",
-            "action_zh": "直角的对边是斜边，与直角相接的两条均为直角边。",
-            "why_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
+            "action_zh": "直角顶点为 $C$，不经过 $C$ 的边 $AB$ 为斜边。",
+            "why_zh": "直角的位置决定斜边。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$AC$",
               "B": "$BC$",
               "C": "$AB$",
-              "D": "没有给出三边长度，无法确定"
+              "D": "不确定"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_geom_angle_cong_err",
+              "A": "jm_pythagoras_hyp_swap",
               "B": "jm_cong_vertex_order_swap",
-              "D": "jm_tri_alt_outside_miss"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
-                "text_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。"
+                "prompt_zh": "哪一条边在直角的对面？",
+                "text_zh": "哪一条边在直角的对面？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一般三角形也能无条件套用斜边、直角边判定吗？",
-                "text_zh": "一般三角形也能无条件套用斜边、直角边判定吗？",
+                "prompt_zh": "直角三角形中，直角所对的边是哪种边？",
+                "text_zh": "直角三角形中，直角所对的边是哪种边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "斜边",
+                  "直角边"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "斜边",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "直角的对边是斜边，与直角相接的两条均为直角边。因此，答案为$AB$。",
-                "text_zh": "直角的对边是斜边，与直角相接的两条均为直角边。因此，答案为$AB$。"
+                "prompt_zh": "直角顶点为 $C$，不经过 $C$ 的边 $AB$ 为斜边。所以选 $AB$。",
+                "text_zh": "直角顶点为 $C$，不经过 $C$ 的边 $AB$ 为斜边。所以选 $AB$。"
               }
             ]
           }
@@ -7848,17 +7848,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "直角三角形中斜边和一条直角边对应相等可判全等，斜边必须是直角的对边。",
+            "point_zh": "直角的位置决定斜边。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "直角的对边是斜边，与直角相接的两条均为直角边。",
+            "point_zh": "直角顶点为 $C$，不经过 $C$ 的边 $AB$ 为斜边。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个直角三角形若只有一条直角边相等，另一条可以不同。",
+            "point_zh": "哪一条边在直角的对面？",
             "required": false
           }
         ]
@@ -7887,162 +7887,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=2$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=3$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=2$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=3$。按给定等边用 HL 判全等，$AB$ 的对应边是哪一条？",
+          "ok": "$CD$",
+          "w1": "$DO$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AB$ 对应 $CD$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=3$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=4$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=3$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=4$。按给定等边用 HL 判全等，$BO$ 的对应边是哪一条？",
+          "ok": "$DO$",
+          "w1": "$CD$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $BO$ 对应 $DO$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=4$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=5$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=4$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=5$。按给定等边用 HL 判全等，$AO$ 的对应边是哪一条？",
+          "ok": "$CO$",
+          "w1": "$DO$",
+          "w2": "$CD$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AO$ 对应 $CO$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=5$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=6$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=5$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=6$。按给定等边用 HL 判全等，$AB$ 的对应边是哪一条？",
+          "ok": "$CD$",
+          "w1": "$DO$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AB$ 对应 $CD$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=6$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=7$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=6$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=7$。按给定等边用 HL 判全等，$BO$ 的对应边是哪一条？",
+          "ok": "$DO$",
+          "w1": "$CD$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $BO$ 对应 $DO$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=7$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=8$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=7$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=8$。按给定等边用 HL 判全等，$AO$ 的对应边是哪一条？",
+          "ok": "$CO$",
+          "w1": "$DO$",
+          "w2": "$CD$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AO$ 对应 $CO$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=8$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=9$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=8$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=9$。按给定等边用 HL 判全等，$AB$ 的对应边是哪一条？",
+          "ok": "$CD$",
+          "w1": "$DO$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AB$ 对应 $CD$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=9$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=10$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=9$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=10$。按给定等边用 HL 判全等，$BO$ 的对应边是哪一条？",
+          "ok": "$DO$",
+          "w1": "$CD$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $BO$ 对应 $DO$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=10$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=11$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=10$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=11$。按给定等边用 HL 判全等，$AO$ 的对应边是哪一条？",
+          "ok": "$CO$",
+          "w1": "$DO$",
+          "w2": "$CD$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AO$ 对应 $CO$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=11$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=12$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=11$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=12$。按给定等边用 HL 判全等，$AB$ 的对应边是哪一条？",
+          "ok": "$CD$",
+          "w1": "$DO$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AB$ 对应 $CD$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=12$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=13$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=12$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=13$。按给定等边用 HL 判全等，$BO$ 的对应边是哪一条？",
+          "ok": "$DO$",
+          "w1": "$CD$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $BO$ 对应 $DO$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=13$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=14$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=13$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=14$。按给定等边用 HL 判全等，$AO$ 的对应边是哪一条？",
+          "ok": "$CO$",
+          "w1": "$DO$",
+          "w2": "$CD$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AO$ 对应 $CO$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=2$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=4$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=2$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=4$。按给定等边用 HL 判全等，$AB$ 的对应边是哪一条？",
+          "ok": "$CD$",
+          "w1": "$DO$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AB$ 对应 $CD$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=3$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=5$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=3$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=5$。按给定等边用 HL 判全等，$BO$ 的对应边是哪一条？",
+          "ok": "$DO$",
+          "w1": "$CD$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $BO$ 对应 $DO$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=4$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=6$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=4$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=6$。按给定等边用 HL 判全等，$AO$ 的对应边是哪一条？",
+          "ok": "$CO$",
+          "w1": "$DO$",
+          "w2": "$CD$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AO$ 对应 $CO$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "直线 $AC$ 上有点 $O$，$AO=OC=5$。在直线两侧作 $AB\\perp AC,CD\\perp AC$，且 $BO=DO=7$。用斜边、直角边判全等后，哪组对应边必相等？",
-          "ok": "$AB=CD$",
-          "w1": "$AB=BO$",
-          "w2": "$AO=DO$",
-          "w3": "$AB=DO$",
-          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$，故另一组直角边也相等。"
+          "sc": "点 $A,O,C$ 依次共线，$AO=OC=5$。点 $B,D$ 分别在直线 $AC$ 两侧，$AB\\perp AC,CD\\perp AC$，$BO=DO=7$。按给定等边用 HL 判全等，$AB$ 的对应边是哪一条？",
+          "ok": "$CD$",
+          "w1": "$DO$",
+          "w2": "$CO$",
+          "w3": "不定",
+          "reason": "直角在 $A,C$，斜边 $BO=DO$，直角边 $AO=CO$。由 HL 得 $\\triangle ABO\\cong\\triangle CDO$，所以 $AB$ 对应 $CD$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -8052,46 +8052,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t06.s2",
-          "prompt_zh": "过同一直线上不同点作垂线，这些垂线之间有什么关系？",
-          "action_zh": "互相平行。",
-          "why_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
+          "prompt_zh": "在同一平面内，过直线上两个不同的点分别作这条直线的垂线，所得两直线怎样？",
+          "action_zh": "平行。",
+          "why_zh": "同一个平面内，垂直于同一直线的两条不同直线平行。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两两垂直",
-            "B": "交于一点",
-            "C": "互相平行"
+            "A": "垂直",
+            "B": "重合",
+            "C": "平行"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "jm_geom_angle_cong_err",
-            "B": "jm_comp_supp_swap"
+            "B": "jm_cong_vertex_order_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直角三角形两个锐角互余，一锐角为 $35^\\circ$ 时另一锐角为 $55^\\circ$。",
-              "text_zh": "直角三角形两个锐角互余，一锐角为 $35^\\circ$ 时另一锐角为 $55^\\circ$。"
+              "prompt_zh": "先画两条垂线，再标出同位角。",
+              "text_zh": "先画两条垂线，再标出同位角。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个直角三角形有相等的斜边和一组对应锐角，可以判定全等吗？",
-              "text_zh": "两个直角三角形有相等的斜边和一组对应锐角，可以判定全等吗？",
+              "prompt_zh": "两直角三角形的斜边分别相等，且有一组对应锐角相等，能判定全等吗？",
+              "text_zh": "两直角三角形的斜边分别相等，且有一组对应锐角相等，能判定全等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "互相平行。从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
-              "text_zh": "互相平行。从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。"
+              "prompt_zh": "平行。同一个平面内，垂直于同一直线的两条不同直线平行。",
+              "text_zh": "平行。同一个平面内，垂直于同一直线的两条不同直线平行。"
             }
           ]
         },
@@ -8101,7 +8101,7 @@
           "kc_id": "j_math.u06.t06.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
+          "why_zh": "先配对直角顶点，再配对相等的直角边及斜边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -8112,29 +8112,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_comp_supp_swap",
-            "C": "jm_cong_vertex_order_swap",
-            "D": "jm_geom_angle_cong_err"
+            "B": "jm_cong_vertex_order_swap",
+            "C": "domain_boundary_omitted",
+            "D": "jm_pythagoras_hyp_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
-              "text_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。"
+              "prompt_zh": "两条已知的直角边都经过哪个点？",
+              "text_zh": "两条已知的直角边都经过哪个点？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "过同一直线上不同点作垂线，这些垂线之间有什么关系？",
-              "text_zh": "过同一直线上不同点作垂线，这些垂线之间有什么关系？",
+              "prompt_zh": "在同一平面内，过直线上两个不同的点分别作这条直线的垂线，所得两直线怎样？",
+              "text_zh": "在同一平面内，过直线上两个不同的点分别作这条直线的垂线，所得两直线怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两两垂直",
-                "交于一点",
-                "互相平行"
+                "垂直",
+                "重合",
+                "平行"
               ],
-              "sub_expected": "互相平行",
+              "sub_expected": "平行",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8155,17 +8155,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "jm_cong_vertex_order_swap"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "jm_pythagoras_hyp_swap"
         }
       ],
       "eedi_choices": [
@@ -8179,25 +8179,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "jm_cong_vertex_order_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "jm_pythagoras_hyp_swap"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
+          "point_zh": "先配对直角顶点，再配对相等的直角边及斜边。",
           "required": true
         },
         {
@@ -8207,7 +8207,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "直角三角形两个锐角互余，一锐角为 $35^\\circ$ 时另一锐角为 $55^\\circ$。",
+          "point_zh": "两条已知的直角边都经过哪个点？",
           "required": false
         }
       ],
@@ -8224,16 +8224,16 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "等腰直角三角形 $AOB$ 满足 $OA=OB,\\angle AOB=90^\\circ$。$A,B$ 到过 $O$ 的直线作垂线，垂足 $C,D$ 在 $O$ 两侧，$AC=2,OC=3$，求 $OD$。",
+        "stem_zh": "等腰直角三角形 $AOB$ 满足 $OA=OB,\\angle AOB=90^\\circ$。点 $A,B$ 在过 $O$ 的直线同侧，向该直线作垂线，垂足 $C,D$ 分居 $O$ 两侧，$AC=2,OC=3$。求 $OD$。",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "两个小直角三角形斜边相等，一对锐角因同角的余角相等而相等，故全等，$OD=AC$。",
-        "why_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
+        "action_zh": "直角三角形 $ACO,ODB$ 中，$\\angle CAO$ 与 $\\angle BOD$ 都是 $\\angle AOC$ 的余角，故相等。又 $AO=OB$，按角角边得 $\\triangle ACO\\cong\\triangle ODB$，因此 $OD=AC=2$。",
+        "why_zh": "由同一个角的余角相等确定两三角形中的对应锐角。",
         "final_options": [
           {
             "key": "A",
-            "text": "1",
-            "misconception_code": "jm_comp_supp_swap"
+            "text": "3",
+            "misconception_code": "jm_cong_vertex_order_swap"
           },
           {
             "key": "B",
@@ -8242,13 +8242,13 @@
           },
           {
             "key": "C",
-            "text": "3",
-            "misconception_code": "jm_geom_angle_cong_err"
+            "text": "1",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "√13",
-            "misconception_code": "jm_cong_vertex_order_swap"
+            "text": "5",
+            "misconception_code": "jm_pythagoras_hyp_swap"
           }
         ],
         "steps": [
@@ -8256,45 +8256,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t06.s2",
-            "prompt_zh": "两个直角三角形有相等的斜边和一组对应锐角，可以判定全等吗？",
-            "action_zh": "是。从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
-            "why_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
+            "prompt_zh": "两直角三角形的斜边分别相等，且有一组对应锐角相等，能判定全等吗？",
+            "action_zh": "能。",
+            "why_zh": "两个直角相等，斜边是直角的对边，结合一组相等的锐角可用角角边。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_geom_angle_cong_err"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直角三角形两个锐角互余，一锐角为 $35^\\circ$ 时另一锐角为 $55^\\circ$",
-                "text_zh": "直角三角形两个锐角互余，一锐角为 $35^\\circ$ 时另一锐角为 $55^\\circ$"
+                "prompt_zh": "除了给定的锐角，哪两个角一定相等？",
+                "text_zh": "除了给定的锐角，哪两个角一定相等？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "过同一直线上不同点作垂线，这些垂线之间有什么关系？",
-                "text_zh": "过同一直线上不同点作垂线，这些垂线之间有什么关系？",
+                "prompt_zh": "在同一平面内，过直线上两个不同的点分别作这条直线的垂线，所得两直线怎样？",
+                "text_zh": "在同一平面内，过直线上两个不同的点分别作这条直线的垂线，所得两直线怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两两垂直",
-                  "交于一点",
-                  "互相平行"
+                  "垂直",
+                  "重合",
+                  "平行"
                 ],
-                "sub_expected": "互相平行",
+                "sub_expected": "平行",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
-                "text_zh": "是。从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。"
+                "prompt_zh": "能。两个直角相等，斜边是直角的对边，结合一组相等的锐角可用角角边。",
+                "text_zh": "能。两个直角相等，斜边是直角的对边，结合一组相等的锐角可用角角边。"
               }
             ]
           },
@@ -8302,48 +8302,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t06.s2",
-            "prompt_zh": "等腰直角三角形 $AOB$ 满足 $OA=OB,\\angle AOB=90^\\circ$。$A,B$ 到过 $O$ 的直线作垂线，垂足 $C,D$ 在 $O$ 两侧，$AC=2,OC=3$，求 $OD$。",
-            "action_zh": "两个小直角三角形斜边相等，一对锐角因同角的余角相等而相等，故全等，$OD=AC$。",
-            "why_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
+            "prompt_zh": "等腰直角三角形 $AOB$ 满足 $OA=OB,\\angle AOB=90^\\circ$。点 $A,B$ 在过 $O$ 的直线同侧，向该直线作垂线，垂足 $C,D$ 分居 $O$ 两侧，$AC=2,OC=3$。求 $OD$。",
+            "action_zh": "直角三角形 $ACO,ODB$ 中，$\\angle CAO$ 与 $\\angle BOD$ 都是 $\\angle AOC$ 的余角，故相等。又 $AO=OB$，按角角边得 $\\triangle ACO\\cong\\triangle ODB$，因此 $OD=AC=2$。",
+            "why_zh": "由同一个角的余角相等确定两三角形中的对应锐角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1",
+              "A": "3",
               "B": "2",
-              "C": "3",
-              "D": "√13"
+              "C": "1",
+              "D": "5"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_comp_supp_swap",
-              "C": "jm_geom_angle_cong_err",
-              "D": "jm_cong_vertex_order_swap"
+              "A": "jm_cong_vertex_order_swap",
+              "C": "formula_misapplied",
+              "D": "jm_pythagoras_hyp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
-                "text_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。"
+                "prompt_zh": "先把平角分成直角和另外两个小角。",
+                "text_zh": "先把平角分成直角和另外两个小角。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个直角三角形有相等的斜边和一组对应锐角，可以判定全等吗？",
-                "text_zh": "两个直角三角形有相等的斜边和一组对应锐角，可以判定全等吗？",
+                "prompt_zh": "两直角三角形的斜边分别相等，且有一组对应锐角相等，能判定全等吗？",
+                "text_zh": "两直角三角形的斜边分别相等，且有一组对应锐角相等，能判定全等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个小直角三角形斜边相等，一对锐角因同角的余角相等而相等，故全等，$OD=AC$。因此，答案为$2$。",
-                "text_zh": "两个小直角三角形斜边相等，一对锐角因同角的余角相等而相等，故全等，$OD=AC$。因此，答案为$2$。"
+                "prompt_zh": "直角三角形 $ACO,ODB$ 中，$\\angle CAO$ 与 $\\angle BOD$ 都是 $\\angle AOC$ 的余角，故相等。又 $AO=OB$，按角角边得 $\\triangle ACO\\cong\\triangle ODB$，因此 $OD=AC=2$。所以选 2。",
+                "text_zh": "直角三角形 $ACO,ODB$ 中，$\\angle CAO$ 与 $\\angle BOD$ 都是 $\\angle AOC$ 的余角，故相等。又 $AO=OB$，按角角边得 $\\triangle ACO\\cong\\triangle ODB$，因此 $OD=AC=2$。所以选 2。"
               }
             ]
           }
@@ -8351,17 +8351,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "从直角找互余角，用等角的余角相等补出另一组等角，再按已知条件选角角边或斜边、直角边判定。",
+            "point_zh": "由同一个角的余角相等确定两三角形中的对应锐角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两个小直角三角形斜边相等，一对锐角因同角的余角相等而相等，故全等，$OD=AC$。",
+            "point_zh": "直角三角形 $ACO,ODB$ 中，$\\angle CAO$ 与 $\\angle BOD$ 都是 $\\angle AOC$ 的余角，故相等。又 $AO=OB$，按角角边得 $\\triangle ACO\\cong\\triangle ODB$，因此 $OD=AC=2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "直角三角形两个锐角互余，一锐角为 $35^\\circ$ 时另一锐角为 $55^\\circ$。",
+            "point_zh": "先把平角分成直角和另外两个小角。",
             "required": false
           }
         ],
@@ -8390,147 +8390,147 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "用尺规作三边长为 $2,3,4$ 的三角形，已作长为 $4$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=2,BC=3$，已画好水平底边 $AB=4$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "2",
+          "w1": "1",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。较短两边之和大于底边，且两边之差小于底边。两圆在底边两侧各有一个交点，两个三角形全等。"
         },
         {
           "val_v": 3,
-          "sc": "用尺规作三边长为 $3,4,5$ 的三角形，已作长为 $5$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=3,BC=4$，已画好水平底边 $AB=5$。在底边所在直线上方，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "1",
+          "w1": "2",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之差小于底边，底边小于两边之和。两圆交于两点，其中只有一个在底边上方。"
         },
         {
           "val_v": 4,
-          "sc": "用尺规作三边长为 $4,5,6$ 的三角形，已作长为 $6$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=4,BC=5$，已画好水平底边 $AB=9$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和等于底边，两圆外切。切点与底边两端共线，无法围成三角形。"
         },
         {
           "val_v": 5,
-          "sc": "用尺规作三边长为 $5,6,7$ 的三角形，已作长为 $7$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=5,BC=6$，已画好水平底边 $AB=12$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "2",
+          "w2": "1",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和小于底边，两圆外离，没有交点。"
         },
         {
           "val_v": 6,
-          "sc": "用尺规作三边长为 $6,7,8$ 的三角形，已作长为 $8$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=6,BC=7$，已画好水平底边 $AB=8$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "2",
+          "w1": "1",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。较短两边之和大于底边，且两边之差小于底边。两圆在底边两侧各有一个交点，两个三角形全等。"
         },
         {
           "val_v": 7,
-          "sc": "用尺规作三边长为 $7,8,9$ 的三角形，已作长为 $9$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=7,BC=8$，已画好水平底边 $AB=9$。在底边所在直线上方，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "1",
+          "w1": "2",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之差小于底边，底边小于两边之和。两圆交于两点，其中只有一个在底边上方。"
         },
         {
           "val_v": 8,
-          "sc": "用尺规作三边长为 $8,9,10$ 的三角形，已作长为 $10$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=8,BC=9$，已画好水平底边 $AB=17$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和等于底边，两圆外切。切点与底边两端共线，无法围成三角形。"
         },
         {
           "val_v": 9,
-          "sc": "用尺规作三边长为 $9,10,11$ 的三角形，已作长为 $11$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=9,BC=10$，已画好水平底边 $AB=20$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "2",
+          "w2": "1",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和小于底边，两圆外离，没有交点。"
         },
         {
           "val_v": 10,
-          "sc": "用尺规作三边长为 $10,11,12$ 的三角形，已作长为 $12$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=10,BC=11$，已画好水平底边 $AB=12$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "2",
+          "w1": "1",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。较短两边之和大于底边，且两边之差小于底边。两圆在底边两侧各有一个交点，两个三角形全等。"
         },
         {
           "val_v": 11,
-          "sc": "用尺规作三边长为 $11,12,13$ 的三角形，已作长为 $13$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=11,BC=12$，已画好水平底边 $AB=13$。在底边所在直线上方，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "1",
+          "w1": "2",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之差小于底边，底边小于两边之和。两圆交于两点，其中只有一个在底边上方。"
         },
         {
           "val_v": 12,
-          "sc": "用尺规作三边长为 $12,13,14$ 的三角形，已作长为 $14$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=12,BC=13$，已画好水平底边 $AB=25$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和等于底边，两圆外切。切点与底边两端共线，无法围成三角形。"
         },
         {
           "val_v": 13,
-          "sc": "用尺规作三边长为 $13,14,15$ 的三角形，已作长为 $15$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=13,BC=14$，已画好水平底边 $AB=28$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "2",
+          "w2": "1",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和小于底边，两圆外离，没有交点。"
         },
         {
           "val_v": 14,
-          "sc": "用尺规作三边长为 $14,15,16$ 的三角形，已作长为 $16$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=14,BC=15$，已画好水平底边 $AB=16$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "2",
+          "w1": "1",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。较短两边之和大于底边，且两边之差小于底边。两圆在底边两侧各有一个交点，两个三角形全等。"
         },
         {
           "val_v": 15,
-          "sc": "用尺规作三边长为 $15,16,17$ 的三角形，已作长为 $17$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=15,BC=16$，已画好水平底边 $AB=17$。在底边所在直线上方，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "1",
+          "w1": "2",
+          "w2": "0",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之差小于底边，底边小于两边之和。两圆交于两点，其中只有一个在底边上方。"
         },
         {
           "val_v": 16,
-          "sc": "用尺规作三边长为 $16,17,18$ 的三角形，已作长为 $18$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=16,BC=17$，已画好水平底边 $AB=33$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和等于底边，两圆外切。切点与底边两端共线，无法围成三角形。"
         },
         {
           "val_v": 17,
-          "sc": "用尺规作三边长为 $17,18,19$ 的三角形，已作长为 $19$ 的底边。接下来怎样确定第三个顶点？",
-          "ok": "以两端为圆心，分别用另两边长为半径作弧取交点",
-          "w1": "只取底边中点",
-          "w2": "把底边反向延长",
-          "w3": "以底边中点为圆心任取半径作圆",
-          "reason": "两弧的交点到两端距离分别等于另两边长，由边边边判定形状与大小。"
+          "sc": "用尺规作三角形 $ABC$，给定 $AC=17,BC=18$，已画好水平底边 $AB=36$。在整个平面内，能使三角形非退化的点 $C$ 有几个？",
+          "ok": "0",
+          "w1": "2",
+          "w2": "1",
+          "w3": "3",
+          "reason": "以 $A,B$ 为圆心，分别以 $AC,BC$ 的给定长度为半径作圆。两边之和小于底边，两圆外离，没有交点。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -8540,46 +8540,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t06.s3",
-          "prompt_zh": "复制一个角时，两组三角形各有两个对应半径和一条对应弦相等，可用什么判定？",
+          "prompt_zh": "用尺规复制一个非平角且非零的角，两组三角形有两对对应半径和一对对应弦相等。可用什么判定？",
           "action_zh": "边边边。",
-          "why_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
+          "why_zh": "半径和弦提供三对等边，所以能用边边边说明复制的角与原角相等。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "仅凭两组边相等",
-            "B": "仅凭三个角相等",
+            "A": "角边角",
+            "B": "边角边",
             "C": "边边边"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_seg_point_order_omit",
-            "B": "jm_tri_side_ineq_eq_ok"
+            "A": "jm_geom_angle_cong_err",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "指定底边一侧可选定一个交点，两侧的镜像三角形仍全等。",
-              "text_zh": "指定底边一侧可选定一个交点，两侧的镜像三角形仍全等。"
+              "prompt_zh": "画出连接两个弧端点的弦。",
+              "text_zh": "画出连接两个弧端点的弦。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在底边两侧分别作出的两个镜像三角形大小不同吗？",
-              "text_zh": "在底边两侧分别作出的两个镜像三角形大小不同吗？",
+              "prompt_zh": "两个三角形关于底边所在直线互为镜像，它们全等吗？",
+              "text_zh": "两个三角形关于底边所在直线互为镜像，它们全等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不全等",
+                "全等"
               ],
-              "sub_expected": "否",
+              "sub_expected": "全等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "边边边。按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
-              "text_zh": "边边边。按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。"
+              "prompt_zh": "边边边。半径和弦提供三对等边，所以能用边边边说明复制的角与原角相等。",
+              "text_zh": "边边边。半径和弦提供三对等边，所以能用边边边说明复制的角与原角相等。"
             }
           ]
         },
@@ -8589,7 +8589,7 @@
           "kc_id": "j_math.u06.t06.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
+          "why_zh": "圆的交点要同时符合长度、位置和不共线的要求。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -8600,26 +8600,26 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_tri_side_ineq_eq_ok",
-            "C": "jm_geom_angle_cong_err",
-            "D": "jm_seg_point_order_omit"
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "D": "jm_tri_side_ineq_eq_ok"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
-              "text_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。"
+              "prompt_zh": "先比较两圆半径之和与圆心距。",
+              "text_zh": "先比较两圆半径之和与圆心距。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复制一个角时，两组三角形各有两个对应半径和一条对应弦相等，可用什么判定？",
-              "text_zh": "复制一个角时，两组三角形各有两个对应半径和一条对应弦相等，可用什么判定？",
+              "prompt_zh": "用尺规复制一个非平角且非零的角，两组三角形有两对对应半径和一对对应弦相等。可用什么判定？",
+              "text_zh": "用尺规复制一个非平角且非零的角，两组三角形有两对对应半径和一对对应弦相等。可用什么判定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仅凭两组边相等",
-                "仅凭三个角相等",
+                "角边角",
+                "边角边",
                 "边边边"
               ],
               "sub_expected": "边边边",
@@ -8638,7 +8638,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -8648,12 +8648,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_seg_point_order_omit"
+          "misconception_code": "jm_tri_side_ineq_eq_ok"
         }
       ],
       "eedi_choices": [
@@ -8661,7 +8661,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -8673,19 +8673,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_seg_point_order_omit"
+          "misconception_code": "jm_tri_side_ineq_eq_ok"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
+          "point_zh": "圆的交点要同时符合长度、位置和不共线的要求。",
           "required": true
         },
         {
@@ -8695,7 +8695,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "指定底边一侧可选定一个交点，两侧的镜像三角形仍全等。",
+          "point_zh": "先比较两圆半径之和与圆心距。",
           "required": false
         }
       ],
@@ -8712,31 +8712,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "作斜边长 $3$、一条直角边长 $2$ 的直角三角形，先作直角边 $AB=2$，过 $A$ 作垂线。另一顶点应在什么圆上？",
-        "expected_answer": "以 $B$ 为圆心、$3$ 为半径的圆",
-        "final_answer": "以 $B$ 为圆心、$3$ 为半径的圆",
-        "action_zh": "直角在 $A$，所以 $BC$ 是斜边，所求点 $C$ 与 $B$ 相距 $3$。",
-        "why_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
+        "stem_zh": "作斜边长 $3$、直角边 $AB=2$ 的直角三角形 $ABC$，已过 $A$ 作 $AB$ 的垂线。用圆与该垂线的交点确定 $C$，应取的圆心和半径依次是什么？",
+        "expected_answer": "$B,3$",
+        "final_answer": "$B,3$",
+        "action_zh": "直角在 $A$，斜边为 $BC$。所以 $C$ 在以 $B$ 为圆心、半径为 $3$ 的圆上，且在过 $A$ 的指定垂线上。",
+        "why_zh": "以斜边的已知端点为圆心，用斜边长为半径。",
         "final_options": [
           {
             "key": "A",
-            "text": "以 $A$ 为圆心、$2$ 为半径的圆",
-            "misconception_code": "jm_tri_side_ineq_eq_ok"
+            "text": "$A,2$",
+            "misconception_code": "jm_cong_vertex_order_swap"
           },
           {
             "key": "B",
-            "text": "以 $A$ 为圆心、$3$ 为半径的圆",
-            "misconception_code": "jm_geom_angle_cong_err"
+            "text": "$A,3$",
+            "misconception_code": "jm_pythagoras_hyp_swap"
           },
           {
             "key": "C",
-            "text": "以 $B$ 为圆心、$3$ 为半径的圆",
+            "text": "$B,3$",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "以 $B$ 为圆心、$2$ 为半径的圆",
-            "misconception_code": "jm_seg_point_order_omit"
+            "text": "$B,2$",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -8744,36 +8744,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t06.s3",
-            "prompt_zh": "在底边两侧分别作出的两个镜像三角形大小不同吗？",
-            "action_zh": "否。按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
-            "why_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
+            "prompt_zh": "两个三角形关于底边所在直线互为镜像，它们全等吗？",
+            "action_zh": "全等。",
+            "why_zh": "沿底边翻折可以重合，翻折不改变长度和角度。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不全等",
+              "B": "全等"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_tri_side_ineq_eq_ok"
+              "A": "jm_cong_vertex_order_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "指定底边一侧可选定一个交点，两侧的镜像三角形仍全等",
-                "text_zh": "指定底边一侧可选定一个交点，两侧的镜像三角形仍全等"
+                "prompt_zh": "把画好的图沿底边折起来试一试。",
+                "text_zh": "把画好的图沿底边折起来试一试。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复制一个角时，两组三角形各有两个对应半径和一条对应弦相等，可用什么判定？",
-                "text_zh": "复制一个角时，两组三角形各有两个对应半径和一条对应弦相等，可用什么判定？",
+                "prompt_zh": "用尺规复制一个非平角且非零的角，两组三角形有两对对应半径和一对对应弦相等。可用什么判定？",
+                "text_zh": "用尺规复制一个非平角且非零的角，两组三角形有两对对应半径和一对对应弦相等。可用什么判定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅凭三个角相等",
-                  "边边边",
-                  "仅凭两组边相等"
+                  "角边角",
+                  "边角边",
+                  "边边边"
                 ],
                 "sub_expected": "边边边",
                 "sub_checker": "check_closed_choice"
@@ -8781,8 +8781,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
-                "text_zh": "否。按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。"
+                "prompt_zh": "全等。沿底边翻折可以重合，翻折不改变长度和角度。",
+                "text_zh": "全等。沿底边翻折可以重合，翻折不改变长度和角度。"
               }
             ]
           },
@@ -8790,48 +8790,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t06.s3",
-            "prompt_zh": "作斜边长 $3$、一条直角边长 $2$ 的直角三角形，先作直角边 $AB=2$，过 $A$ 作垂线。另一顶点应在什么圆上？",
-            "action_zh": "直角在 $A$，所以 $BC$ 是斜边，所求点 $C$ 与 $B$ 相距 $3$。",
-            "why_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
+            "prompt_zh": "作斜边长 $3$、直角边 $AB=2$ 的直角三角形 $ABC$，已过 $A$ 作 $AB$ 的垂线。用圆与该垂线的交点确定 $C$，应取的圆心和半径依次是什么？",
+            "action_zh": "直角在 $A$，斜边为 $BC$。所以 $C$ 在以 $B$ 为圆心、半径为 $3$ 的圆上，且在过 $A$ 的指定垂线上。",
+            "why_zh": "以斜边的已知端点为圆心，用斜边长为半径。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "以 $A$ 为圆心、$2$ 为半径的圆",
-              "B": "以 $A$ 为圆心、$3$ 为半径的圆",
-              "C": "以 $B$ 为圆心、$3$ 为半径的圆",
-              "D": "以 $B$ 为圆心、$2$ 为半径的圆"
+              "A": "$A,2$",
+              "B": "$A,3$",
+              "C": "$B,3$",
+              "D": "$B,2$"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_tri_side_ineq_eq_ok",
-              "B": "jm_geom_angle_cong_err",
-              "D": "jm_seg_point_order_omit"
+              "A": "jm_cong_vertex_order_swap",
+              "B": "jm_pythagoras_hyp_swap",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
-                "text_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。"
+                "prompt_zh": "斜边的已知端点是哪一个？",
+                "text_zh": "斜边的已知端点是哪一个？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在底边两侧分别作出的两个镜像三角形大小不同吗？",
-                "text_zh": "在底边两侧分别作出的两个镜像三角形大小不同吗？",
+                "prompt_zh": "两个三角形关于底边所在直线互为镜像，它们全等吗？",
+                "text_zh": "两个三角形关于底边所在直线互为镜像，它们全等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不全等",
+                  "全等"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "全等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "直角在 $A$，所以 $BC$ 是斜边，所求点 $C$ 与 $B$ 相距 $3$。因此，答案为以 $B$ 为圆心、$3$ 为半径的圆。",
-                "text_zh": "直角在 $A$，所以 $BC$ 是斜边，所求点 $C$ 与 $B$ 相距 $3$。因此，答案为以 $B$ 为圆心、$3$ 为半径的圆。"
+                "prompt_zh": "直角在 $A$，斜边为 $BC$。所以 $C$ 在以 $B$ 为圆心、半径为 $3$ 的圆上，且在过 $A$ 的指定垂线上。所以选 $B,3$。",
+                "text_zh": "直角在 $A$，斜边为 $BC$。所以 $C$ 在以 $B$ 为圆心、半径为 $3$ 的圆上，且在过 $A$ 的指定垂线上。所以选 $B,3$。"
               }
             ]
           }
@@ -8839,17 +8839,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "按三边、两边及夹角、两角及夹边或直角三角形的斜边和直角边作图时，符合条件的三角形在全等意义下唯一。",
+            "point_zh": "以斜边的已知端点为圆心，用斜边长为半径。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "直角在 $A$，所以 $BC$ 是斜边，所求点 $C$ 与 $B$ 相距 $3$。",
+            "point_zh": "直角在 $A$，斜边为 $BC$。所以 $C$ 在以 $B$ 为圆心、半径为 $3$ 的圆上，且在过 $A$ 的指定垂线上。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "指定底边一侧可选定一个交点，两侧的镜像三角形仍全等。",
+            "point_zh": "斜边的已知端点是哪一个？",
             "required": false
           }
         ]
