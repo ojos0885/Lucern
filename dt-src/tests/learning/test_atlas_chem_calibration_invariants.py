@@ -3093,6 +3093,46 @@ def test_air_and_oxygen_items_match_physical_conditions_to_each_explanation():
         )
 
 
+def _check_first_chemistry_clues(subject, unit):
+    """An L1 prompt follows the specific question even when neighboring prompts change."""
+    hints = {}
+
+    def add(k, stem, clue):
+        qs = [v.strip() for v in re.split("[①②③④]", stem)[1:]]
+        tips = [v.strip() for v in re.split("[①②③④]", clue)[1:]]
+        assert len(qs) == len(tips) >= 2, (k, stem, clue)
+        assert len(tips) == len(set(tips)), (k, tips)
+        for q, tip in zip(qs, tips, strict=True):
+            assert tip.endswith(("。", "？")) and len(tip) >= 8 and q != tip, (k, q, tip)
+            assert hints.setdefault(q, tip) == tip, (k, q, tip)
+
+    for sp in _all_chem_questions(subject):
+        k = sp["sub_kc_id"]
+        pool = sp["variant_pool"]
+        if not k.startswith(subject + "." + unit + ".") or not pool.get("scenarios"):
+            continue
+        for sc in pool["scenarios"]:
+            c = sc["clue"] if "clue" in sc else pool["params"]["clue_by_note"][0][sc["note"]]
+            add(k, sc["sc"], c)
+        tr = sp["unseen_transfer"]
+        add(k, tr["stem_zh"], tr["steps"][-1]["hints"][0]["prompt_zh"])
+    return hints
+
+
+def test_intro_laboratory_first_clues_follow_the_shuffled_pairings():
+    hints = _check_first_chemistry_clues(JUNIOR, "u01")
+    assert len(hints) == 128
+    for key, terms in (
+        ("用铜制作导线", ("导线", "热量")),
+        ("用金刚石划玻璃", ("划痕",)),
+        ("倒出液体后俯视读数", ("初读数", "终读数", "相减")),
+        ("物码放反，砝码", ("物体", "砝码", "游码")),
+        ("活塞可自由滑动", ("内外", "静止")),
+        ("另用带导管", ("运动方向", "水面")),
+    ):
+        assert any(key in q and all(term in tip for term in terms) for q, tip in hints.items()), key
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
