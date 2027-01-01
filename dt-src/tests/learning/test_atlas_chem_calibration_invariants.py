@@ -3319,6 +3319,23 @@ def test_hydrosulfide_conjugate_base_is_not_a_claim_of_complete_aqueous_conversi
     assert "化合价" in cue and "大量转化" in cue
 
 
+def test_gold_foil_deflection_separates_the_diffuse_and_nuclear_models():
+    seen = set()
+    for _, _, q, answer in _chemistry_component_records(JUNIOR, "j_chem.u03"):
+        assert "原子内部处处密实" not in q and "方向不变" not in q, q
+        if "金原子的正电荷" in q:
+            assert all(v in q for v in ("均匀分散", "大角度偏转", "实测值"))
+            assert answer == "小得多"
+            seen.add("diffuse")
+        elif "α粒子" in q and "弹回" in q:
+            assert "多数" in q and "极少数" in q
+            seen.add(answer)
+        elif "α粒子" in q and "排斥" in q:
+            assert "带正电" in q and answer == "原子核带正电"
+            seen.add("charge")
+    assert seen == {"diffuse", "charge", "很小", "很小的区域"}
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

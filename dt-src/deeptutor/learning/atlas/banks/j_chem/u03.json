@@ -6969,7 +6969,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 中子是否带电？　② 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？",
+            "sc": "① 中子是否带电？　② 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -7000,7 +7000,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 核外带负电的粒子是什么？　② 极少数α粒子被弹回，说明集中质量的部分体积怎样？",
+            "sc": "① 核外带负电的粒子是什么？　② 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -7062,7 +7062,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 最常见的氢原子核中有几个中子？　② 大多数α粒子穿过金箔方向不变，说明原子内部怎样？",
+            "sc": "① 最常见的氢原子核中有几个中子？　② 多数α粒子穿过金箔后没有明显偏转，说明原子内部怎样？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -7093,7 +7093,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 核外带负电的粒子是什么？　② 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？",
+            "sc": "① 核外带负电的粒子是什么？　② 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -7217,7 +7217,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 核外带负电的粒子是什么？　② 大多数α粒子穿过金箔方向不变，说明原子内部怎样？",
+            "sc": "① 核外带负电的粒子是什么？　② 多数α粒子穿过金箔后没有明显偏转，说明原子内部怎样？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -7341,7 +7341,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 最常见的氢原子核中有几个中子？　② 极少数α粒子被弹回，说明集中质量的部分体积怎样？",
+            "sc": "① 最常见的氢原子核中有几个中子？　② 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -7372,7 +7372,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 最常见的氢原子核中有几个中子？　② 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？",
+            "sc": "① 最常见的氢原子核中有几个中子？　② 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -7403,7 +7403,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 中子是否带电？　② 大多数α粒子穿过金箔方向不变，说明原子内部怎样？",
+            "sc": "① 中子是否带电？　② 多数α粒子穿过金箔后没有明显偏转，说明原子内部怎样？",
             "tag_w1": "jc_atom_struct_proton_id",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_atom_struct_proton_id",
@@ -8209,7 +8209,7 @@
         "mode": "scenario_cartesian",
         "scenarios": [
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 极少数α粒子被弹回，说明集中质量的部分体积怎样？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8240,7 +8240,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 原子的大部分质量集中在哪里？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 原子的大部分质量集中在哪里？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8271,7 +8271,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 原子的大部分质量集中在哪里？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 原子的大部分质量集中在哪里？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_obs_conclusion_as_phenom",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8302,7 +8302,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 质子带哪种电荷？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 质子带哪种电荷？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8333,7 +8333,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 原子核含8个质子和10个中子，中性原子有几个电子？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 原子核含8个质子和10个中子，中性原子有几个电子？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8364,7 +8364,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 最常见的氢原子核中有几个中子？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 最常见的氢原子核中有几个中子？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8426,7 +8426,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 碳原子序数为6，中性碳原子有几个电子？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 碳原子序数为6，中性碳原子有几个电子？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8519,7 +8519,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 中性原子含11个质子，核电荷数是多少？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 中性原子含11个质子，核电荷数是多少？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8550,7 +8550,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 中性原子含11个质子，核电荷数是多少？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 中性原子含11个质子，核电荷数是多少？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8612,7 +8612,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 原子核含8个质子和10个中子，中性原子有几个电子？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 原子核含8个质子和10个中子，中性原子有几个电子？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8643,7 +8643,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 核外带负电的粒子是什么？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 核外带负电的粒子是什么？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8674,7 +8674,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 判断中性原子的原子序数应数什么？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 判断中性原子的原子序数应数什么？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8705,7 +8705,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 最常见的氢原子核中有几个中子？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 最常见的氢原子核中有几个中子？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8736,7 +8736,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 极少数α粒子被弹回，说明集中质量的部分体积怎样？　② 中子是否带电？",
+            "sc": "① 多数α粒子近乎直穿金箔，极少数被弹回。由此推断，集中了原子大部分质量的区域相对整个原子有多大？　② 中子是否带电？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8829,7 +8829,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 碳原子序数为6，中性碳原子有几个电子？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 碳原子序数为6，中性碳原子有几个电子？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8891,7 +8891,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 中子是否带电？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 中子是否带电？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8922,7 +8922,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 少数带正电的α粒子受到原子核排斥而明显偏转，支持原子核带什么电？　② 判断中性原子的原子序数应数什么？",
+            "sc": "① 实验中，带正电的α粒子靠近原子核时受排斥而偏转。据此推断原子核带什么电？　② 判断中性原子的原子序数应数什么？",
             "tag_w1": "jc_obs_conclusion_as_phenom",
             "tag_w2": "jc_atom_struct_proton_id",
             "tag_w3": "jc_obs_conclusion_as_phenom",
@@ -8993,7 +8993,7 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_chem.u03.t03.s3",
-          "prompt_zh": "大多数α粒子穿过金箔方向不变，说明原子内部怎样？",
+          "prompt_zh": "多数α粒子穿过金箔后没有明显偏转，说明原子内部怎样？",
           "action_zh": "在金箔散射实验中，大多数α粒子直穿而过，少数明显偏转，极少数被弹回。由此推断原子中有很小、带正电且集中了大部分质量的原子核。 本题应选“大部分空间较空”。",
           "why_zh": "在金箔散射实验中，大多数α粒子直穿而过，少数明显偏转，极少数被弹回。由此推断原子中有很小、带正电且集中了大部分质量的原子核。",
           "answer_type": "choice",
@@ -9096,7 +9096,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 如果金箔中原子内部处处密实，直穿薄箔的粒子比例预计比实测结果怎样？　② 极少数α粒子被弹回，提示正电荷集中在怎样的区域？",
+        "stem_zh": "① 若金原子的正电荷均匀分散在整个原子内，在相同实验条件下，预计发生大角度偏转的α粒子比例与实测值相比怎样？　② 多数α粒子近乎直穿金箔，极少数却被弹回。这提示正电荷集中在怎样的区域？",
         "expected_answer": "① 小得多　② 很小的区域",
         "final_answer": "① 小得多　② 很小的区域",
         "action_zh": "① 小得多　② 很小的区域",
