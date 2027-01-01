@@ -2730,6 +2730,63 @@ def test_diamond_neighbor_projection_specifies_a_conventional_cell_and_a_pair():
         assert ("体心" if "308 pm" in last["options"][letter] else "均摊权重") in s
 
 
+def test_starch_glucose_evidence_distinguishes_conversion_from_non_detection():
+    topic = "h_chem.u12.t08"
+    k = topic + ".s3"
+    checks = Counter()
+    for layer, group, q, answer in _chemistry_component_records(HIGH, topic):
+        if "原淀粉水解到" in q or "按教材检验可判断到" in q:
+            assert "数据无误" in q and "定量" in q
+            start, mass, percent = map(Fraction, re.findall(r"[0-9]+\.[0-9]+", q))
+            assert start == mass * percent / 100 and answer == "充分水解"
+            checks["carbon", group] += 1
+        if answer == "已生成还原糖":
+            assert "原样对照" in q and "砖红色" in q and "检出还原糖" not in q
+            checks["copper", group] += 1
+    assert checks == Counter(
+        {
+            ("carbon", "case"): 41,
+            ("carbon", "lookup"): 4,
+            ("carbon", "transfer"): 3,
+            ("copper", "case"): 32,
+            ("copper", "lookup"): 4,
+            ("copper", "transfer"): 1,
+            ("copper", "step"): 1,
+        }
+    )
+    for layer in ("banks", "variants", "trees", "feynman"):
+        entries = (
+            _banks(HIGH) if layer == "banks" else (r.get("spec", r) for r in _pack(HIGH, layer))
+        )
+        for row in entries:
+            if not row["sub_kc_id"].startswith(topic + "."):
+                continue
+            assert all(
+                "就能区分未水解" not in text and "尚未开始水解" not in text
+                for _, text in _fields(row)
+            )
+            if layer in ("trees", "feynman"):
+                if row["sub_kc_id"] == k:
+                    note = (
+                        row["why_invent_zh"]
+                        if layer == "feynman"
+                        else row["step_branch_index"]["s2"]["why_this_step_zh"]
+                    )
+                    assert "较短糖链" in note
+                continue
+            pool = row["variant_pool"]
+            for sc in pool.get("scenarios", []):
+                if "原淀粉水解到" in sc["sc"]:
+                    assert "7.20 g" in pool["params"]["reason_by_note"][0][sc["note"]]
+            if row["sub_kc_id"] == k and layer == "banks":
+                st = row["unseen_transfer"]["steps"][-1]
+                assert "碳守恒" in st["why_zh"] and "碱性" in st["why_zh"]
+                assert len(set(st["distractor_misconceptions"].values())) == 3
+                for a, tag in st["distractor_misconceptions"].items():
+                    question = offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+                    assert {"A": "水当成干扰", "B": "残酸", "D": "碳"}[a] in question
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
