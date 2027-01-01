@@ -2066,7 +2066,8 @@ def test_junior_u01_reciprocals_and_order_of_operations():
 
 
 @pytest.mark.parametrize(
-    ("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4), (_H, 4)]
+    ("subject", "unit"),
+    [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4), (_H, 4), (_J, 5)],
 )
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
@@ -7832,3 +7833,115 @@ def test_senior_u05_acute_triangle_bounds_and_cyclic_quadrilaterals():
             assert int(answer) == p * p + p * q
             cyclic += 1
     assert interior == {True, False} and third and cyclic
+
+
+def test_junior_u05_sample_size_frequencies_and_group_boundaries():
+    from fractions import Fraction
+
+    trends = set()
+    edges = set()
+    for item in _unit_questions(
+        _J, 5, "t10.s1", "t10.s2", "t10.s3", "t10.s4", "t11.s1", "t11.s2", "t11.s3"
+    ):
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st = item["stem_zh"]
+        answer = item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        nums = list(map(int, re.findall(r"-?\d+", st)))
+        if ".boss07" in item["problem_id"]:
+            pop, size, count = nums
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == size
+            ratio = Fraction(count, size)
+            assert Fraction(b["options"][b["expected_answer"]]) == ratio
+            assert Fraction(answer) == ratio * (360 if "圆心角" in st else pop)
+        elif ".boss09" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            size, _, _, p, _, _, q, _, _ = nums[:9]
+            r = size - p - q
+            assert int(b["options"][b["expected_answer"]]) == r
+            if "随机抽样" in st:
+                assert Fraction(answer) == Fraction(nums[-1] * r, size)
+            else:
+                probe = int(re.search(r"\d+", a["prompt_zh"])[0])
+                assert int(a["options"][a["expected_answer"]]) == (p if probe < 10 else q)
+                edges.add(probe)
+                assert int(answer) == 2 * r
+        elif "名册" in st:
+            assert len(nums) == 3, st
+            pop, size, absent = nums
+            assert 0 < absent < size < pop and int(answer) == size - absent
+            assert "不带单位" in work
+        elif "灯泡" in st:
+            assert "全批随机" in answer
+        elif "骑车" in st:
+            pop, size, count = nums
+            assert int(answer) * size == pop * count and "估计" in work
+        elif "不同的学生参加" in st:
+            assert "不放回" in answer and "每一对" in work
+        elif "圆心角" in st:
+            size, count = nums
+            assert size * Fraction(answer) == 360 * count
+        elif "甲乙丙" in st:
+            assert int(answer) == 2 * sum(nums)
+        elif "借书量" in st:
+            a, b, c = nums
+            assert a != b and b != c
+            trends.add(answer)
+            assert (
+                answer
+                == {
+                    (True, True): "连续上升",
+                    (True, False): "先升后降",
+                    (False, True): "先降后升",
+                    (False, False): "连续下降",
+                }[a < b, b < c]
+            )
+        elif "三个月" in st:
+            a, b, c = nums
+            assert b - a < c - b and answer == "第二月至第三月"
+        elif "极差" in st:
+            lo, hi = nums
+            assert lo < 0 and int(answer) == hi - lo
+        elif "身高" in st:
+            assert answer == "只计入后一组"
+        elif "第三组" in st:
+            size, p, q = nums
+            assert int(answer) + p + q == size and int(answer) != p + q
+        elif "纵轴" in st:
+            p, size = nums
+            assert Fraction(answer) == Fraction(p, size)
+        elif "明细" in st:
+            assert answer == "各户的常住人数"
+        else:
+            pop, size, count = nums
+            assert int(answer) * size == 2 * pop * count and "估计" in work
+    assert edges == {9, 10} and len(trends) == 4
+
+
+def test_junior_u05_sample_checkpoints_use_observed_rates_as_estimates():
+    for unseen in (False, True):
+        for card in _checkpoints("j_math.m8.k5", unseen):
+            assert card.correct_zh == card.correct_en and all(
+                z == e for z, e, _ in card.distractors
+            )
+            nums = list(map(int, re.findall(r"\d+", card.stem_zh)))
+            assert nums == list(map(int, re.findall(r"\d+", card.stem_en)))
+            total, size, count = nums
+            assert 0 < count < size
+            value = int(card.correct_zh.strip("$"))
+            wrong = {m: int(z.strip("$")) for z, e, m in card.distractors}
+            if unseen:
+                assert "机会相同" in card.stem_zh and "equal chances" in card.stem_en
+                assert "标记未脱落" in card.stem_zh and "no tag loss" in card.stem_en
+                assert r"\approx" in card.explanation_zh and r"\approx" in card.explanation_en
+                assert count * value == total * size
+                assert wrong["jm_stat_sample_bias_size"] == total + size - count
+                assert wrong["formula_misapplied"] == value + total
+            else:
+                assert "估计" in card.stem_zh and "estimate" in card.stem_en.lower()
+                assert size * value == total * count
+                assert wrong["jm_hist_freq_vs_ratio"] == total - value
+                assert wrong["jm_stat_sample_bias_size"] == count
+            assert min(abs(w - value) for w in wrong.values()) > value / 100

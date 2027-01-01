@@ -1211,7 +1211,9 @@
       ],
       "misconception_codes": [
         "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "domain_boundary_omitted",
+        "jm_hist_freq_vs_ratio",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1254,7 +1256,9 @@
       ],
       "misconception_codes": [
         "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "jm_hist_freq_vs_ratio",
+        "formula_misapplied",
+        "jm_prob_replace_vs_noreplace"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1296,6 +1300,8 @@
       ],
       "misconception_codes": [
         "jm_hist_freq_vs_ratio",
+        "formula_misapplied",
+        "domain_boundary_omitted",
         "jm_stat_sample_bias_size"
       ],
       "verifier_binding": {
@@ -1335,8 +1341,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "sign_inversion",
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1375,9 +1383,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_hist_freq_vs_ratio",
         "jm_ineq_endpt_open_closed",
-        "jm_stat_sample_bias_size"
+        "jm_hist_freq_vs_ratio",
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1417,7 +1426,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_hist_freq_vs_ratio",
-        "jm_stat_sample_bias_size"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1457,7 +1468,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "jm_word_rate_work_unit",
+        "jm_hist_freq_vs_ratio",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",

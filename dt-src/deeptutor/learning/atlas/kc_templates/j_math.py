@@ -1576,49 +1576,37 @@ def _jm_m8_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m8_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    sample_n = rng.choice([100, 200])
-    good = rng.choice([88, 92, 95]) if sample_n == 100 else rng.choice([176, 184, 190])
-    pop = rng.choice([1000, 2000])
-    est = good * pop // sample_n
     if unseen:
-        # Mark-recapture fish pond estimation! Tagged M, catch n with m tagged -> N = M*n/m
-        tagged = rng.choice([40, 50])
-        caught = rng.choice([60, 80])
-        recap = rng.choice([4, 5])
-        est_fish = tagged * caught // recap
-        return kc_spec(
-            stem_zh=f"用“标记重捕法”估算池塘鱼的总数：先捕捞 ${tagged}$ 条鱼做标记后放回，假定鱼群总数稳定、标记保留且鱼群已充分混合。几天后随机捕捞 ${caught}$ 条鱼发现其中有标记的鱼 ${recap}$ 条。据此估算池塘鱼约有：",
-            stem_en=f"Capture-recapture: ${tagged}$ fish are tagged. Later, a catch of ${caught}$ has ${recap}$ tagged. Estimate total fish:",
-            correct_zh=f"${est_fish}$ 条",
-            correct_en=f"${est_fish}$ fish",
-            distractors_zh=[
-                f"${tagged * recap}$ 条",
-                f"${caught * recap}$ 条",
-                f"${est_fish * 2}$ 条",
-            ],
-            distractors_en=[
-                f"${tagged * recap}$ fish",
-                f"${caught * recap}$ fish",
-                f"${est_fish * 2}$ fish",
-            ],
-            explanation_zh=f"以重捕样本的标记比例估计总体的标记比例，列出 $\\frac{{{tagged}}}{{N}} \\approx \\frac{{{recap}}}{{{caught}}}$ 解得 $N \\approx \\frac{{{tagged}\\times {caught}}}{{{recap}}} = {est_fish}$ 条。",
-            explanation_en=f"Assuming thorough mixing, no tag loss and a stable population, use ${tagged}/N \\approx {recap}/{caught}$ to estimate $N\\approx {est_fish}$.",
+        tagged = rng.choice((40, 50, 60))
+        size = rng.choice((60, 80))
+        seen = rng.choice((4, 5, 8))
+        n = tagged * size // seen
+        prop = rf"\frac{{{tagged}}}{{N}}\approx\frac{{{seen}}}{{{size}}}"
+        calculation = rf"N\approx \frac{{{tagged}\times {size}}}{{{seen}}}={n}"
+        return _math_choices(
+            stem_zh=rf"给池塘中 ${tagged}$ 条鱼做标记后放回。待鱼群充分混合，随机捕得 ${size}$ 条，其中 ${seen}$ 条有标记。假定总数稳定、标记未脱落，且每条鱼被捕的机会相同。按重捕样本的标记比例估计池塘里约有多少条鱼？",
+            stem_en=rf"Tag and release ${tagged}$ fish. After thorough mixing, a random catch of ${size}$ fish includes ${seen}$ tagged fish. Assume a stable population, no tag loss and equal chances of capture. Use the tagged proportion to estimate the population.",
+            choices=tuple(map(str, (n, tagged + size - seen, n + tagged, n - tagged))),
+            explanation_zh=rf"设鱼的总数为 $N$。用样本中的标记比例估计总体中的标记比例，得 ${prop}$。因重捕的标记鱼数大于零，可得 ${calculation}$。该估计已包含标记鱼。",
+            explanation_en=rf"Let $N$ be the total. Estimate the tagged fraction in the pond from the sample, ${prop}$. The recapture count is positive, so ${calculation}$. This estimate already includes the tagged fish.",
             misc_codes=(
-                "jm_coord_sym_stat_err",
-                "jm_prob_freq_vs_theory",
-                "jm_linear_slope_int_swap",
+                "jm_stat_sample_bias_size",
+                "formula_misapplied",
+                "jm_transposition_no_flip",
             ),
         )
-    return kc_spec(
-        stem_zh=f"某批次共 ${pop}$ 件产品，随机抽检 ${sample_n}$ 件发现合格 ${good}$ 件，据此估计该批次合格产品约有：",
-        stem_en=f"In a lot of ${pop}$ items, a random sample of ${sample_n}$ has ${good}$ passing. Estimated passing count in the lot:",
-        correct_zh=f"${est}$ 件",
-        correct_en=f"${est}$ items",
-        distractors_zh=[f"${pop - est}$ 件", f"${good * 2}$ 件", f"${est - 100}$ 件"],
-        distractors_en=[f"${pop - est}$ items", f"${good * 2}$ items", f"${est - 100}$ items"],
-        explanation_zh=f"样本合格率为 $\\frac{{{good}}}{{{sample_n}}}$，估计总体合格数为 ${pop}\\times\\frac{{{good}}}{{{sample_n}}} = {est}$ 件。",
-        explanation_en=f"Sample pass rate ${good}/{sample_n}$ applied to ${pop}$ yields ${est}$ items.",
-        misc_codes=("jm_coord_sym_stat_err", "jm_linear_slope_int_swap", "sign_inversion"),
+    total = rng.choice((1000, 2000))
+    sample = rng.choice((100, 200))
+    good = rng.choice((88, 92, 95)) * sample // 100
+    n = total * good // sample
+    estimate = rf"{total}\times\frac{{{good}}}{{{sample}}}={n}"
+    return _math_choices(
+        stem_zh=rf"从 ${total}$ 件产品中随机抽取 ${sample}$ 件，检出 ${good}$ 件合格。按样本合格率估计整批合格产品约有多少件？",
+        stem_en=rf"A batch contains ${total}$ items. In a random sample of ${sample}$ items, ${good}$ pass inspection. Use the sample pass rate to estimate how many items in the whole batch pass.",
+        choices=tuple(map(str, (n, total - n, good, n - good))),
+        explanation_zh=rf"样本合格率为 ${good}/{sample}$。用整批数量乘以样本合格率，得 ${estimate}$，估计约有 ${n}$ 件合格。抽检的产品也在整批之内。",
+        explanation_en=rf"The sample pass rate is ${good}/{sample}$. Applying it to the whole batch gives ${estimate}$, an estimate of ${n}$ passing items including those sampled.",
+        misc_codes=("jm_hist_freq_vs_ratio", "jm_stat_sample_bias_size", "formula_misapplied"),
     )
 
 
