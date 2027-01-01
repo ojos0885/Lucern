@@ -8484,3 +8484,49 @@ def test_junior_u06_polygon_counts_turns_and_cut_endpoints():
         else:
             assert "凸" in st and answer == 180 * (n - 2)
     assert polygon_sizes == set(range(3, 23))
+
+
+def test_senior_u06_complex_displacements_midpoints_and_nearest_points():
+    regimes = set()
+    coord_types = set()
+    for item in _unit_questions(_H, 6, "t03.s1", "t03.s2", "t03.s3"):
+        _assert_margin(_H, item)
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        action = item["steps"][-1]["action_zh"]
+        v = list(map(int, re.findall(r"-?\d+", st)))
+        if "平行四边形" in st:
+            assert "依次" in st
+            raw = re.search(r"复数 \$([^$]+),z\$", st)[1]
+            a, b, c = [complex(z.replace("i", "j")) for z in raw.split(",")]
+            d = a + c - b
+            assert ((b - a).conjugate() * (c - a)).imag != 0 and "z_D" in action
+            if "实部" in st:
+                coord_types.add("real")
+                assert int(ans) == d.real and d.real not in (a.real, b.real, c.real)
+            elif "虚部" in st:
+                coord_types.add("imag")
+                assert int(ans) == d.imag and d.imag not in (a.imag, b.imag, c.imag)
+            else:
+                coord_types.add("complex")
+                assert complex(ans.strip("$").replace("i", "j")) == d and d.real * d.imag != 0
+        elif "最" in st:
+            dist, r = map(abs, v)
+            regimes.add(("最大" in st, (dist > r) - (dist < r)))
+            expected = dist + r if "最大" in st else abs(dist - r)
+            assert int(ans) == expected
+            assert "取 $z=" in action and "圆" in st
+            assert all(int(o) >= 0 for o in item["steps"][-1]["options"].values())
+            if dist == r and "最小" in st:
+                assert "取 $z=0$" in action
+        else:
+            z1, z2 = [
+                complex(z.replace("i", "j")) for z in re.findall(r"z_[12]=(-?\d+(?:[+-]\d+i)?)", st)
+            ]
+            if ans.startswith("$"):
+                assert complex(ans.strip("$").replace("i", "j")) == z1 - z2
+                assert not re.search(r"(?<!\d)1i", ans)
+            else:
+                assert int(ans) == abs(z1 - z2)
+    assert coord_types == {"real", "imag", "complex"}
+    assert regimes == set(itertools.product((False, True), (-1, 0, 1)))

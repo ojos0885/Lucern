@@ -3411,163 +3411,163 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "val_w": 3,
-          "sc": "若 $z_1=2+3i,\\ z_2=-3+2i$，求 $z_1-z_2$。",
-          "ok": "$5+1i$",
-          "w1": "$5-1i$",
-          "w2": "$-1+5i$",
-          "w3": "$-5-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $2+3$ 和 $3-2$。"
+          "val_w": 5,
+          "sc": "若 $z_1=2+5i,\\ z_2=-5+2i$，求 $z_1-z_2$。",
+          "ok": "$7+3i$",
+          "w1": "$-3+7i$",
+          "w2": "$7+7i$",
+          "w3": "$3+7i$",
+          "reason": "去掉减号后的括号，实部为 $2-(-5)=7$，虚部为 $5-2=3$，所以差是 $7+3i$。"
         },
         {
           "val_v": 3,
-          "val_w": 4,
-          "sc": "若 $z_1=3+4i,\\ z_2=-4+3i$，求 $z_1-z_2$。",
-          "ok": "$7+1i$",
-          "w1": "$7-1i$",
-          "w2": "$-1+7i$",
-          "w3": "$-7-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $3+4$ 和 $4-3$。"
+          "val_w": 6,
+          "sc": "若 $z_1=3+6i,\\ z_2=-6+3i$，求 $z_1-z_2$。",
+          "ok": "$9+3i$",
+          "w1": "$-3+9i$",
+          "w2": "$9+9i$",
+          "w3": "$3+9i$",
+          "reason": "去掉减号后的括号，实部为 $3-(-6)=9$，虚部为 $6-3=3$，所以差是 $9+3i$。"
         },
         {
           "val_v": 4,
-          "val_w": 5,
-          "sc": "若 $z_1=4+5i,\\ z_2=-5+4i$，求 $z_1-z_2$。",
-          "ok": "$9+1i$",
-          "w1": "$9-1i$",
-          "w2": "$-1+9i$",
-          "w3": "$-9-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $4+5$ 和 $5-4$。"
+          "val_w": 7,
+          "sc": "若 $z_1=4+7i,\\ z_2=-7+4i$，求 $z_1-z_2$。",
+          "ok": "$11+3i$",
+          "w1": "$-3+11i$",
+          "w2": "$11+11i$",
+          "w3": "$3+11i$",
+          "reason": "去掉减号后的括号，实部为 $4-(-7)=11$，虚部为 $7-4=3$，所以差是 $11+3i$。"
         },
         {
           "val_v": 5,
-          "val_w": 6,
-          "sc": "若 $z_1=5+6i,\\ z_2=-6+5i$，求 $z_1-z_2$。",
-          "ok": "$11+1i$",
-          "w1": "$11-1i$",
-          "w2": "$-1+11i$",
-          "w3": "$-11-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $5+6$ 和 $6-5$。"
+          "val_w": 8,
+          "sc": "若 $z_1=5+8i,\\ z_2=-8+5i$，求 $z_1-z_2$。",
+          "ok": "$13+3i$",
+          "w1": "$-3+13i$",
+          "w2": "$13+13i$",
+          "w3": "$3+13i$",
+          "reason": "去掉减号后的括号，实部为 $5-(-8)=13$，虚部为 $8-5=3$，所以差是 $13+3i$。"
         },
         {
           "val_v": 6,
-          "val_w": 7,
-          "sc": "若 $z_1=6+7i,\\ z_2=-7+6i$，求 $z_1-z_2$。",
-          "ok": "$13+1i$",
-          "w1": "$13-1i$",
-          "w2": "$-1+13i$",
-          "w3": "$-13-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $6+7$ 和 $7-6$。"
+          "val_w": 9,
+          "sc": "若 $z_1=6+9i,\\ z_2=-9+6i$，求 $z_1-z_2$。",
+          "ok": "$15+3i$",
+          "w1": "$-3+15i$",
+          "w2": "$15+15i$",
+          "w3": "$3+15i$",
+          "reason": "去掉减号后的括号，实部为 $6-(-9)=15$，虚部为 $9-6=3$，所以差是 $15+3i$。"
         },
         {
           "val_v": 7,
-          "val_w": 8,
-          "sc": "若 $z_1=7+8i,\\ z_2=-8+7i$，求 $z_1-z_2$。",
-          "ok": "$15+1i$",
-          "w1": "$15-1i$",
-          "w2": "$-1+15i$",
-          "w3": "$-15-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $7+8$ 和 $8-7$。"
+          "val_w": 10,
+          "sc": "若 $z_1=7+10i,\\ z_2=-10+7i$，求 $z_1-z_2$。",
+          "ok": "$17+3i$",
+          "w1": "$-3+17i$",
+          "w2": "$17+17i$",
+          "w3": "$3+17i$",
+          "reason": "去掉减号后的括号，实部为 $7-(-10)=17$，虚部为 $10-7=3$，所以差是 $17+3i$。"
         },
         {
           "val_v": 8,
-          "val_w": 9,
-          "sc": "若 $z_1=8+9i,\\ z_2=-9+8i$，求 $z_1-z_2$。",
-          "ok": "$17+1i$",
-          "w1": "$17-1i$",
-          "w2": "$-1+17i$",
-          "w3": "$-17-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $8+9$ 和 $9-8$。"
+          "val_w": 11,
+          "sc": "若 $z_1=8+11i,\\ z_2=-11+8i$，求 $z_1-z_2$。",
+          "ok": "$19+3i$",
+          "w1": "$-3+19i$",
+          "w2": "$19+19i$",
+          "w3": "$3+19i$",
+          "reason": "去掉减号后的括号，实部为 $8-(-11)=19$，虚部为 $11-8=3$，所以差是 $19+3i$。"
         },
         {
           "val_v": 9,
-          "val_w": 10,
-          "sc": "若 $z_1=9+10i,\\ z_2=-10+9i$，求 $z_1-z_2$。",
-          "ok": "$19+1i$",
-          "w1": "$19-1i$",
-          "w2": "$-1+19i$",
-          "w3": "$-19-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $9+10$ 和 $10-9$。"
+          "val_w": 12,
+          "sc": "若 $z_1=9+12i,\\ z_2=-12+9i$，求 $z_1-z_2$。",
+          "ok": "$21+3i$",
+          "w1": "$-3+21i$",
+          "w2": "$21+21i$",
+          "w3": "$3+21i$",
+          "reason": "去掉减号后的括号，实部为 $9-(-12)=21$，虚部为 $12-9=3$，所以差是 $21+3i$。"
         },
         {
           "val_v": 10,
-          "val_w": 11,
-          "sc": "若 $z_1=10+11i,\\ z_2=-11+10i$，求 $z_1-z_2$。",
-          "ok": "$21+1i$",
-          "w1": "$21-1i$",
-          "w2": "$-1+21i$",
-          "w3": "$-21-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $10+11$ 和 $11-10$。"
+          "val_w": 13,
+          "sc": "若 $z_1=10+13i,\\ z_2=-13+10i$，求 $z_1-z_2$。",
+          "ok": "$23+3i$",
+          "w1": "$-3+23i$",
+          "w2": "$23+23i$",
+          "w3": "$3+23i$",
+          "reason": "去掉减号后的括号，实部为 $10-(-13)=23$，虚部为 $13-10=3$，所以差是 $23+3i$。"
         },
         {
           "val_v": 11,
-          "val_w": 12,
-          "sc": "若 $z_1=11+12i,\\ z_2=-12+11i$，求 $z_1-z_2$。",
-          "ok": "$23+1i$",
-          "w1": "$23-1i$",
-          "w2": "$-1+23i$",
-          "w3": "$-23-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $11+12$ 和 $12-11$。"
+          "val_w": 14,
+          "sc": "若 $z_1=11+14i,\\ z_2=-14+11i$，求 $z_1-z_2$。",
+          "ok": "$25+3i$",
+          "w1": "$-3+25i$",
+          "w2": "$25+25i$",
+          "w3": "$3+25i$",
+          "reason": "去掉减号后的括号，实部为 $11-(-14)=25$，虚部为 $14-11=3$，所以差是 $25+3i$。"
         },
         {
           "val_v": 12,
-          "val_w": 13,
-          "sc": "若 $z_1=12+13i,\\ z_2=-13+12i$，求 $z_1-z_2$。",
-          "ok": "$25+1i$",
-          "w1": "$25-1i$",
-          "w2": "$-1+25i$",
-          "w3": "$-25-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $12+13$ 和 $13-12$。"
+          "val_w": 15,
+          "sc": "若 $z_1=12+15i,\\ z_2=-15+12i$，求 $z_1-z_2$。",
+          "ok": "$27+3i$",
+          "w1": "$-3+27i$",
+          "w2": "$27+27i$",
+          "w3": "$3+27i$",
+          "reason": "去掉减号后的括号，实部为 $12-(-15)=27$，虚部为 $15-12=3$，所以差是 $27+3i$。"
         },
         {
           "val_v": 13,
-          "val_w": 14,
-          "sc": "若 $z_1=13+14i,\\ z_2=-14+13i$，求 $z_1-z_2$。",
-          "ok": "$27+1i$",
-          "w1": "$27-1i$",
-          "w2": "$-1+27i$",
-          "w3": "$-27-1i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $13+14$ 和 $14-13$。"
+          "val_w": 16,
+          "sc": "若 $z_1=13+16i,\\ z_2=-16+13i$，求 $z_1-z_2$。",
+          "ok": "$29+3i$",
+          "w1": "$-3+29i$",
+          "w2": "$29+29i$",
+          "w3": "$3+29i$",
+          "reason": "去掉减号后的括号，实部为 $13-(-16)=29$，虚部为 $16-13=3$，所以差是 $29+3i$。"
         },
         {
           "val_v": 2,
-          "val_w": 4,
-          "sc": "若 $z_1=2+4i,\\ z_2=-4+2i$，求 $z_1-z_2$。",
-          "ok": "$6+2i$",
-          "w1": "$6-2i$",
-          "w2": "$-2+6i$",
-          "w3": "$-6-2i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $2+4$ 和 $4-2$。"
+          "val_w": 6,
+          "sc": "若 $z_1=2+6i,\\ z_2=-6+2i$，求 $z_1-z_2$。",
+          "ok": "$8+4i$",
+          "w1": "$-4+8i$",
+          "w2": "$8+8i$",
+          "w3": "$4+8i$",
+          "reason": "去掉减号后的括号，实部为 $2-(-6)=8$，虚部为 $6-2=4$，所以差是 $8+4i$。"
         },
         {
           "val_v": 3,
-          "val_w": 5,
-          "sc": "若 $z_1=3+5i,\\ z_2=-5+3i$，求 $z_1-z_2$。",
-          "ok": "$8+2i$",
-          "w1": "$8-2i$",
-          "w2": "$-2+8i$",
-          "w3": "$-8-2i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $3+5$ 和 $5-3$。"
+          "val_w": 7,
+          "sc": "若 $z_1=3+7i,\\ z_2=-7+3i$，求 $z_1-z_2$。",
+          "ok": "$10+4i$",
+          "w1": "$-4+10i$",
+          "w2": "$10+10i$",
+          "w3": "$4+10i$",
+          "reason": "去掉减号后的括号，实部为 $3-(-7)=10$，虚部为 $7-3=4$，所以差是 $10+4i$。"
         },
         {
           "val_v": 4,
-          "val_w": 6,
-          "sc": "若 $z_1=4+6i,\\ z_2=-6+4i$，求 $z_1-z_2$。",
-          "ok": "$10+2i$",
-          "w1": "$10-2i$",
-          "w2": "$-2+10i$",
-          "w3": "$-10-2i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $4+6$ 和 $6-4$。"
+          "val_w": 8,
+          "sc": "若 $z_1=4+8i,\\ z_2=-8+4i$，求 $z_1-z_2$。",
+          "ok": "$12+4i$",
+          "w1": "$-4+12i$",
+          "w2": "$12+12i$",
+          "w3": "$4+12i$",
+          "reason": "去掉减号后的括号，实部为 $4-(-8)=12$，虚部为 $8-4=4$，所以差是 $12+4i$。"
         },
         {
           "val_v": 5,
-          "val_w": 7,
-          "sc": "若 $z_1=5+7i,\\ z_2=-7+5i$，求 $z_1-z_2$。",
-          "ok": "$12+2i$",
-          "w1": "$12-2i$",
-          "w2": "$-2+12i$",
-          "w3": "$-12-2i$",
-          "reason": "相减时第二个复数的实部与虚部都要变号，分别得到 $5+7$ 和 $7-5$。"
+          "val_w": 9,
+          "sc": "若 $z_1=5+9i,\\ z_2=-9+5i$，求 $z_1-z_2$。",
+          "ok": "$14+4i$",
+          "w1": "$-4+14i$",
+          "w2": "$14+14i$",
+          "w3": "$4+14i$",
+          "reason": "去掉减号后的括号，实部为 $5-(-9)=14$，虚部为 $9-5=4$，所以差是 $14+4i$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -3577,46 +3577,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t03.s1",
-          "prompt_zh": "复平面上两点对应 $u$ 和 $v$，哪一个式子给出两点间的距离？",
-          "action_zh": "$\\lvert u-v\\rvert$。",
-          "why_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
+          "prompt_zh": "若 $a,b,c,d$ 都是实数，$(a+bi)-(c+di)$ 的实部是多少？",
+          "action_zh": "$a-c$。",
+          "why_zh": "减号作用于第二个复数整体，实部相减，虚部也相减。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\lvert u-v\\rvert$",
-            "B": "$\\lvert u+v\\rvert$",
-            "C": "$\\lvert u\\rvert-\\lvert v\\rvert$"
+            "A": "$a-c$",
+            "B": "$a+c$",
+            "C": "$b-d$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_imag_part_with_i",
-            "C": "hm_complex_mod_vs_square"
+            "B": "sign_inversion",
+            "C": "hm_complex_imag_part_with_i"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$1$ 与 $i$ 到原点等距，彼此的距离却是 $\\sqrt2$。",
-              "text_zh": "$1$ 与 $i$ 到原点等距，彼此的距离却是 $\\sqrt2$。"
+              "prompt_zh": "哪两项不带虚数单位？",
+              "text_zh": "哪两项不带虚数单位？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "交换两点次序后，差向量变号但距离不变吗？",
-              "text_zh": "交换两点次序后，差向量变号但距离不变吗？",
+              "prompt_zh": "两点在复平面内对应 $p,q$，哪一项恒等于它们之间的距离？",
+              "text_zh": "两点在复平面内对应 $p,q$，哪一项恒等于它们之间的距离？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$\\lvert p-q\\rvert$",
+                "$\\lvert p+q\\rvert$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$\\lvert p-q\\rvert$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\lvert u-v\\rvert$。相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
-              "text_zh": "$\\lvert u-v\\rvert$。相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。"
+              "prompt_zh": "$a-c$。减号作用于第二个复数整体，实部相减，虚部也相减。",
+              "text_zh": "$a-c$。减号作用于第二个复数整体，实部相减，虚部也相减。"
             }
           ]
         },
@@ -3626,7 +3626,7 @@
           "kc_id": "h_math.u06.t03.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
+          "why_zh": "先分实部和虚部做减法。求距离时再把两坐标差平方相加并开方。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -3637,29 +3637,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_vector_angle_origin",
-            "C": "hm_complex_mod_vs_square",
-            "D": "hm_complex_imag_part_with_i"
+            "B": "hm_complex_imag_part_with_i",
+            "C": "formula_misapplied",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
-              "text_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。"
+              "prompt_zh": "所求是复数的差，还是差的模？",
+              "text_zh": "所求是复数的差，还是差的模？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复平面上两点对应 $u$ 和 $v$，哪一个式子给出两点间的距离？",
-              "text_zh": "复平面上两点对应 $u$ 和 $v$，哪一个式子给出两点间的距离？",
+              "prompt_zh": "若 $a,b,c,d$ 都是实数，$(a+bi)-(c+di)$ 的实部是多少？",
+              "text_zh": "若 $a,b,c,d$ 都是实数，$(a+bi)-(c+di)$ 的实部是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\lvert u-v\\rvert$",
-                "$\\lvert u+v\\rvert$",
-                "$\\lvert u\\rvert-\\lvert v\\rvert$"
+                "$a-c$",
+                "$a+c$",
+                "$b-d$"
               ],
-              "sub_expected": "$\\lvert u-v\\rvert$",
+              "sub_expected": "$a-c$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3680,17 +3680,17 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -3704,25 +3704,25 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
+          "point_zh": "先分实部和虚部做减法。求距离时再把两坐标差平方相加并开方。",
           "required": true
         },
         {
@@ -3732,7 +3732,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$1$ 与 $i$ 到原点等距，彼此的距离却是 $\\sqrt2$。",
+          "point_zh": "所求是复数的差，还是差的模？",
           "required": false
         }
       ],
@@ -3752,18 +3752,18 @@
         "stem_zh": "复平面两点对应 $z_1=2+6i$ 与 $z_2=10$，求两点距离。",
         "expected_answer": "10",
         "final_answer": "10",
-        "action_zh": "横纵坐标差的绝对值分别为 $8,6$，由勾股定理求距离。",
-        "why_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
+        "action_zh": "两点坐标差的绝对值为 $8,6$，距离是 $\\sqrt{8^2+6^2}=10$。",
+        "why_zh": "先分实部和虚部做减法。求距离时再把两坐标差平方相加并开方。",
         "final_options": [
           {
             "key": "A",
-            "text": "100",
-            "misconception_code": "hm_vector_angle_origin"
+            "text": "8",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "B",
-            "text": "2",
-            "misconception_code": "hm_complex_mod_vs_square"
+            "text": "14",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -3772,8 +3772,8 @@
           },
           {
             "key": "D",
-            "text": "14",
-            "misconception_code": "hm_complex_imag_part_with_i"
+            "text": "100",
+            "misconception_code": "hm_complex_mod_vs_square"
           }
         ],
         "steps": [
@@ -3781,45 +3781,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t03.s1",
-            "prompt_zh": "交换两点次序后，差向量变号但距离不变吗？",
-            "action_zh": "是。相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
-            "why_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
+            "prompt_zh": "两点在复平面内对应 $p,q$，哪一项恒等于它们之间的距离？",
+            "action_zh": "$\\lvert p-q\\rvert$。",
+            "why_zh": "差的模表示两点的距离。交换两点只改变方向，模保持不变。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$\\lvert p-q\\rvert$",
+              "B": "$\\lvert p+q\\rvert$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_mod_vs_square"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$1$ 与 $i$ 到原点等距，彼此的距离却是 $\\sqrt2$",
-                "text_zh": "$1$ 与 $i$ 到原点等距，彼此的距离却是 $\\sqrt2$"
+                "prompt_zh": "把两点取在实轴上，先画出它们的间距。",
+                "text_zh": "把两点取在实轴上，先画出它们的间距。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复平面上两点对应 $u$ 和 $v$，哪一个式子给出两点间的距离？",
-                "text_zh": "复平面上两点对应 $u$ 和 $v$，哪一个式子给出两点间的距离？",
+                "prompt_zh": "若 $a,b,c,d$ 都是实数，$(a+bi)-(c+di)$ 的实部是多少？",
+                "text_zh": "若 $a,b,c,d$ 都是实数，$(a+bi)-(c+di)$ 的实部是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\lvert u+v\\rvert$",
-                  "$\\lvert u\\rvert-\\lvert v\\rvert$",
-                  "$\\lvert u-v\\rvert$"
+                  "$a-c$",
+                  "$a+c$",
+                  "$b-d$"
                 ],
-                "sub_expected": "$\\lvert u-v\\rvert$",
+                "sub_expected": "$a-c$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
-                "text_zh": "是。相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。"
+                "prompt_zh": "$\\lvert p-q\\rvert$。差的模表示两点的距离。交换两点只改变方向，模保持不变。",
+                "text_zh": "$\\lvert p-q\\rvert$。差的模表示两点的距离。交换两点只改变方向，模保持不变。"
               }
             ]
           },
@@ -3828,47 +3828,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t03.s1",
             "prompt_zh": "复平面两点对应 $z_1=2+6i$ 与 $z_2=10$，求两点距离。",
-            "action_zh": "横纵坐标差的绝对值分别为 $8,6$，由勾股定理求距离。",
-            "why_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
+            "action_zh": "两点坐标差的绝对值为 $8,6$，距离是 $\\sqrt{8^2+6^2}=10$。",
+            "why_zh": "先分实部和虚部做减法。求距离时再把两坐标差平方相加并开方。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "100",
-              "B": "2",
+              "A": "8",
+              "B": "14",
               "C": "10",
-              "D": "14"
+              "D": "100"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_vector_angle_origin",
-              "B": "hm_complex_mod_vs_square",
-              "D": "hm_complex_imag_part_with_i"
+              "A": "coefficient_dropped",
+              "B": "formula_misapplied",
+              "D": "hm_complex_mod_vs_square"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
-                "text_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。"
+                "prompt_zh": "所求是复数的差，还是差的模？",
+                "text_zh": "所求是复数的差，还是差的模？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交换两点次序后，差向量变号但距离不变吗？",
-                "text_zh": "交换两点次序后，差向量变号但距离不变吗？",
+                "prompt_zh": "两点在复平面内对应 $p,q$，哪一项恒等于它们之间的距离？",
+                "text_zh": "两点在复平面内对应 $p,q$，哪一项恒等于它们之间的距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$\\lvert p-q\\rvert$",
+                  "$\\lvert p+q\\rvert$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$\\lvert p-q\\rvert$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "横纵坐标差的绝对值分别为 $8,6$，由勾股定理求距离。因此，答案为$10$。",
-                "text_zh": "横纵坐标差的绝对值分别为 $8,6$，由勾股定理求距离。因此，答案为$10$。"
+                "prompt_zh": "两点坐标差的绝对值为 $8,6$，距离是 $\\sqrt{8^2+6^2}=10$。所以选 10。",
+                "text_zh": "两点坐标差的绝对值为 $8,6$，距离是 $\\sqrt{8^2+6^2}=10$。所以选 10。"
               }
             ]
           }
@@ -3876,17 +3876,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "相减先得到位移，再取模得到长度。不能先把两个位置向量的长度分别取出再相减。",
+            "point_zh": "先分实部和虚部做减法。求距离时再把两坐标差平方相加并开方。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "横纵坐标差的绝对值分别为 $8,6$，由勾股定理求距离。",
+            "point_zh": "两点坐标差的绝对值为 $8,6$，距离是 $\\sqrt{8^2+6^2}=10$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$1$ 与 $i$ 到原点等距，彼此的距离却是 $\\sqrt2$。",
+            "point_zh": "所求是复数的差，还是差的模？",
             "required": false
           }
         ],
@@ -3917,162 +3917,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,2,2+3i,z$。求 $z$。",
-          "ok": "$3i$",
-          "w1": "$2i$",
-          "w2": "$4+3i$",
-          "w3": "$-3i$",
-          "reason": "对角线中点重合，故 $0+(2+3i)=2+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,2,4+3i,z$。求 $z$。",
+          "ok": "$2+3i$",
+          "w1": "$6+3i$",
+          "w2": "$3+2i$",
+          "w3": "$4+3i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(4+3i)-2=2+3i$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,3,3+4i,z$。求 $z$。",
-          "ok": "$4i$",
-          "w1": "$3i$",
-          "w2": "$6+4i$",
-          "w3": "$-4i$",
-          "reason": "对角线中点重合，故 $0+(3+4i)=3+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,3,6+4i,z$。求 $z$。",
+          "ok": "$3+4i$",
+          "w1": "$9+4i$",
+          "w2": "$4+3i$",
+          "w3": "$6+4i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(6+4i)-3=3+4i$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,4,4+5i,z$。求 $z$。",
-          "ok": "$5i$",
-          "w1": "$4i$",
-          "w2": "$8+5i$",
-          "w3": "$-5i$",
-          "reason": "对角线中点重合，故 $0+(4+5i)=4+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,4,8+5i,z$。求 $z$。",
+          "ok": "$4+5i$",
+          "w1": "$12+5i$",
+          "w2": "$5+4i$",
+          "w3": "$8+5i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(8+5i)-4=4+5i$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,5,5+6i,z$。求 $z$。",
-          "ok": "$6i$",
-          "w1": "$5i$",
-          "w2": "$10+6i$",
-          "w3": "$-6i$",
-          "reason": "对角线中点重合，故 $0+(5+6i)=5+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,5,10+6i,z$。求 $z$。",
+          "ok": "$5+6i$",
+          "w1": "$15+6i$",
+          "w2": "$6+5i$",
+          "w3": "$10+6i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(10+6i)-5=5+6i$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,6,6+7i,z$。求 $z$。",
-          "ok": "$7i$",
-          "w1": "$6i$",
-          "w2": "$12+7i$",
-          "w3": "$-7i$",
-          "reason": "对角线中点重合，故 $0+(6+7i)=6+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,6,12+7i,z$。求 $z$。",
+          "ok": "$6+7i$",
+          "w1": "$18+7i$",
+          "w2": "$7+6i$",
+          "w3": "$12+7i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(12+7i)-6=6+7i$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,7,7+8i,z$。求 $z$。",
-          "ok": "$8i$",
-          "w1": "$7i$",
-          "w2": "$14+8i$",
-          "w3": "$-8i$",
-          "reason": "对角线中点重合，故 $0+(7+8i)=7+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,7,14+8i,z$。求 $z$。",
+          "ok": "$7+8i$",
+          "w1": "$21+8i$",
+          "w2": "$8+7i$",
+          "w3": "$14+8i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(14+8i)-7=7+8i$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,8,8+9i,z$。求 $z$。",
-          "ok": "$9i$",
-          "w1": "$8i$",
-          "w2": "$16+9i$",
-          "w3": "$-9i$",
-          "reason": "对角线中点重合，故 $0+(8+9i)=8+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,8,16+9i,z$。求 $z$。",
+          "ok": "$8+9i$",
+          "w1": "$24+9i$",
+          "w2": "$9+8i$",
+          "w3": "$16+9i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(16+9i)-8=8+9i$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,9,9+10i,z$。求 $z$。",
-          "ok": "$10i$",
-          "w1": "$9i$",
-          "w2": "$18+10i$",
-          "w3": "$-10i$",
-          "reason": "对角线中点重合，故 $0+(9+10i)=9+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,9,18+10i,z$。求 $z$。",
+          "ok": "$9+10i$",
+          "w1": "$27+10i$",
+          "w2": "$10+9i$",
+          "w3": "$18+10i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(18+10i)-9=9+10i$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,10,10+11i,z$。求 $z$。",
-          "ok": "$11i$",
-          "w1": "$10i$",
-          "w2": "$20+11i$",
-          "w3": "$-11i$",
-          "reason": "对角线中点重合，故 $0+(10+11i)=10+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,10,20+11i,z$。求 $z$。",
+          "ok": "$10+11i$",
+          "w1": "$30+11i$",
+          "w2": "$11+10i$",
+          "w3": "$20+11i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(20+11i)-10=10+11i$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,11,11+12i,z$。求 $z$。",
-          "ok": "$12i$",
-          "w1": "$11i$",
-          "w2": "$22+12i$",
-          "w3": "$-12i$",
-          "reason": "对角线中点重合，故 $0+(11+12i)=11+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,11,22+12i,z$。求 $z$。",
+          "ok": "$11+12i$",
+          "w1": "$33+12i$",
+          "w2": "$12+11i$",
+          "w3": "$22+12i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(22+12i)-11=11+12i$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,12,12+13i,z$。求 $z$。",
-          "ok": "$13i$",
-          "w1": "$12i$",
-          "w2": "$24+13i$",
-          "w3": "$-13i$",
-          "reason": "对角线中点重合，故 $0+(12+13i)=12+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,12,24+13i,z$。求 $z$。",
+          "ok": "$12+13i$",
+          "w1": "$36+13i$",
+          "w2": "$13+12i$",
+          "w3": "$24+13i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(24+13i)-12=12+13i$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,13,13+14i,z$。求 $z$。",
-          "ok": "$14i$",
-          "w1": "$13i$",
-          "w2": "$26+14i$",
-          "w3": "$-14i$",
-          "reason": "对角线中点重合，故 $0+(13+14i)=13+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,13,26+14i,z$。求 $z$。",
+          "ok": "$13+14i$",
+          "w1": "$39+14i$",
+          "w2": "$14+13i$",
+          "w3": "$26+14i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(26+14i)-13=13+14i$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,2,2+4i,z$。求 $z$。",
-          "ok": "$4i$",
-          "w1": "$2i$",
-          "w2": "$4+4i$",
-          "w3": "$-4i$",
-          "reason": "对角线中点重合，故 $0+(2+4i)=2+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,2,4+4i,z$。求 $z$。",
+          "ok": "$2+4i$",
+          "w1": "$6+4i$",
+          "w2": "$4+2i$",
+          "w3": "$4+4i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(4+4i)-2=2+4i$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,3,3+5i,z$。求 $z$。",
-          "ok": "$5i$",
-          "w1": "$3i$",
-          "w2": "$6+5i$",
-          "w3": "$-5i$",
-          "reason": "对角线中点重合，故 $0+(3+5i)=3+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,3,6+5i,z$。求 $z$。",
+          "ok": "$3+5i$",
+          "w1": "$9+5i$",
+          "w2": "$5+3i$",
+          "w3": "$6+5i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(6+5i)-3=3+5i$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,4,4+6i,z$。求 $z$。",
-          "ok": "$6i$",
-          "w1": "$4i$",
-          "w2": "$8+6i$",
-          "w3": "$-6i$",
-          "reason": "对角线中点重合，故 $0+(4+6i)=4+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,4,8+6i,z$。求 $z$。",
+          "ok": "$4+6i$",
+          "w1": "$12+6i$",
+          "w2": "$6+4i$",
+          "w3": "$8+6i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(8+6i)-4=4+6i$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,5,5+7i,z$。求 $z$。",
-          "ok": "$7i$",
-          "w1": "$5i$",
-          "w2": "$10+7i$",
-          "w3": "$-7i$",
-          "reason": "对角线中点重合，故 $0+(5+7i)=5+z$，移项即得。"
+          "sc": "平行四边形 $ABCD$ 的顶点依次对应复数 $0,5,10+7i,z$。求 $z$。",
+          "ok": "$5+7i$",
+          "w1": "$15+7i$",
+          "w2": "$7+5i$",
+          "w3": "$10+7i$",
+          "reason": "由 $z_A+z_C=z_B+z_D$ 得 $z_D=z_A+z_C-z_B=0+(10+7i)-5=5+7i$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -4082,46 +4082,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t03.s2",
-          "prompt_zh": "平行四边形按 $A,B,C,D$ 的顺序标记，哪两个顶点对应复数的和等于 $z_A+z_C$？",
-          "action_zh": "$z_B+z_D$。",
-          "why_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
+          "prompt_zh": "平行四边形的两条对角线有什么共同点？",
+          "action_zh": "中点相同。",
+          "why_zh": "平行四边形的对角线互相平分。一般的平行四边形不保证对角线相等或垂直。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$z_C+z_D$",
-            "B": "$z_A+z_B$",
-            "C": "$z_B+z_D$"
+            "A": "长度相等",
+            "B": "互相垂直",
+            "C": "中点相同"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_complex_mod_vs_square",
-            "B": "hm_complex_imag_part_with_i"
+            "A": "formula_misapplied",
+            "B": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "已知点 $0,1,i$，若选不同的对角点，第四点可为 $1+i$ 或 $1-i$。",
-              "text_zh": "已知点 $0,1,i$，若选不同的对角点，第四点可为 $1+i$ 或 $1-i$。"
+              "prompt_zh": "斜着推一个长方形的上边，哪条性质仍会保留？",
+              "text_zh": "斜着推一个长方形的上边，哪条性质仍会保留？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只给出三个不共线的顶点但不指定顺序，第四点一定唯一吗？",
-              "text_zh": "只给出三个不共线的顶点但不指定顺序，第四点一定唯一吗？",
+              "prompt_zh": "按顺序写平行四边形 $ABCD$，与 $A$ 相对的顶点是哪一个？",
+              "text_zh": "按顺序写平行四边形 $ABCD$，与 $A$ 相对的顶点是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$C$",
+                "$B$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$C$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$z_B+z_D$。对角线互相平分，所以两组对角顶点的坐标和分别相等。",
-              "text_zh": "$z_B+z_D$。对角线互相平分，所以两组对角顶点的坐标和分别相等。"
+              "prompt_zh": "中点相同。平行四边形的对角线互相平分。一般的平行四边形不保证对角线相等或垂直。",
+              "text_zh": "中点相同。平行四边形的对角线互相平分。一般的平行四边形不保证对角线相等或垂直。"
             }
           ]
         },
@@ -4131,7 +4131,7 @@
           "kc_id": "h_math.u06.t03.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
+          "why_zh": "按顶点顺序配对对角线端点。两组对角顶点所表示复数的和相等。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4142,29 +4142,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_vec_collinear_coord_err",
-            "C": "hm_complex_imag_part_with_i",
-            "D": "hm_complex_mod_vs_square"
+            "A": "coefficient_dropped",
+            "C": "sign_inversion",
+            "D": "hm_complex_imag_part_with_i"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
-              "text_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。"
+              "prompt_zh": "在四个顶点的字母中，哪些成对相隔一个位置？",
+              "text_zh": "在四个顶点的字母中，哪些成对相隔一个位置？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "平行四边形按 $A,B,C,D$ 的顺序标记，哪两个顶点对应复数的和等于 $z_A+z_C$？",
-              "text_zh": "平行四边形按 $A,B,C,D$ 的顺序标记，哪两个顶点对应复数的和等于 $z_A+z_C$？",
+              "prompt_zh": "平行四边形的两条对角线有什么共同点？",
+              "text_zh": "平行四边形的两条对角线有什么共同点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$z_C+z_D$",
-                "$z_A+z_B$",
-                "$z_B+z_D$"
+                "长度相等",
+                "互相垂直",
+                "中点相同"
               ],
-              "sub_expected": "$z_B+z_D$",
+              "sub_expected": "中点相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4180,7 +4180,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "B",
@@ -4190,12 +4190,12 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_imag_part_with_i"
         }
       ],
       "eedi_choices": [
@@ -4203,7 +4203,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,
@@ -4215,19 +4215,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_imag_part_with_i"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
+          "point_zh": "按顶点顺序配对对角线端点。两组对角顶点所表示复数的和相等。",
           "required": true
         },
         {
@@ -4237,7 +4237,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "已知点 $0,1,i$，若选不同的对角点，第四点可为 $1+i$ 或 $1-i$。",
+          "point_zh": "在四个顶点的字母中，哪些成对相隔一个位置？",
           "required": false
         }
       ],
@@ -4254,31 +4254,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "若 $A,B,C$ 依次对应复数 $2,5,5+2i$，$ABCD$ 是平行四边形，求第四点对应复数的实部。",
-        "expected_answer": "2",
-        "final_answer": "2",
-        "action_zh": "由 $z_D=z_A+z_C-z_B$ 得 $z_D=2+2i$。",
-        "why_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
+        "stem_zh": "平行四边形 $ABCD$ 的顶点依次对应复数 $2,5,10+2i,z$。求 $z$ 的实部。",
+        "expected_answer": "7",
+        "final_answer": "7",
+        "action_zh": "对角线中点重合，故 $z_D=z_A+z_C-z_B$，实部为 $2+10-5=7$。",
+        "why_zh": "按顶点顺序配对对角线端点。两组对角顶点所表示复数的和相等。",
         "final_options": [
           {
             "key": "A",
-            "text": "3",
-            "misconception_code": "hm_complex_imag_part_with_i"
+            "text": "5",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "B",
-            "text": "0",
-            "misconception_code": "hm_vec_collinear_coord_err"
+            "text": "13",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "2",
+            "text": "7",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "5",
-            "misconception_code": "hm_complex_mod_vs_square"
+            "text": "17",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -4286,45 +4286,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t03.s2",
-            "prompt_zh": "只给出三个不共线的顶点但不指定顺序，第四点一定唯一吗？",
-            "action_zh": "否。对角线互相平分，所以两组对角顶点的坐标和分别相等。",
-            "why_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
+            "prompt_zh": "按顺序写平行四边形 $ABCD$，与 $A$ 相对的顶点是哪一个？",
+            "action_zh": "$C$。",
+            "why_zh": "两条对角线分别连接相对的顶点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$C$",
+              "B": "$B$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_imag_part_with_i"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "已知点 $0,1,i$，若选不同的对角点，第四点可为 $1+i$ 或 $1-i$",
-                "text_zh": "已知点 $0,1,i$，若选不同的对角点，第四点可为 $1+i$ 或 $1-i$"
+                "prompt_zh": "从 $A$ 出发沿周界走两条边。",
+                "text_zh": "从 $A$ 出发沿周界走两条边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平行四边形按 $A,B,C,D$ 的顺序标记，哪两个顶点对应复数的和等于 $z_A+z_C$？",
-                "text_zh": "平行四边形按 $A,B,C,D$ 的顺序标记，哪两个顶点对应复数的和等于 $z_A+z_C$？",
+                "prompt_zh": "平行四边形的两条对角线有什么共同点？",
+                "text_zh": "平行四边形的两条对角线有什么共同点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z_B+z_D$",
-                  "$z_A+z_B$",
-                  "$z_C+z_D$"
+                  "长度相等",
+                  "互相垂直",
+                  "中点相同"
                 ],
-                "sub_expected": "$z_B+z_D$",
+                "sub_expected": "中点相同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。对角线互相平分，所以两组对角顶点的坐标和分别相等。",
-                "text_zh": "否。对角线互相平分，所以两组对角顶点的坐标和分别相等。"
+                "prompt_zh": "$C$。两条对角线分别连接相对的顶点。",
+                "text_zh": "$C$。两条对角线分别连接相对的顶点。"
               }
             ]
           },
@@ -4332,48 +4332,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u06.t03.s2",
-            "prompt_zh": "若 $A,B,C$ 依次对应复数 $2,5,5+2i$，$ABCD$ 是平行四边形，求第四点对应复数的实部。",
-            "action_zh": "由 $z_D=z_A+z_C-z_B$ 得 $z_D=2+2i$。",
-            "why_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
+            "prompt_zh": "平行四边形 $ABCD$ 的顶点依次对应复数 $2,5,10+2i,z$。求 $z$ 的实部。",
+            "action_zh": "对角线中点重合，故 $z_D=z_A+z_C-z_B$，实部为 $2+10-5=7$。",
+            "why_zh": "按顶点顺序配对对角线端点。两组对角顶点所表示复数的和相等。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
-              "B": "0",
-              "C": "2",
-              "D": "5"
+              "A": "5",
+              "B": "13",
+              "C": "7",
+              "D": "17"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_complex_imag_part_with_i",
-              "B": "hm_vec_collinear_coord_err",
-              "D": "hm_complex_mod_vs_square"
+              "A": "coefficient_dropped",
+              "B": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
-                "text_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。"
+                "prompt_zh": "在四个顶点的字母中，哪些成对相隔一个位置？",
+                "text_zh": "在四个顶点的字母中，哪些成对相隔一个位置？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只给出三个不共线的顶点但不指定顺序，第四点一定唯一吗？",
-                "text_zh": "只给出三个不共线的顶点但不指定顺序，第四点一定唯一吗？",
+                "prompt_zh": "按顺序写平行四边形 $ABCD$，与 $A$ 相对的顶点是哪一个？",
+                "text_zh": "按顺序写平行四边形 $ABCD$，与 $A$ 相对的顶点是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$C$",
+                  "$B$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$C$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由 $z_D=z_A+z_C-z_B$ 得 $z_D=2+2i$。因此，答案为$2$。",
-                "text_zh": "由 $z_D=z_A+z_C-z_B$ 得 $z_D=2+2i$。因此，答案为$2$。"
+                "prompt_zh": "对角线中点重合，故 $z_D=z_A+z_C-z_B$，实部为 $2+10-5=7$。所以选 7。",
+                "text_zh": "对角线中点重合，故 $z_D=z_A+z_C-z_B$，实部为 $2+10-5=7$。所以选 7。"
               }
             ]
           }
@@ -4381,26 +4381,26 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "对角线互相平分，所以两组对角顶点的坐标和分别相等。",
+            "point_zh": "按顶点顺序配对对角线端点。两组对角顶点所表示复数的和相等。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "由 $z_D=z_A+z_C-z_B$ 得 $z_D=2+2i$。",
+            "point_zh": "对角线中点重合，故 $z_D=z_A+z_C-z_B$，实部为 $2+10-5=7$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已知点 $0,1,i$，若选不同的对角点，第四点可为 $1+i$ 或 $1-i$。",
+            "point_zh": "在四个顶点的字母中，哪些成对相隔一个位置？",
             "required": false
           }
         ],
-        "reference_solver": "sympy:re(2+2+3+2*I-(2+3))"
+        "reference_solver": "sympy:re(2+2*(2+3)+2*I-(2+3))"
       },
       "variants_count": 16,
       "verified_50_seeds": true,
       "unique_stems": 16,
-      "reference_solver": "sympy:Symbol('$%si$'%im((val_v+val_w*I)-val_v))"
+      "reference_solver": "sympy:Symbol('$%s+%si$'%(re(((val_v*2+val_w*I)-val_v)),im(((val_v*2+val_w*I)-val_v))))"
     },
     {
       "problem_id": "bank_h_math_u06_t03_s3",
@@ -4422,162 +4422,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "若 $\\lvert z-3\\rvert=2$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-3\\rvert=2$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "5",
-          "w2": "-1",
-          "w3": "3",
-          "reason": "圆心到原点的距离 $3$ 大于半径 $2$。圆上最近点位于二者连线上，模为 $3-2$。"
+          "w2": "3",
+          "w3": "13",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 3-2\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "若 $\\lvert z-4\\rvert=3$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-4\\rvert=3$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "7",
-          "w2": "-1",
-          "w3": "4",
-          "reason": "圆心到原点的距离 $4$ 大于半径 $3$。圆上最近点位于二者连线上，模为 $4-3$。"
+          "w2": "4",
+          "w3": "25",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 4-3\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
-          "val_v": 4,
-          "val_w": 5,
-          "sc": "若 $\\lvert z-5\\rvert=4$，求 $\\lvert z\\rvert$ 的最小值。",
-          "ok": "1",
-          "w1": "9",
-          "w2": "-1",
-          "w3": "5",
-          "reason": "圆心到原点的距离 $5$ 大于半径 $4$。圆上最近点位于二者连线上，模为 $5-4$。"
+          "val_v": 42,
+          "val_w": 42,
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-42\\rvert=42$ 上。求 $\\lvert z\\rvert$ 的最小值。",
+          "ok": "0",
+          "w1": "84",
+          "w2": "42",
+          "w3": "3528",
+          "reason": "原点在圆周上，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 42-42\\rvert=0$。取 $z=0$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "若 $\\lvert z-6\\rvert=5$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-6\\rvert=5$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "11",
-          "w2": "-1",
-          "w3": "6",
-          "reason": "圆心到原点的距离 $6$ 大于半径 $5$。圆上最近点位于二者连线上，模为 $6-5$。"
+          "w2": "6",
+          "w3": "61",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 6-5\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "若 $\\lvert z-7\\rvert=6$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-7\\rvert=6$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "13",
-          "w2": "-1",
-          "w3": "7",
-          "reason": "圆心到原点的距离 $7$ 大于半径 $6$。圆上最近点位于二者连线上，模为 $7-6$。"
+          "w2": "7",
+          "w3": "85",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 7-6\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
-          "val_v": 7,
-          "val_w": 8,
-          "sc": "若 $\\lvert z-8\\rvert=7$，求 $\\lvert z\\rvert$ 的最小值。",
-          "ok": "1",
-          "w1": "15",
-          "w2": "-1",
-          "w3": "8",
-          "reason": "圆心到原点的距离 $8$ 大于半径 $7$。圆上最近点位于二者连线上，模为 $8-7$。"
+          "val_v": 45,
+          "val_w": 45,
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-45\\rvert=45$ 上。求 $\\lvert z\\rvert$ 的最小值。",
+          "ok": "0",
+          "w1": "90",
+          "w2": "45",
+          "w3": "4050",
+          "reason": "原点在圆周上，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 45-45\\rvert=0$。取 $z=0$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "若 $\\lvert z-9\\rvert=8$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-9\\rvert=8$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "17",
-          "w2": "-1",
-          "w3": "9",
-          "reason": "圆心到原点的距离 $9$ 大于半径 $8$。圆上最近点位于二者连线上，模为 $9-8$。"
+          "w2": "9",
+          "w3": "145",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 9-8\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "若 $\\lvert z-10\\rvert=9$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-10\\rvert=9$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "19",
-          "w2": "-1",
-          "w3": "10",
-          "reason": "圆心到原点的距离 $10$ 大于半径 $9$。圆上最近点位于二者连线上，模为 $10-9$。"
+          "w2": "10",
+          "w3": "181",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 10-9\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
-          "val_v": 10,
-          "val_w": 11,
-          "sc": "若 $\\lvert z-11\\rvert=10$，求 $\\lvert z\\rvert$ 的最小值。",
-          "ok": "1",
-          "w1": "21",
-          "w2": "-1",
-          "w3": "11",
-          "reason": "圆心到原点的距离 $11$ 大于半径 $10$。圆上最近点位于二者连线上，模为 $11-10$。"
+          "val_v": 48,
+          "val_w": 48,
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-48\\rvert=48$ 上。求 $\\lvert z\\rvert$ 的最小值。",
+          "ok": "0",
+          "w1": "96",
+          "w2": "48",
+          "w3": "4608",
+          "reason": "原点在圆周上，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 48-48\\rvert=0$。取 $z=0$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "若 $\\lvert z-12\\rvert=11$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-12\\rvert=11$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "23",
-          "w2": "-1",
-          "w3": "12",
-          "reason": "圆心到原点的距离 $12$ 大于半径 $11$。圆上最近点位于二者连线上，模为 $12-11$。"
+          "w2": "12",
+          "w3": "265",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 12-11\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "若 $\\lvert z-13\\rvert=12$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-13\\rvert=12$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "1",
           "w1": "25",
-          "w2": "-1",
-          "w3": "13",
-          "reason": "圆心到原点的距离 $13$ 大于半径 $12$。圆上最近点位于二者连线上，模为 $13-12$。"
+          "w2": "13",
+          "w3": "313",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 13-12\\rvert=1$。取 $z=1$ 满足圆的方程且达到下界。"
         },
         {
-          "val_v": 13,
-          "val_w": 14,
-          "sc": "若 $\\lvert z-14\\rvert=13$，求 $\\lvert z\\rvert$ 的最小值。",
-          "ok": "1",
-          "w1": "27",
-          "w2": "-1",
-          "w3": "14",
-          "reason": "圆心到原点的距离 $14$ 大于半径 $13$。圆上最近点位于二者连线上，模为 $14-13$。"
+          "val_v": 51,
+          "val_w": 51,
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-51\\rvert=51$ 上。求 $\\lvert z\\rvert$ 的最小值。",
+          "ok": "0",
+          "w1": "102",
+          "w2": "51",
+          "w3": "5202",
+          "reason": "原点在圆周上，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 51-51\\rvert=0$。取 $z=0$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "若 $\\lvert z-4\\rvert=2$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-4\\rvert=2$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "2",
           "w1": "6",
-          "w2": "-2",
-          "w3": "4",
-          "reason": "圆心到原点的距离 $4$ 大于半径 $2$。圆上最近点位于二者连线上，模为 $4-2$。"
+          "w2": "4",
+          "w3": "20",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 4-2\\rvert=2$。取 $z=2$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "若 $\\lvert z-5\\rvert=3$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-5\\rvert=3$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "2",
           "w1": "8",
-          "w2": "-2",
-          "w3": "5",
-          "reason": "圆心到原点的距离 $5$ 大于半径 $3$。圆上最近点位于二者连线上，模为 $5-3$。"
+          "w2": "5",
+          "w3": "34",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 5-3\\rvert=2$。取 $z=2$ 满足圆的方程且达到下界。"
         },
         {
-          "val_v": 4,
-          "val_w": 6,
-          "sc": "若 $\\lvert z-6\\rvert=4$，求 $\\lvert z\\rvert$ 的最小值。",
-          "ok": "2",
-          "w1": "10",
-          "w2": "-2",
-          "w3": "6",
-          "reason": "圆心到原点的距离 $6$ 大于半径 $4$。圆上最近点位于二者连线上，模为 $6-4$。"
+          "val_v": 54,
+          "val_w": 54,
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-54\\rvert=54$ 上。求 $\\lvert z\\rvert$ 的最小值。",
+          "ok": "0",
+          "w1": "108",
+          "w2": "54",
+          "w3": "5832",
+          "reason": "原点在圆周上，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 54-54\\rvert=0$。取 $z=0$ 满足圆的方程且达到下界。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "若 $\\lvert z-7\\rvert=5$，求 $\\lvert z\\rvert$ 的最小值。",
+          "sc": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-7\\rvert=5$ 上。求 $\\lvert z\\rvert$ 的最小值。",
           "ok": "2",
           "w1": "12",
-          "w2": "-2",
-          "w3": "7",
-          "reason": "圆心到原点的距离 $7$ 大于半径 $5$。圆上最近点位于二者连线上，模为 $7-5$。"
+          "w2": "7",
+          "w3": "74",
+          "reason": "原点在圆外，原点到圆周的最短距离是圆心距与半径之差的绝对值，即 $\\lvert 7-5\\rvert=2$。取 $z=2$ 满足圆的方程且达到下界。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -4587,46 +4587,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t03.s3",
-          "prompt_zh": "圆心到原点的距离为 $d$，半径为 $r$，圆周上点到原点的最小距离是什么？",
-          "action_zh": "$\\lvert d-r\\rvert$。",
-          "why_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
+          "prompt_zh": "原点到圆心的距离为 $d$，圆半径为 $r>0$。原点在圆周上需要满足什么条件？",
+          "action_zh": "$d=r$。",
+          "why_zh": "圆周是所有到圆心的距离等于半径的点组成的集合。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\lvert d-r\\rvert$",
-            "B": "$\\max(0,d-r)$ 对所有圆周都成立",
-            "C": "$d-r$ 对所有圆都成立"
+            "A": "$d=r$",
+            "B": "$d<r$",
+            "C": "$d>r$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_abs_neg_branch_drop",
-            "C": "hm_complex_mod_vs_square"
+            "B": "domain_boundary_omitted",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "以原点为圆心、半径为二的圆周上各点的模都是二，闭圆盘的最小模为零。",
-              "text_zh": "以原点为圆心、半径为二的圆周上各点的模都是二，闭圆盘的最小模为零。"
+              "prompt_zh": "把原点当作圆周上的一个候选点。",
+              "text_zh": "把原点当作圆周上的一个候选点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "圆周包围原点就意味着圆周上能取到原点吗？",
-              "text_zh": "圆周包围原点就意味着圆周上能取到原点吗？",
+              "prompt_zh": "若 $\\lvert z-c\\rvert=r$ 且 $r>0$，三角不等式直接给出 $\\lvert z\\rvert$ 的哪个上界？",
+              "text_zh": "若 $\\lvert z-c\\rvert=r$ 且 $r>0$，三角不等式直接给出 $\\lvert z\\rvert$ 的哪个上界？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$\\lvert c\\rvert-r$",
+                "$\\lvert c\\rvert+r$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$\\lvert c\\rvert+r$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\lvert d-r\\rvert$。圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
-              "text_zh": "$\\lvert d-r\\rvert$。圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。"
+              "prompt_zh": "$d=r$。圆周是所有到圆心的距离等于半径的点组成的集合。",
+              "text_zh": "$d=r$。圆周是所有到圆心的距离等于半径的点组成的集合。"
             }
           ]
         },
@@ -4636,7 +4636,7 @@
           "kc_id": "h_math.u06.t03.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
+          "why_zh": "模是距离。先算出上下界，再找出满足约束的取等点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4647,36 +4647,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_abs_neg_branch_drop",
-            "B": "hm_complex_order_compare",
-            "C": "hm_complex_mod_vs_square"
+            "A": "coefficient_dropped",
+            "B": "hm_complex_mod_vs_square",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
-              "text_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。"
+              "prompt_zh": "原点、圆心和所求点在同一直线上时，可以取得什么值？",
+              "text_zh": "原点、圆心和所求点在同一直线上时，可以取得什么值？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "圆心到原点的距离为 $d$，半径为 $r$，圆周上点到原点的最小距离是什么？",
-              "text_zh": "圆心到原点的距离为 $d$，半径为 $r$，圆周上点到原点的最小距离是什么？",
+              "prompt_zh": "原点到圆心的距离为 $d$，圆半径为 $r>0$。原点在圆周上需要满足什么条件？",
+              "text_zh": "原点到圆心的距离为 $d$，圆半径为 $r>0$。原点在圆周上需要满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\lvert d-r\\rvert$",
-                "$\\max(0,d-r)$ 对所有圆周都成立",
-                "$d-r$ 对所有圆都成立"
+                "$d=r$",
+                "$d<r$",
+                "$d>r$"
               ],
-              "sub_expected": "$\\lvert d-r\\rvert$",
+              "sub_expected": "$d=r$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -4685,17 +4685,17 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_abs_neg_branch_drop"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "hm_complex_mod_vs_square"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
@@ -4708,19 +4708,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_abs_neg_branch_drop"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "hm_complex_mod_vs_square"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -4732,7 +4732,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
+          "point_zh": "模是距离。先算出上下界，再找出满足约束的取等点。",
           "required": true
         },
         {
@@ -4742,7 +4742,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "以原点为圆心、半径为二的圆周上各点的模都是二，闭圆盘的最小模为零。",
+          "point_zh": "原点、圆心和所求点在同一直线上时，可以取得什么值？",
           "required": false
         }
       ],
@@ -4760,16 +4760,16 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "若 $\\lvert z-2i\\rvert=3$，求 $\\lvert z\\rvert$ 的最大值。",
+        "stem_zh": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-2i\\rvert=3$ 上。求 $\\lvert z\\rvert$ 的最大值。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "由三角不等式有 $\\lvert z\\rvert\\le 3+2$，取 $z=5i$ 时达到。",
-        "why_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
+        "action_zh": "圆心到原点的距离为 $2$，半径为 $3$，三角不等式给出 $\\lvert z\\rvert\\le 2+3=5$。取 $z=5i$ 满足圆的方程，等号成立。",
+        "why_zh": "模是距离。先算出上下界，再找出满足约束的取等点。",
         "final_options": [
           {
             "key": "A",
-            "text": "3",
-            "misconception_code": "hm_abs_neg_branch_drop"
+            "text": "1",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -4778,12 +4778,12 @@
           },
           {
             "key": "C",
-            "text": "2",
-            "misconception_code": "hm_complex_order_compare"
+            "text": "3",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "D",
-            "text": "√13",
+            "text": "25",
             "misconception_code": "hm_complex_mod_vs_square"
           }
         ],
@@ -4792,45 +4792,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t03.s3",
-            "prompt_zh": "圆周包围原点就意味着圆周上能取到原点吗？",
-            "action_zh": "否。圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
-            "why_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
+            "prompt_zh": "若 $\\lvert z-c\\rvert=r$ 且 $r>0$，三角不等式直接给出 $\\lvert z\\rvert$ 的哪个上界？",
+            "action_zh": "$\\lvert c\\rvert+r$。",
+            "why_zh": "将 $z$ 写成 $(z-c)+c$，和的模不超过两者模的和。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$\\lvert c\\rvert-r$",
+              "B": "$\\lvert c\\rvert+r$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_mod_vs_square"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "以原点为圆心、半径为二的圆周上各点的模都是二，闭圆盘的最小模为零",
-                "text_zh": "以原点为圆心、半径为二的圆周上各点的模都是二，闭圆盘的最小模为零"
+                "prompt_zh": "从原点先走到圆心，再走到圆周。",
+                "text_zh": "从原点先走到圆心，再走到圆周。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "圆心到原点的距离为 $d$，半径为 $r$，圆周上点到原点的最小距离是什么？",
-                "text_zh": "圆心到原点的距离为 $d$，半径为 $r$，圆周上点到原点的最小距离是什么？",
+                "prompt_zh": "原点到圆心的距离为 $d$，圆半径为 $r>0$。原点在圆周上需要满足什么条件？",
+                "text_zh": "原点到圆心的距离为 $d$，圆半径为 $r>0$。原点在圆周上需要满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\max(0,d-r)$ 对所有圆周都成立",
-                  "$\\lvert d-r\\rvert$",
-                  "$d-r$ 对所有圆都成立"
+                  "$d=r$",
+                  "$d<r$",
+                  "$d>r$"
                 ],
-                "sub_expected": "$\\lvert d-r\\rvert$",
+                "sub_expected": "$d=r$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
-                "text_zh": "否。圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。"
+                "prompt_zh": "$\\lvert c\\rvert+r$。将 $z$ 写成 $(z-c)+c$，和的模不超过两者模的和。",
+                "text_zh": "$\\lvert c\\rvert+r$。将 $z$ 写成 $(z-c)+c$，和的模不超过两者模的和。"
               }
             ]
           },
@@ -4838,48 +4838,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u06.t03.s3",
-            "prompt_zh": "若 $\\lvert z-2i\\rvert=3$，求 $\\lvert z\\rvert$ 的最大值。",
-            "action_zh": "由三角不等式有 $\\lvert z\\rvert\\le 3+2$，取 $z=5i$ 时达到。",
-            "why_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
+            "prompt_zh": "复数 $z$ 在复平面内对应的点位于圆 $\\lvert z-2i\\rvert=3$ 上。求 $\\lvert z\\rvert$ 的最大值。",
+            "action_zh": "圆心到原点的距离为 $2$，半径为 $3$，三角不等式给出 $\\lvert z\\rvert\\le 2+3=5$。取 $z=5i$ 满足圆的方程，等号成立。",
+            "why_zh": "模是距离。先算出上下界，再找出满足约束的取等点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
+              "A": "1",
               "B": "5",
-              "C": "2",
-              "D": "√13"
+              "C": "3",
+              "D": "25"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_abs_neg_branch_drop",
-              "C": "hm_complex_order_compare",
+              "A": "sign_inversion",
+              "C": "coefficient_dropped",
               "D": "hm_complex_mod_vs_square"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
-                "text_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。"
+                "prompt_zh": "原点、圆心和所求点在同一直线上时，可以取得什么值？",
+                "text_zh": "原点、圆心和所求点在同一直线上时，可以取得什么值？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "圆周包围原点就意味着圆周上能取到原点吗？",
-                "text_zh": "圆周包围原点就意味着圆周上能取到原点吗？",
+                "prompt_zh": "若 $\\lvert z-c\\rvert=r$ 且 $r>0$，三角不等式直接给出 $\\lvert z\\rvert$ 的哪个上界？",
+                "text_zh": "若 $\\lvert z-c\\rvert=r$ 且 $r>0$，三角不等式直接给出 $\\lvert z\\rvert$ 的哪个上界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$\\lvert c\\rvert-r$",
+                  "$\\lvert c\\rvert+r$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$\\lvert c\\rvert+r$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由三角不等式有 $\\lvert z\\rvert\\le 3+2$，取 $z=5i$ 时达到。因此，答案为$5$。",
-                "text_zh": "由三角不等式有 $\\lvert z\\rvert\\le 3+2$，取 $z=5i$ 时达到。因此，答案为$5$。"
+                "prompt_zh": "圆心到原点的距离为 $2$，半径为 $3$，三角不等式给出 $\\lvert z\\rvert\\le 2+3=5$。取 $z=5i$ 满足圆的方程，等号成立。所以选 5。",
+                "text_zh": "圆心到原点的距离为 $2$，半径为 $3$，三角不等式给出 $\\lvert z\\rvert\\le 2+3=5$。取 $z=5i$ 满足圆的方程，等号成立。所以选 5。"
               }
             ]
           }
@@ -4887,17 +4887,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "圆周和闭圆盘的取值范围不同。距离极值可在圆心与原点所在直线上取得。",
+            "point_zh": "模是距离。先算出上下界，再找出满足约束的取等点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "由三角不等式有 $\\lvert z\\rvert\\le 3+2$，取 $z=5i$ 时达到。",
+            "point_zh": "圆心到原点的距离为 $2$，半径为 $3$，三角不等式给出 $\\lvert z\\rvert\\le 2+3=5$。取 $z=5i$ 满足圆的方程，等号成立。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "以原点为圆心、半径为二的圆周上各点的模都是二，闭圆盘的最小模为零。",
+            "point_zh": "原点、圆心和所求点在同一直线上时，可以取得什么值？",
             "required": false
           }
         ],
