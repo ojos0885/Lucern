@@ -747,37 +747,52 @@ def _hm_m4_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m4_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    interval = r"[0,\pi/2]"
     if unseen:
-        n = rng.choice((3, 4, 5, 6, 7))
+        n = rng.choice((3, 5, 6, 7, 8, 9))
+        a, b, r = 3 * n, 4 * n, 5 * n
+        expr = rf"{a}\sin x-{b}\cos x+2"
+        if rng.choice((False, True)):
+            domain = interval
+            right = 2 - b
+            error = 2 - r
+            zh = rf"在该区间 $\sin x\ge 0$ 且 $\cos x\le 1$，故 $y\ge 2-{b}={right}$。在 $x=0$ 时两处同时取等。"
+            en = rf"Here $\sin x\ge 0$ and $\cos x\le 1$, so $y\ge 2-{b}={right}$. Both bounds are attained at $x=0$."
+        else:
+            domain = r"\mathbb{R}"
+            right = 2 - r
+            error = 2 - a - b
+            bound = rf"\sqrt{{{a}^2+{b}^2}}={r}"
+            zh = rf"三角部分的振幅是 ${bound}$。单位圆上有点使 $(\sin x,\cos x)=(-3/5,4/5)$，此时达到下界 $2-{r}={right}$。"
+            en = rf"The oscillating part has amplitude ${bound}$. The unit circle allows $(\sin x,\cos x)=(-3/5,4/5)$, attaining the lower bound $2-{r}={right}$."
         return _math_choices(
-            stem_zh=rf"求 $y={3 * n}\sin x-{4 * n}\cos x+2$ 在实数范围内的最小值。",
-            stem_en=rf"Find the minimum of $y={3 * n}\sin x-{4 * n}\cos x+2$ over the reals.",
-            choices=(rf"{2 - 5 * n}", rf"{2 + 5 * n}", rf"{-5 * n}", rf"{2 - 7 * n}"),
-            explanation_zh=rf"正弦与余弦的线性组合可写成振幅为 $\sqrt{{{3 * n}^2+{4 * n}^2}}={5 * n}$ 的正弦函数，故最小值为 $2-{5 * n}={2 - 5 * n}$。",
-            explanation_en=rf"The sinusoidal part has amplitude $\sqrt{{{3 * n}^2+{4 * n}^2}}={5 * n}$. Its minimum is $-{5 * n}$, giving the overall minimum ${2 - 5 * n}$.",
-            misc_codes=(
-                "hm_trig_quadrant_sign",
-                "hm_func_shift_reflect_err",
-                "hm_trig_aux_angle_err",
-            ),
+            stem_zh=rf"求 $y={expr}$ 在 $x\in {domain}$ 时的最小值。",
+            stem_en=rf"Find the minimum of $y={expr}$ for $x\in {domain}$.",
+            choices=tuple(map(str, (right, error, right - 2, right - 4))),
+            explanation_zh=zh,
+            explanation_en=en,
+            misc_codes=("hm_trig_aux_angle_err", "formula_misapplied", "sign_inversion"),
         )
-    a, b, r = rng.choice([(3, 4, 5), (1, 1, 0), (5, 12, 13)])
-    if r == 0:
-        max_s = "\\sqrt{2}"
-        w1, w2, w3 = ("2", "1", "2\\sqrt{2}")
+    a, b = rng.choice(((1, 1), (3, 4), (5, 12), (8, 15), (12, 5), (4, 3)))
+    if a == 1:
+        expr = r"\sin x+\cos x"
+        choices = (r"\sqrt{2}", "1", "2", r"-\sqrt{2}")
+        zh = r"由 $\sin x+\cos x=\sqrt{2}\sin(x+\pi/4)$ 得上界 $\sqrt{2}$。在 $x=\pi/4$ 时可取到。"
+        en = r"Since $\sin x+\cos x=\sqrt{2}\sin(x+\pi/4)$, the upper bound $\sqrt{2}$ is attained at $x=\pi/4$."
     else:
-        max_s = str(r)
-        w1, w2, w3 = (str(a + b), str(b), str(abs(b - a)))
-    return kc_spec(
-        stem_zh=f"函数 $f(x) = {a}\\sin x + {b}\\cos x$ 的最大值为：",
-        stem_en=f"Find the maximum value of $f(x) = {a}\\sin x + {b}\\cos x$:",
-        correct_zh=f"${max_s}$",
-        correct_en=f"${max_s}$",
-        distractors_zh=[f"${w1}$", f"${w2}$", f"${w3}$"],
-        distractors_en=[f"${w1}$", f"${w2}$", f"${w3}$"],
-        explanation_zh=f"由辅助角公式 $a\\sin x + b\\cos x = \\sqrt{{a^2+b^2}}\\sin(x+\\varphi)$，最大值为 $\\sqrt{{{a}^2+{b}^2}} = {max_s}$。",
-        explanation_en=f"By harmonic addition, max value is $\\sqrt{{{a}^2+{b}^2}} = {max_s}$.",
-        misc_codes=("hm_trig_aux_angle_err", "hm_trig_double_angle_err", "hm_trig_quadrant_sign"),
+        expr = rf"{a}\sin x+{b}\cos x"
+        r = math.isqrt(a * a + b * b)
+        choices = tuple(map(str, (r, max(a, b), a + b, -r)))
+        condition = rf"(\sin x,\cos x)=({a}/{r},{b}/{r})"
+        zh = rf"振幅为 $\sqrt{{{a}^2+{b}^2}}={r}$。正系数对应的单位向量在第一象限，故区间内存在 $x$ 满足 ${condition}$，此时取到最大值 ${r}$。"
+        en = rf"The amplitude is $\sqrt{{{a}^2+{b}^2}}={r}$. The normalized coefficient vector lies in the first quadrant, so some $x$ in this interval satisfies ${condition}$ and attains ${r}$."
+    return _math_choices(
+        stem_zh=rf"求 $y={expr}$ 在 $x\in {interval}$ 时的最大值。",
+        stem_en=rf"Find the maximum of $y={expr}$ for $x\in {interval}$.",
+        choices=choices,
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=("domain_boundary_omitted", "hm_trig_aux_angle_err", "sign_inversion"),
     )
 
 

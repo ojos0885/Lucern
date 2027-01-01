@@ -10764,7 +10764,7 @@
           "part_1": "2*val_v",
           "w1": "val_w-val_v",
           "w2": "2*val_v+val_w",
-          "w3": "ok+1"
+          "w3": "val_w"
         }
       },
       "stem_zh_template": "在 $x\\in\\mathbb R$ 上，求 ${part_1}\\sin x\\cos x+{val_w}(\\sin^2x+\\cos^2x)$ 的最大值。",
@@ -10774,46 +10774,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t07.s3",
-          "prompt_zh": "把 $\\sin^2x,\\cos^2x,\\sin x\\cos x$ 的线性组合降幂，变化的部分会出现哪种相位？",
-          "action_zh": "$2x$。",
-          "why_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
+          "prompt_zh": "$2\\sin x\\cos x$ 的最大值是多少？",
+          "action_zh": "1。",
+          "why_zh": "原式等于 $\\sin 2x$，当 $x=\\pi/4$ 时最大。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$2x$",
-            "B": "$x^2$",
-            "C": "$x/2$"
+            "A": "1",
+            "B": "2",
+            "C": "1/2"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_induction_sign",
+            "B": "hm_trig_aux_angle_err",
             "C": "hm_trig_double_angle_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sin^2x+\\cos^2x$ 恰好为常数，降幂后振荡项可能全部抵消。",
-              "text_zh": "$\\sin^2x+\\cos^2x$ 恰好为常数，降幂后振荡项可能全部抵消。"
+              "prompt_zh": "正弦和余弦能同时取到一吗？",
+              "text_zh": "正弦和余弦能同时取到一吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若降幂后得到 $3\\sin 2x+4\\cos 2x$，它的振幅是 $5$ 吗？",
-              "text_zh": "若降幂后得到 $3\\sin 2x+4\\cos 2x$，它的振幅是 $5$ 吗？",
+              "prompt_zh": "$\\sin^2x$ 与 $\\cos^2x$ 可以同时为零吗？",
+              "text_zh": "$\\sin^2x$ 与 $\\cos^2x$ 可以同时为零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$2x$。先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
-              "text_zh": "$2x$。先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。"
+              "prompt_zh": "1。原式等于 $\\sin 2x$，当 $x=\\pi/4$ 时最大。",
+              "text_zh": "1。原式等于 $\\sin 2x$，当 $x=\\pi/4$ 时最大。"
             }
           ]
         },
@@ -10823,7 +10823,7 @@
           "kc_id": "h_math.u04.t07.s3",
           "prompt_zh": "在 $x\\in\\mathbb R$ 上，求 ${part_1}\\sin x\\cos x+{val_w}(\\sin^2x+\\cos^2x)$ 的最大值。",
           "action_zh": "化为 ${val_v}\\sin 2x+{val_w}$，让 $2x=\\pi/2$ 即可取到最大值。",
-          "why_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
+          "why_zh": "先用恒等式把同一个自变量的两项合并，再找可取的端点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10834,36 +10834,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_induction_sign",
-            "C": "hm_trig_quadrant_sign",
-            "D": "hm_trig_double_angle_err"
+            "A": "hm_trig_double_angle_err",
+            "C": "formula_misapplied",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
-              "text_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。"
+              "prompt_zh": "能否只用一个三角函数表示？它在什么位置能达到所需的值？",
+              "text_zh": "能否只用一个三角函数表示？它在什么位置能达到所需的值？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把 $\\sin^2x,\\cos^2x,\\sin x\\cos x$ 的线性组合降幂，变化的部分会出现哪种相位？",
-              "text_zh": "把 $\\sin^2x,\\cos^2x,\\sin x\\cos x$ 的线性组合降幂，变化的部分会出现哪种相位？",
+              "prompt_zh": "$2\\sin x\\cos x$ 的最大值是多少？",
+              "text_zh": "$2\\sin x\\cos x$ 的最大值是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2x$",
-                "$x^2$",
-                "$x/2$"
+                "1",
+                "2",
+                "1/2"
               ],
-              "sub_expected": "$2x$",
+              "sub_expected": "1",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "化为 ${val_v}\\sin 2x+{val_w}$，让 $2x=\\pi/2$ 即可取到最大值。因此，答案为${ok}$。",
-              "text_zh": "化为 ${val_v}\\sin 2x+{val_w}$，让 $2x=\\pi/2$ 即可取到最大值。因此，答案为${ok}$。"
+              "prompt_zh": "化为 ${val_v}\\sin 2x+{val_w}$，让 $2x=\\pi/2$ 即可取到最大值。因此，答案为{ok}。",
+              "text_zh": "化为 ${val_v}\\sin 2x+{val_w}$，让 $2x=\\pi/2$ 即可取到最大值。因此，答案为{ok}。"
             }
           ]
         }
@@ -10872,7 +10872,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "hm_trig_double_angle_err"
         },
         {
           "key": "B",
@@ -10882,12 +10882,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -10895,7 +10895,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "hm_trig_double_angle_err"
         },
         {
           "is_correct": true,
@@ -10907,19 +10907,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
+          "point_zh": "先用恒等式把同一个自变量的两项合并，再找可取的端点。",
           "required": true
         },
         {
@@ -10929,7 +10929,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\sin^2x+\\cos^2x$ 恰好为常数，降幂后振荡项可能全部抵消。",
+          "point_zh": "能否只用一个三角函数表示？它在什么位置能达到所需的值？",
           "required": false
         }
       ],
@@ -10950,23 +10950,23 @@
         "stem_zh": "求 $2(\\cos^2x-\\sin^2x)-3$ 在实数范围的最小值。",
         "expected_answer": "-5",
         "final_answer": "-5",
-        "action_zh": "化成 $2\\cos 2x-3$，在 $\\cos 2x=-1$ 时取最小值。",
-        "why_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
+        "action_zh": "化成 $2\\cos 2x-3$，当 $x=\\pi/2$ 时，$\\cos 2x=-1$，达到下界。",
+        "why_zh": "先用恒等式把同一个自变量的两项合并，再找可取的端点。",
         "final_options": [
           {
             "key": "A",
-            "text": "-3",
-            "misconception_code": "hm_trig_induction_sign"
+            "text": "-1",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "-1",
-            "misconception_code": "hm_trig_double_angle_err"
+            "text": "5",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "1",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "-3",
+            "misconception_code": "hm_trig_double_angle_err"
           },
           {
             "key": "D",
@@ -10979,45 +10979,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t07.s3",
-            "prompt_zh": "若降幂后得到 $3\\sin 2x+4\\cos 2x$，它的振幅是 $5$ 吗？",
-            "action_zh": "是。先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
-            "why_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
+            "prompt_zh": "$\\sin^2x$ 与 $\\cos^2x$ 可以同时为零吗？",
+            "action_zh": "不能。",
+            "why_zh": "同角正弦和余弦的平方和为一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_double_angle_err"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sin^2x+\\cos^2x$ 恰好为常数，降幂后振荡项可能全部抵消",
-                "text_zh": "$\\sin^2x+\\cos^2x$ 恰好为常数，降幂后振荡项可能全部抵消"
+                "prompt_zh": "把两个值相加，能否满足同角关系？",
+                "text_zh": "把两个值相加，能否满足同角关系？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把 $\\sin^2x,\\cos^2x,\\sin x\\cos x$ 的线性组合降幂，变化的部分会出现哪种相位？",
-                "text_zh": "把 $\\sin^2x,\\cos^2x,\\sin x\\cos x$ 的线性组合降幂，变化的部分会出现哪种相位？",
+                "prompt_zh": "$2\\sin x\\cos x$ 的最大值是多少？",
+                "text_zh": "$2\\sin x\\cos x$ 的最大值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x/2$",
-                  "$x^2$",
-                  "$2x$"
+                  "1",
+                  "2",
+                  "1/2"
                 ],
-                "sub_expected": "$2x$",
+                "sub_expected": "1",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
-                "text_zh": "是。先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。"
+                "prompt_zh": "不能。同角正弦和余弦的平方和为一。",
+                "text_zh": "不能。同角正弦和余弦的平方和为一。"
               }
             ]
           },
@@ -11026,47 +11026,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t07.s3",
             "prompt_zh": "求 $2(\\cos^2x-\\sin^2x)-3$ 在实数范围的最小值。",
-            "action_zh": "化成 $2\\cos 2x-3$，在 $\\cos 2x=-1$ 时取最小值。",
-            "why_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
+            "action_zh": "化成 $2\\cos 2x-3$，当 $x=\\pi/2$ 时，$\\cos 2x=-1$，达到下界。",
+            "why_zh": "先用恒等式把同一个自变量的两项合并，再找可取的端点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "-3",
-              "B": "-1",
-              "C": "1",
+              "A": "-1",
+              "B": "5",
+              "C": "-3",
               "D": "-5"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_trig_induction_sign",
-              "B": "hm_trig_double_angle_err",
-              "C": "hm_trig_quadrant_sign"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "C": "hm_trig_double_angle_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
-                "text_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。"
+                "prompt_zh": "能否只用一个三角函数表示？它在什么位置能达到所需的值？",
+                "text_zh": "能否只用一个三角函数表示？它在什么位置能达到所需的值？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若降幂后得到 $3\\sin 2x+4\\cos 2x$，它的振幅是 $5$ 吗？",
-                "text_zh": "若降幂后得到 $3\\sin 2x+4\\cos 2x$，它的振幅是 $5$ 吗？",
+                "prompt_zh": "$\\sin^2x$ 与 $\\cos^2x$ 可以同时为零吗？",
+                "text_zh": "$\\sin^2x$ 与 $\\cos^2x$ 可以同时为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "化成 $2\\cos 2x-3$，在 $\\cos 2x=-1$ 时取最小值。因此，答案为$-5$。",
-                "text_zh": "化成 $2\\cos 2x-3$，在 $\\cos 2x=-1$ 时取最小值。因此，答案为$-5$。"
+                "prompt_zh": "化成 $2\\cos 2x-3$，当 $x=\\pi/2$ 时，$\\cos 2x=-1$，达到下界。所以选 -5。",
+                "text_zh": "化成 $2\\cos 2x-3$，当 $x=\\pi/2$ 时，$\\cos 2x=-1$，达到下界。所以选 -5。"
               }
             ]
           }
@@ -11074,17 +11074,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先统一成二倍角，再把同频正弦和余弦合成一个波形，常数项决定中线。",
+            "point_zh": "先用恒等式把同一个自变量的两项合并，再找可取的端点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "化成 $2\\cos 2x-3$，在 $\\cos 2x=-1$ 时取最小值。",
+            "point_zh": "化成 $2\\cos 2x-3$，当 $x=\\pi/2$ 时，$\\cos 2x=-1$，达到下界。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sin^2x+\\cos^2x$ 恰好为常数，降幂后振荡项可能全部抵消。",
+            "point_zh": "能否只用一个三角函数表示？它在什么位置能达到所需的值？",
             "required": false
           }
         ],
@@ -11118,7 +11118,7 @@
           "w1": "14",
           "w2": "8",
           "w3": "100",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=6$，$A\\sin\\varphi=8$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 3,
@@ -11127,7 +11127,7 @@
           "w1": "21",
           "w2": "12",
           "w3": "225",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=9$，$A\\sin\\varphi=12$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 4,
@@ -11136,7 +11136,7 @@
           "w1": "28",
           "w2": "16",
           "w3": "400",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=12$，$A\\sin\\varphi=16$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 5,
@@ -11145,7 +11145,7 @@
           "w1": "35",
           "w2": "20",
           "w3": "625",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=15$，$A\\sin\\varphi=20$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 6,
@@ -11154,7 +11154,7 @@
           "w1": "42",
           "w2": "24",
           "w3": "900",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=18$，$A\\sin\\varphi=24$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 7,
@@ -11163,7 +11163,7 @@
           "w1": "49",
           "w2": "28",
           "w3": "1225",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=21$，$A\\sin\\varphi=28$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 8,
@@ -11172,7 +11172,7 @@
           "w1": "56",
           "w2": "32",
           "w3": "1600",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=24$，$A\\sin\\varphi=32$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 9,
@@ -11181,7 +11181,7 @@
           "w1": "63",
           "w2": "36",
           "w3": "2025",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=27$，$A\\sin\\varphi=36$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 10,
@@ -11190,7 +11190,7 @@
           "w1": "70",
           "w2": "40",
           "w3": "2500",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=30$，$A\\sin\\varphi=40$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 11,
@@ -11199,7 +11199,7 @@
           "w1": "77",
           "w2": "44",
           "w3": "3025",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=33$，$A\\sin\\varphi=44$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 12,
@@ -11208,7 +11208,7 @@
           "w1": "84",
           "w2": "48",
           "w3": "3600",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=36$，$A\\sin\\varphi=48$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 13,
@@ -11217,7 +11217,7 @@
           "w1": "91",
           "w2": "52",
           "w3": "4225",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=39$，$A\\sin\\varphi=52$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 14,
@@ -11226,7 +11226,7 @@
           "w1": "98",
           "w2": "56",
           "w3": "4900",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=42$，$A\\sin\\varphi=56$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 15,
@@ -11235,7 +11235,7 @@
           "w1": "105",
           "w2": "60",
           "w3": "5625",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=45$，$A\\sin\\varphi=60$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 16,
@@ -11244,7 +11244,7 @@
           "w1": "112",
           "w2": "64",
           "w3": "6400",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=48$，$A\\sin\\varphi=64$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         },
         {
           "val_v": 17,
@@ -11253,7 +11253,7 @@
           "w1": "119",
           "w2": "68",
           "w3": "7225",
-          "reason": "展开后系数分别是 $A\\cos\\varphi$ 与 $A\\sin\\varphi$。平方相加开正根。"
+          "reason": "展开后比较系数，$A\\cos\\varphi=51$，$A\\sin\\varphi=68$。平方相加，利用平方和为一，再由 $A>0$ 开正平方根。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -11263,46 +11263,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t08.s1",
-          "prompt_zh": "展开 $R\\sin(x+\\varphi)$ 后，$\\cos x$ 前的系数是什么？",
-          "action_zh": "$R\\sin\\varphi$。",
-          "why_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
+          "prompt_zh": "将 $R\\sin(x+\\theta)$ 展开，$\\sin x$ 的系数是什么？",
+          "action_zh": "$R\\cos\\theta$。",
+          "why_zh": "和角正弦公式中，第一项是第一个角的正弦乘第二个角的余弦。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$-R\\sin\\varphi$",
-            "B": "$R\\cos\\varphi$",
-            "C": "$R\\sin\\varphi$"
+            "A": "$R\\sin\\theta$",
+            "B": "$-R\\cos\\theta$",
+            "C": "$R\\cos\\theta$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_trig_quadrant_sign",
-            "B": "hm_trig_aux_angle_err"
+            "A": "formula_misapplied",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sin x-\\cos x$ 的振幅是 $\\sqrt2$，系数一正一负不会相互抵消。",
-              "text_zh": "$\\sin x-\\cos x$ 的振幅是 $\\sqrt2$，系数一正一负不会相互抵消。"
+              "prompt_zh": "令自变量为直角，原式的值是什么？",
+              "text_zh": "令自变量为直角，原式的值是什么？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "仅知道辅助角的正切就能唯一确定它所属的象限吗？",
-              "text_zh": "仅知道辅助角的正切就能唯一确定它所属的象限吗？",
+              "prompt_zh": "若 $R>0$，已知 $R^2=a^2+b^2$，应取哪个根？",
+              "text_zh": "若 $R>0$，已知 $R^2=a^2+b^2$，应取哪个根？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "正根",
+                "负根"
               ],
-              "sub_expected": "否",
+              "sub_expected": "正根",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$R\\sin\\varphi$。辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
-              "text_zh": "$R\\sin\\varphi$。辅助角由两个系数共同决定，振幅取非负的平方和平方根。"
+              "prompt_zh": "$R\\cos\\theta$。和角正弦公式中，第一项是第一个角的正弦乘第二个角的余弦。",
+              "text_zh": "$R\\cos\\theta$。和角正弦公式中，第一项是第一个角的正弦乘第二个角的余弦。"
             }
           ]
         },
@@ -11312,7 +11312,7 @@
           "kc_id": "h_math.u04.t08.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
+          "why_zh": "比较系数确定正振幅和相位角。正切值相同的角仍可能在不同象限，需同时检查两个系数的符号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -11323,36 +11323,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_trig_quadrant_sign",
-            "B": "hm_trig_double_angle_err",
-            "C": "hm_trig_aux_angle_err"
+            "A": "hm_set_rep_var_confused",
+            "B": "hm_trig_aux_angle_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
-              "text_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。"
+              "prompt_zh": "写出和角正弦公式，分别找正弦项和余弦项的系数。",
+              "text_zh": "写出和角正弦公式，分别找正弦项和余弦项的系数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "展开 $R\\sin(x+\\varphi)$ 后，$\\cos x$ 前的系数是什么？",
-              "text_zh": "展开 $R\\sin(x+\\varphi)$ 后，$\\cos x$ 前的系数是什么？",
+              "prompt_zh": "将 $R\\sin(x+\\theta)$ 展开，$\\sin x$ 的系数是什么？",
+              "text_zh": "将 $R\\sin(x+\\theta)$ 展开，$\\sin x$ 的系数是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-R\\sin\\varphi$",
-                "$R\\cos\\varphi$",
-                "$R\\sin\\varphi$"
+                "$R\\sin\\theta$",
+                "$-R\\cos\\theta$",
+                "$R\\cos\\theta$"
               ],
-              "sub_expected": "$R\\sin\\varphi$",
+              "sub_expected": "$R\\cos\\theta$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -11361,17 +11361,17 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "hm_trig_aux_angle_err"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_trig_aux_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -11384,19 +11384,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "hm_trig_aux_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_aux_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -11408,7 +11408,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
+          "point_zh": "比较系数确定正振幅和相位角。正切值相同的角仍可能在不同象限，需同时检查两个系数的符号。",
           "required": true
         },
         {
@@ -11418,7 +11418,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\sin x-\\cos x$ 的振幅是 $\\sqrt2$，系数一正一负不会相互抵消。",
+          "point_zh": "写出和角正弦公式，分别找正弦项和余弦项的系数。",
           "required": false
         }
       ],
@@ -11439,8 +11439,8 @@
         "stem_zh": "化 $-2\\sin x+3\\cos x$ 为 $R\\sin(x+\\theta)$，其中 $R>0,\\ 0\\le\\theta<2\\pi$。求 $\\theta$ 所在的象限和正切值。",
         "expected_answer": "第二象限，正切值为 $-3/2$",
         "final_answer": "第二象限，正切值为 $-3/2$",
-        "action_zh": "比较系数可知 $\\cos\\theta<0$ 而 $\\sin\\theta>0$，故取第二象限。",
-        "why_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
+        "action_zh": "展开比较系数，$R\\cos\\theta=-2$，$R\\sin\\theta=3$。由 $R>0$ 确定横纵坐标的符号，再用纵坐标除以非零的横坐标。",
+        "why_zh": "比较系数确定正振幅和相位角。正切值相同的角仍可能在不同象限，需同时检查两个系数的符号。",
         "final_options": [
           {
             "key": "A",
@@ -11450,17 +11450,17 @@
           {
             "key": "B",
             "text": "第四象限，正切值为 $-3/2$",
-            "misconception_code": "hm_trig_aux_angle_err"
+            "misconception_code": "hm_trig_quadrant_sign"
           },
           {
             "key": "C",
             "text": "第一象限，正切值为 $3/2$",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
             "text": "第三象限，正切值为 $3/2$",
-            "misconception_code": "hm_trig_double_angle_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -11468,45 +11468,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t08.s1",
-            "prompt_zh": "仅知道辅助角的正切就能唯一确定它所属的象限吗？",
-            "action_zh": "否。辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
-            "why_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
+            "prompt_zh": "若 $R>0$，已知 $R^2=a^2+b^2$，应取哪个根？",
+            "action_zh": "正根。",
+            "why_zh": "振幅为正，平方后恢复原值时只取正根。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "正根",
+              "B": "负根"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_aux_angle_err"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sin x-\\cos x$ 的振幅是 $\\sqrt2$，系数一正一负不会相互抵消",
-                "text_zh": "$\\sin x-\\cos x$ 的振幅是 $\\sqrt2$，系数一正一负不会相互抵消"
+                "prompt_zh": "看一看振幅的符号限制。",
+                "text_zh": "看一看振幅的符号限制。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开 $R\\sin(x+\\varphi)$ 后，$\\cos x$ 前的系数是什么？",
-                "text_zh": "展开 $R\\sin(x+\\varphi)$ 后，$\\cos x$ 前的系数是什么？",
+                "prompt_zh": "将 $R\\sin(x+\\theta)$ 展开，$\\sin x$ 的系数是什么？",
+                "text_zh": "将 $R\\sin(x+\\theta)$ 展开，$\\sin x$ 的系数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-R\\sin\\varphi$",
-                  "$R\\cos\\varphi$",
-                  "$R\\sin\\varphi$"
+                  "$R\\sin\\theta$",
+                  "$-R\\cos\\theta$",
+                  "$R\\cos\\theta$"
                 ],
-                "sub_expected": "$R\\sin\\varphi$",
+                "sub_expected": "$R\\cos\\theta$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
-                "text_zh": "否。辅助角由两个系数共同决定，振幅取非负的平方和平方根。"
+                "prompt_zh": "正根。振幅为正，平方后恢复原值时只取正根。",
+                "text_zh": "正根。振幅为正，平方后恢复原值时只取正根。"
               }
             ]
           },
@@ -11515,8 +11515,8 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t08.s1",
             "prompt_zh": "化 $-2\\sin x+3\\cos x$ 为 $R\\sin(x+\\theta)$，其中 $R>0,\\ 0\\le\\theta<2\\pi$。求 $\\theta$ 所在的象限和正切值。",
-            "action_zh": "比较系数可知 $\\cos\\theta<0$ 而 $\\sin\\theta>0$，故取第二象限。",
-            "why_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
+            "action_zh": "展开比较系数，$R\\cos\\theta=-2$，$R\\sin\\theta=3$。由 $R>0$ 确定横纵坐标的符号，再用纵坐标除以非零的横坐标。",
+            "why_zh": "比较系数确定正振幅和相位角。正切值相同的角仍可能在不同象限，需同时检查两个系数的符号。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -11527,35 +11527,35 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_aux_angle_err",
-              "C": "hm_trig_quadrant_sign",
-              "D": "hm_trig_double_angle_err"
+              "B": "hm_trig_quadrant_sign",
+              "C": "sign_inversion",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
-                "text_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。"
+                "prompt_zh": "写出和角正弦公式，分别找正弦项和余弦项的系数。",
+                "text_zh": "写出和角正弦公式，分别找正弦项和余弦项的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅知道辅助角的正切就能唯一确定它所属的象限吗？",
-                "text_zh": "仅知道辅助角的正切就能唯一确定它所属的象限吗？",
+                "prompt_zh": "若 $R>0$，已知 $R^2=a^2+b^2$，应取哪个根？",
+                "text_zh": "若 $R>0$，已知 $R^2=a^2+b^2$，应取哪个根？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "正根",
+                  "负根"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "正根",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "比较系数可知 $\\cos\\theta<0$ 而 $\\sin\\theta>0$，故取第二象限。因此，答案为第二象限，正切值为 $-3/2$。",
-                "text_zh": "比较系数可知 $\\cos\\theta<0$ 而 $\\sin\\theta>0$，故取第二象限。因此，答案为第二象限，正切值为 $-3/2$。"
+                "prompt_zh": "展开比较系数，$R\\cos\\theta=-2$，$R\\sin\\theta=3$。由 $R>0$ 确定横纵坐标的符号，再用纵坐标除以非零的横坐标。所以选 第二象限，正切值为 $-3/2$。",
+                "text_zh": "展开比较系数，$R\\cos\\theta=-2$，$R\\sin\\theta=3$。由 $R>0$ 确定横纵坐标的符号，再用纵坐标除以非零的横坐标。所以选 第二象限，正切值为 $-3/2$。"
               }
             ]
           }
@@ -11563,17 +11563,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "辅助角由两个系数共同决定，振幅取非负的平方和平方根。",
+            "point_zh": "比较系数确定正振幅和相位角。正切值相同的角仍可能在不同象限，需同时检查两个系数的符号。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "比较系数可知 $\\cos\\theta<0$ 而 $\\sin\\theta>0$，故取第二象限。",
+            "point_zh": "展开比较系数，$R\\cos\\theta=-2$，$R\\sin\\theta=3$。由 $R>0$ 确定横纵坐标的符号，再用纵坐标除以非零的横坐标。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sin x-\\cos x$ 的振幅是 $\\sqrt2$，系数一正一负不会相互抵消。",
+            "point_zh": "写出和角正弦公式，分别找正弦项和余弦项的系数。",
             "required": false
           }
         ],
@@ -12146,15 +12146,15 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角函数的自变量限制在短区间上时，确定值域还应比较什么？",
-              "text_zh": "三角函数的自变量限制在短区间上时，确定值域还应比较什么？",
+              "prompt_zh": "要确定闭区间上的三角函数值域，除了内部极值，还要比较什么？",
+              "text_zh": "要确定闭区间上的三角函数值域，除了内部极值，还要比较什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "端点值与区间内部的极值",
-                "一律取完整周期的值域",
-                "仅比较振幅的正负"
+                "两端的函数值",
+                "两个端点的和",
+                "两个端点的差"
               ],
-              "sub_expected": "端点值与区间内部的极值",
+              "sub_expected": "两端的函数值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12177,9 +12177,9 @@
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_trig_aux_angle_err",
-            "{w2}": "hm_ineq_endpt_eq_err",
-            "{w3}": "hm_trig_quadrant_sign"
+            "{w1}": "hm_ineq_endpt_eq_err",
+            "{w2}": "hm_trig_quadrant_sign",
+            "{w3}": "hm_trig_aux_angle_err"
           },
           "hints": [
             {
@@ -12191,15 +12191,15 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角函数的自变量限制在短区间上时，确定值域还应比较什么？",
-              "text_zh": "三角函数的自变量限制在短区间上时，确定值域还应比较什么？",
+              "prompt_zh": "要确定闭区间上的三角函数值域，除了内部极值，还要比较什么？",
+              "text_zh": "要确定闭区间上的三角函数值域，除了内部极值，还要比较什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "端点值与区间内部的极值",
-                "一律取完整周期的值域",
-                "仅比较振幅的正负"
+                "两端的函数值",
+                "两个端点的和",
+                "两个端点的差"
               ],
-              "sub_expected": "端点值与区间内部的极值",
+              "sub_expected": "两端的函数值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12223,19 +12223,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_trig_quadrant_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_aux_angle_err"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_trig_aux_angle_err"
         }
       ],
       "concept_rubric": [
@@ -12272,22 +12272,22 @@
         "stem_zh": "求 $y=2\\cos t-3$ 在 $[\\pi/2,\\pi]$ 上的值域。",
         "expected_answer": "$[-5,-3]$",
         "final_answer": "$[-5,-3]$",
-        "action_zh": "余弦在给定区间递减，最大值为零，最小值为负一。再乘以正数并减去 $3$。",
-        "why_zh": "先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。",
+        "action_zh": "余弦在给定区间上从零减小到负一，两端都能取。乘正数 $2$ 后再减去 $3$，两个端点都要平移。",
+        "why_zh": "将给定范围换成相位的范围，检查是否包含波峰和波谷。必要时比较区间端点。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t08.s2",
-            "prompt_zh": "若相位区间不包含峰顶，还能直接用波峰值作最大值吗？",
-            "action_zh": "否。先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。",
-            "why_zh": "先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。",
+            "prompt_zh": "相位区间没有包含任何波峰时，可以直接取波峰值作最大值吗？",
+            "action_zh": "不可以。",
+            "why_zh": "振幅给出整条曲线的振动范围，限制相位后未必能覆盖整个范围。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不可以",
+              "B": "可以"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -12297,8 +12297,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sin x$ 在 $[0,\\pi/6]$ 上最大值为 $1/2$，没有达到 $1$",
-                "text_zh": "$\\sin x$ 在 $[0,\\pi/6]$ 上最大值为 $1/2$，没有达到 $1$"
+                "prompt_zh": "先确定相位区间里实际经过了哪些点。",
+                "text_zh": "先确定相位区间里实际经过了哪些点。"
               },
               {
                 "level": 2,
@@ -12317,8 +12317,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。",
-                "text_zh": "否。先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。"
+                "prompt_zh": "不可以。振幅给出整条曲线的振动范围，限制相位后未必能覆盖整个范围。",
+                "text_zh": "不可以。振幅给出整条曲线的振动范围，限制相位后未必能覆盖整个范围。"
               }
             ]
           },
@@ -12327,42 +12327,42 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t08.s2",
             "prompt_zh": "求 $y=2\\cos t-3$ 在 $[\\pi/2,\\pi]$ 上的值域。",
-            "action_zh": "余弦在给定区间递减，最大值为零，最小值为负一。再乘以正数并减去 $3$。",
-            "why_zh": "先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。",
+            "action_zh": "余弦在给定区间上从零减小到负一，两端都能取。乘正数 $2$ 后再减去 $3$，两个端点都要平移。",
+            "why_zh": "将给定范围换成相位的范围，检查是否包含波峰和波谷。必要时比较区间端点。",
             "answer_type": "symbolic",
             "checker": "check_interval_union_mono",
             "options": [],
             "expected_answer": "$[-5,-3]$",
             "distractor_misconceptions": {
               "$[-5,-1]$": "hm_trig_aux_angle_err",
-              "$[-3,-1]$": "hm_ineq_endpt_eq_err",
-              "$[-2,0]$": "hm_trig_quadrant_sign"
+              "$[-3,-1]$": "hm_trig_quadrant_sign",
+              "$[-2,0]$": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。",
-                "text_zh": "先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。"
+                "prompt_zh": "相位走过了多长的区间？是否包含一个完整周期？",
+                "text_zh": "相位走过了多长的区间？是否包含一个完整周期？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若相位区间不包含峰顶，还能直接用波峰值作最大值吗？",
-                "text_zh": "若相位区间不包含峰顶，还能直接用波峰值作最大值吗？",
+                "prompt_zh": "相位区间没有包含任何波峰时，可以直接取波峰值作最大值吗？",
+                "text_zh": "相位区间没有包含任何波峰时，可以直接取波峰值作最大值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不可以",
+                  "可以"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "余弦在给定区间递减，最大值为零，最小值为负一。再乘以正数并减去 $3$。因此，答案为$[-5,-3]$。",
-                "text_zh": "余弦在给定区间递减，最大值为零，最小值为负一。再乘以正数并减去 $3$。因此，答案为$[-5,-3]$。"
+                "prompt_zh": "余弦在给定区间上从零减小到负一，两端都能取。乘正数 $2$ 后再减去 $3$，两个端点都要平移。因此，答案为$[-5,-3]$。",
+                "text_zh": "余弦在给定区间上从零减小到负一，两端都能取。乘正数 $2$ 后再减去 $3$，两个端点都要平移。因此，答案为$[-5,-3]$。"
               }
             ]
           }
@@ -12370,17 +12370,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先求完整相位实际经过的区间，再从单位圆或基本图像读出其中能达到的极值。",
+            "point_zh": "将给定范围换成相位的范围，检查是否包含波峰和波谷。必要时比较区间端点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "余弦在给定区间递减，最大值为零，最小值为负一。再乘以正数并减去 $3$。",
+            "point_zh": "余弦在给定区间上从零减小到负一，两端都能取。乘正数 $2$ 后再减去 $3$，两个端点都要平移。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sin x$ 在 $[0,\\pi/6]$ 上最大值为 $1/2$，没有达到 $1$。",
+            "point_zh": "相位走过了多长的区间？是否包含一个完整周期？",
             "required": false
           }
         ],
@@ -12414,7 +12414,7 @@
           "w1": "3",
           "w2": "6",
           "w3": "2",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $2$。"
         },
         {
           "val_v": 3,
@@ -12423,7 +12423,7 @@
           "w1": "4",
           "w2": "7",
           "w3": "3",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $3$。"
         },
         {
           "val_v": 4,
@@ -12432,7 +12432,7 @@
           "w1": "5",
           "w2": "8",
           "w3": "4",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $4$。"
         },
         {
           "val_v": 5,
@@ -12441,7 +12441,7 @@
           "w1": "6",
           "w2": "9",
           "w3": "5",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $5$。"
         },
         {
           "val_v": 6,
@@ -12450,7 +12450,7 @@
           "w1": "7",
           "w2": "10",
           "w3": "6",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $6$。"
         },
         {
           "val_v": 7,
@@ -12459,7 +12459,7 @@
           "w1": "8",
           "w2": "11",
           "w3": "7",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $7$。"
         },
         {
           "val_v": 8,
@@ -12468,7 +12468,7 @@
           "w1": "9",
           "w2": "12",
           "w3": "8",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $8$。"
         },
         {
           "val_v": 9,
@@ -12477,7 +12477,7 @@
           "w1": "10",
           "w2": "13",
           "w3": "9",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $9$。"
         },
         {
           "val_v": 10,
@@ -12486,7 +12486,7 @@
           "w1": "11",
           "w2": "14",
           "w3": "10",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $10$。"
         },
         {
           "val_v": 11,
@@ -12495,7 +12495,7 @@
           "w1": "12",
           "w2": "15",
           "w3": "11",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $11$。"
         },
         {
           "val_v": 12,
@@ -12504,7 +12504,7 @@
           "w1": "13",
           "w2": "16",
           "w3": "12",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $12$。"
         },
         {
           "val_v": 13,
@@ -12513,7 +12513,7 @@
           "w1": "14",
           "w2": "17",
           "w3": "13",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $13$。"
         },
         {
           "val_v": 14,
@@ -12522,7 +12522,7 @@
           "w1": "15",
           "w2": "18",
           "w3": "14",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $14$。"
         },
         {
           "val_v": 15,
@@ -12531,7 +12531,7 @@
           "w1": "16",
           "w2": "19",
           "w3": "15",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $15$。"
         },
         {
           "val_v": 16,
@@ -12540,7 +12540,7 @@
           "w1": "17",
           "w2": "20",
           "w3": "16",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $16$。"
         },
         {
           "val_v": 17,
@@ -12549,7 +12549,7 @@
           "w1": "18",
           "w2": "21",
           "w3": "17",
-          "reason": "令 $t=\\sin x+\\cos x$，有 $\\lvert t\\rvert\\le\\sqrt2$，在 $x=\\pi/4$ 时 $t^2=2$。"
+          "reason": "平方展开为 $1+\\sin 2x$，最大值是二。在 $x=\\pi/4$ 处取到，再加 $17$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -12559,46 +12559,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t08.s3",
-          "prompt_zh": "换元 $t=\\sin x+\\cos x$ 后，新变量的精确范围是什么？",
-          "action_zh": "$[-\\sqrt2,\\sqrt2]$。",
-          "why_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
+          "prompt_zh": "令 $u=\\sin x+\\cos x$，$x$ 遍历实数，$u$ 的最大值是多少？",
+          "action_zh": "$\\sqrt2$。",
+          "why_zh": "和式等于 $\\sqrt2\\sin(x+\\pi/4)$，在 $x=\\pi/4$ 时取最大值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$[-2,2]$",
-            "B": "$[-1,1]$",
-            "C": "$[-\\sqrt2,\\sqrt2]$"
+            "A": "2",
+            "B": "1",
+            "C": "$\\sqrt2$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_trig_aux_angle_err",
-            "B": "domain_boundary_omitted"
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若取 $t=2$，则要求正弦和余弦同时取最大值，这与平方和为一矛盾。",
-              "text_zh": "若取 $t=2$，则要求正弦和余弦同时取最大值，这与平方和为一矛盾。"
+              "prompt_zh": "两个加数能否同时达到一？",
+              "text_zh": "两个加数能否同时达到一？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$\\sin x$ 和 $\\cos x$ 能在同一个角处同时等于 $1$ 吗？",
-              "text_zh": "$\\sin x$ 和 $\\cos x$ 能在同一个角处同时等于 $1$ 吗？",
+              "prompt_zh": "二次函数的顶点在闭区间外部，区间最小值在哪里取得？",
+              "text_zh": "二次函数的顶点在闭区间外部，区间最小值在哪里取得？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "某个端点",
+                "区间中点"
               ],
-              "sub_expected": "否",
+              "sub_expected": "某个端点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$[-\\sqrt2,\\sqrt2]$。用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
-              "text_zh": "$[-\\sqrt2,\\sqrt2]$。用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。"
+              "prompt_zh": "$\\sqrt2$。和式等于 $\\sqrt2\\sin(x+\\pi/4)$，在 $x=\\pi/4$ 时取最大值。",
+              "text_zh": "$\\sqrt2$。和式等于 $\\sqrt2\\sin(x+\\pi/4)$，在 $x=\\pi/4$ 时取最大值。"
             }
           ]
         },
@@ -12608,35 +12608,35 @@
           "kc_id": "h_math.u04.t08.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
+          "why_zh": "把括号内的和或差看成一个新变量，保留它的实际范围。检查二次式在该范围内的极值。",
           "answer_type": "numeric",
           "checker": "check_interval_union_mono",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_trig_aux_angle_err",
-            "{w2}": "domain_boundary_omitted",
-            "{w3}": "hm_quad_ineq_param_a0_miss"
+            "{w1}": "hm_trig_double_angle_err",
+            "{w2}": "hm_trig_aux_angle_err",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
-              "text_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。"
+              "prompt_zh": "顶点在可取区间内吗？平方项前的系数是正还是负？",
+              "text_zh": "顶点在可取区间内吗？平方项前的系数是正还是负？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "换元 $t=\\sin x+\\cos x$ 后，新变量的精确范围是什么？",
-              "text_zh": "换元 $t=\\sin x+\\cos x$ 后，新变量的精确范围是什么？",
+              "prompt_zh": "令 $u=\\sin x+\\cos x$，$x$ 遍历实数，$u$ 的最大值是多少？",
+              "text_zh": "令 $u=\\sin x+\\cos x$，$x$ 遍历实数，$u$ 的最大值是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$[-2,2]$",
-                "$[-1,1]$",
-                "$[-\\sqrt2,\\sqrt2]$"
+                "2",
+                "1",
+                "$\\sqrt2$"
               ],
-              "sub_expected": "$[-\\sqrt2,\\sqrt2]$",
+              "sub_expected": "$\\sqrt2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12654,7 +12654,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_quad_ineq_param_a0_miss"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -12666,19 +12666,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_trig_aux_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_aux_angle_err"
+          "misconception_code": "hm_trig_double_angle_err"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
+          "point_zh": "把括号内的和或差看成一个新变量，保留它的实际范围。检查二次式在该范围内的极值。",
           "required": true
         },
         {
@@ -12688,7 +12688,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若取 $t=2$，则要求正弦和余弦同时取最大值，这与平方和为一矛盾。",
+          "point_zh": "顶点在可取区间内吗？平方项前的系数是正还是负？",
           "required": false
         }
       ],
@@ -12709,53 +12709,53 @@
         "stem_zh": "求 $3-2(\\sin x-\\cos x)^2$ 在实数集上的最小值。",
         "expected_answer": "-1",
         "final_answer": "-1",
-        "action_zh": "差的平方为 $1-\\sin2x$，它可取到 $2$。平方项系数为负，故在此时原式最小。",
-        "why_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
+        "action_zh": "平方展开为 $1-\\sin 2x$，在 $x=3\\pi/4$ 时取到最大值二。平方项系数为负，原式在这里取最小值。",
+        "why_zh": "把括号内的和或差看成一个新变量，保留它的实际范围。检查二次式在该范围内的极值。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t08.s3",
-            "prompt_zh": "$\\sin x$ 和 $\\cos x$ 能在同一个角处同时等于 $1$ 吗？",
-            "action_zh": "否。用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
-            "why_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
+            "prompt_zh": "二次函数的顶点在闭区间外部，区间最小值在哪里取得？",
+            "action_zh": "某个端点。",
+            "why_zh": "顶点在区间外，二次函数在区间上单调。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "某个端点",
+              "B": "区间中点"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_aux_angle_err"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若取 $t=2$，则要求正弦和余弦同时取最大值，这与平方和为一矛盾",
-                "text_zh": "若取 $t=2$，则要求正弦和余弦同时取最大值，这与平方和为一矛盾"
+                "prompt_zh": "先看对称轴能否穿过这段区间。",
+                "text_zh": "先看对称轴能否穿过这段区间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "换元 $t=\\sin x+\\cos x$ 后，新变量的精确范围是什么？",
-                "text_zh": "换元 $t=\\sin x+\\cos x$ 后，新变量的精确范围是什么？",
+                "prompt_zh": "令 $u=\\sin x+\\cos x$，$x$ 遍历实数，$u$ 的最大值是多少？",
+                "text_zh": "令 $u=\\sin x+\\cos x$，$x$ 遍历实数，$u$ 的最大值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$[-\\sqrt2,\\sqrt2]$",
-                  "$[-1,1]$",
-                  "$[-2,2]$"
+                  "2",
+                  "1",
+                  "$\\sqrt2$"
                 ],
-                "sub_expected": "$[-\\sqrt2,\\sqrt2]$",
+                "sub_expected": "$\\sqrt2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
-                "text_zh": "否。用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。"
+                "prompt_zh": "某个端点。顶点在区间外，二次函数在区间上单调。",
+                "text_zh": "某个端点。顶点在区间外，二次函数在区间上单调。"
               }
             ]
           },
@@ -12764,42 +12764,42 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t08.s3",
             "prompt_zh": "求 $3-2(\\sin x-\\cos x)^2$ 在实数集上的最小值。",
-            "action_zh": "差的平方为 $1-\\sin2x$，它可取到 $2$。平方项系数为负，故在此时原式最小。",
-            "why_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
+            "action_zh": "平方展开为 $1-\\sin 2x$，在 $x=3\\pi/4$ 时取到最大值二。平方项系数为负，原式在这里取最小值。",
+            "why_zh": "把括号内的和或差看成一个新变量，保留它的实际范围。检查二次式在该范围内的极值。",
             "answer_type": "numeric",
             "checker": "check_interval_union_mono",
             "options": [],
             "expected_answer": "-1",
             "distractor_misconceptions": {
-              "1": "hm_trig_aux_angle_err",
-              "7": "domain_boundary_omitted",
-              "3": "hm_quad_ineq_param_a0_miss"
+              "1": "hm_trig_double_angle_err",
+              "7": "sign_inversion",
+              "3": "hm_trig_aux_angle_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
-                "text_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。"
+                "prompt_zh": "顶点在可取区间内吗？平方项前的系数是正还是负？",
+                "text_zh": "顶点在可取区间内吗？平方项前的系数是正还是负？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\sin x$ 和 $\\cos x$ 能在同一个角处同时等于 $1$ 吗？",
-                "text_zh": "$\\sin x$ 和 $\\cos x$ 能在同一个角处同时等于 $1$ 吗？",
+                "prompt_zh": "二次函数的顶点在闭区间外部，区间最小值在哪里取得？",
+                "text_zh": "二次函数的顶点在闭区间外部，区间最小值在哪里取得？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "某个端点",
+                  "区间中点"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "某个端点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "差的平方为 $1-\\sin2x$，它可取到 $2$。平方项系数为负，故在此时原式最小。因此，答案为$-1$。",
-                "text_zh": "差的平方为 $1-\\sin2x$，它可取到 $2$。平方项系数为负，故在此时原式最小。因此，答案为$-1$。"
+                "prompt_zh": "平方展开为 $1-\\sin 2x$，在 $x=3\\pi/4$ 时取到最大值二。平方项系数为负，原式在这里取最小值。因此，答案为$-1$。",
+                "text_zh": "平方展开为 $1-\\sin 2x$，在 $x=3\\pi/4$ 时取到最大值二。平方项系数为负，原式在这里取最小值。因此，答案为$-1$。"
               }
             ]
           }
@@ -12807,17 +12807,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "用辅助角合并得到 $\\sqrt2\\sin(x+\\pi/4)$，新变量的取值不能随意扩大。",
+            "point_zh": "把括号内的和或差看成一个新变量，保留它的实际范围。检查二次式在该范围内的极值。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "差的平方为 $1-\\sin2x$，它可取到 $2$。平方项系数为负，故在此时原式最小。",
+            "point_zh": "平方展开为 $1-\\sin 2x$，在 $x=3\\pi/4$ 时取到最大值二。平方项系数为负，原式在这里取最小值。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若取 $t=2$，则要求正弦和余弦同时取最大值，这与平方和为一矛盾。",
+            "point_zh": "顶点在可取区间内吗？平方项前的系数是正还是负？",
             "required": false
           }
         ],

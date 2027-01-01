@@ -6083,3 +6083,132 @@ def test_senior_u04_double_angle_checkpoints_keep_bounded_outputs_and_absolute_v
                 assert card.correct_zh.endswith(r"\cos 2x$")
         if unseen:
             assert functions == {r"\cos", r"\sin"}
+
+
+def test_senior_u04_auxiliary_angle_and_attainable_extrema():
+    from fractions import Fraction
+    from math import isqrt
+
+    seen = Counter()
+    quadrants = set()
+    for item in _unit_questions(_H, 4, "t07.s2", "t07.s3", "t08.s1", "t08.s2", "t08.s3"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if ".boss06" in item["problem_id"]:
+            u, v = ns[:2]
+            mid = v // 2
+            amp = isqrt(u**2 + v**2) // 2
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == mid
+            assert int(b["options"][b["expected_answer"]]) == amp
+            assert int(ans) == (mid + amp if "最大" in st else mid - amp)
+            seen["boss"] += 1
+        elif item["sub_kc_id"].endswith("t07.s2"):
+            continue
+        elif "象限" in st:
+            a, b = map(int, re.search(r"(-?\d+)\\sin x([+-]\d+)\\cos x", st).groups())
+            quadrant, tan = re.search(r"第(.)象限，正切值为 \$(.*?)\$", ans).groups()
+            assert (
+                quadrant
+                == {
+                    (True, True): "一",
+                    (False, True): "二",
+                    (False, False): "三",
+                    (True, False): "四",
+                }[a > 0, b > 0]
+            )
+            assert Fraction(tan) == Fraction(b, a)
+            quadrants.add(quadrant)
+            seen["amplitude"] += 1
+        elif "值域" in st:
+            ends = list(map(int, re.findall(r"-?\d+", ans)))
+            assert "[" in ans and "]" in ans
+            if "f(x)=" in st:
+                a, b = ns[:2]
+                amp = isqrt(a * a + b * b)
+                assert amp**2 == a * a + b * b and ends == [-amp, amp]
+                assert int(item["steps"][0]["expected_answer"]) == amp
+                seen["full"] += 1
+            elif r"\cos t" in st:
+                a, b = ns[:2]
+                assert ends == [-a - b, -b]
+                seen["restricted"] += 1
+            else:
+                assert r"\sin(2x)" in st and ends == [23, 36]
+                seen["restricted"] += 1
+        elif r"0\le x" in st:
+            _, end, scale, freq = ns
+            assert end == 6 * freq and 2 * Fraction(ans) == scale
+            seen["restricted"] += 1
+        elif "任取" in st:
+            assert ns[0] >= 2
+            assert ans == rf"$({ns[0]}-\sqrt2)^2$"
+            seen["square"] += 1
+        elif "实数集" in st:
+            if r"\sin x+" in st:
+                assert int(ans) == ns[-1] + 2
+            else:
+                assert int(ans) == ns[0] - 2 * ns[1]
+            seen["square"] += 1
+        elif r"\varphi" in st or "函数" in st:
+            a, b = ns[:2]
+            move = ns[2] if "函数" in st else 0
+            assert int(ans) > move and (int(ans) - move) ** 2 == a * a + b * b
+            seen["amplitude"] += 1
+        else:
+            if "实轴" in st:
+                assert int(ans) == min(ns[0], ns[2])
+            elif "实数范围" in st:
+                assert int(ans) == -ns[0] - ns[-1]
+            else:
+                assert 2 * int(ans) == ns[0] + 2 * ns[1]
+            assert r"\pi" in item["steps"][-1]["action_zh"]
+            seen["double"] += 1
+    assert len(quadrants) == 4
+    assert seen == {
+        "boss": 41,
+        "full": 40,
+        "restricted": 63,
+        "amplitude": 79,
+        "square": 79,
+        "double": 135,
+    }
+
+
+def test_senior_u04_checkpoint_extrema_require_attainment_on_the_given_interval():
+    from math import isqrt
+
+    pairs = {}
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m4.k6", unseen):
+            assert card.correct_zh == card.correct_en
+            st = card.stem_zh
+            wrong = {m: z for z, e, m in card.distractors if z == e}
+            m = re.search(r"(\d+)\\sin x[+-](\d+)\\cos x", st)
+            if not m:
+                assert r"\sin x+\cos x" in st and card.correct_zh == r"$\sqrt{2}$"
+                continue
+            a, b = map(int, m.groups())
+            radius = isqrt(a * a + b * b)
+            assert radius**2 == a * a + b * b
+            v = _rational_option(card.correct_zh)
+            if not unseen:
+                assert r"[0,\pi/2]" in st and v == radius
+                assert _rational_option(wrong["domain_boundary_omitted"]) == max(a, b) < radius
+                assert r"(\sin x,\cos x)" in card.explanation_zh
+                continue
+            limited = r"[0,\pi/2]" in st
+            assert limited == (r"[0,\pi/2]" in card.stem_en)
+            assert v == 2 - (b if limited else radius)
+            assert _rational_option(wrong["formula_misapplied"]) == v - 2
+            assert _rational_option(wrong["sign_inversion"]) == v - 4
+            if limited:
+                assert _rational_option(wrong["hm_trig_aux_angle_err"]) == 2 - radius < v
+                assert "x=0" in card.explanation_zh
+            else:
+                assert "(-3/5,4/5)" in card.explanation_zh
+            pairs.setdefault((a, b), set()).add(v)
+    assert len(pairs) >= 5 and all(len(v) == 2 for v in pairs.values())
