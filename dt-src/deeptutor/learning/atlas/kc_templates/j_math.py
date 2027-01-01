@@ -1429,32 +1429,27 @@ def _jm_m7_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m8_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x0 = rng.choice([-5, -2, 4])
-    y0 = rng.choice([3, -6, 7])
+    x = rng.choice((-5, -2, 4))
+    y = rng.choice((3, -6, 7))
     if unseen:
-        # Reflection across ORIGIN + translation!
-        dx = 3
-        return kc_spec(
-            stem_zh=f"将点 $P({x0}, {y0})$ 先关于原点对称，再向右平移 ${dx}$ 个单位，所得新点的坐标为：",
-            stem_en=f"Reflect $P({x0}, {y0})$ across the origin, then shift right {dx} units. New coordinates:",
-            correct_zh=f"$({-x0 + dx}, {-y0})$",
-            correct_en=f"$({-x0 + dx}, {-y0})$",
-            distractors_zh=[f"$({-x0 - dx}, {-y0})$", f"$({x0}, {-y0})$", f"$({-x0}, {y0})$"],
-            distractors_en=[f"$({-x0 - dx}, {-y0})$", f"$({x0}, {-y0})$", f"$({-x0}, {y0})$"],
-            explanation_zh=f"关于原点对称得 $({-x0}, {-y0})$，向右平移 ${dx}$ 横坐标加 ${dx}$ 得 $({-x0 + dx}, {-y0})$。",
-            explanation_en=f"Origin reflection gives $({-x0}, {-y0})$, then $+{dx}$ in $x$ gives $({-x0 + dx}, {-y0})$.",
-            misc_codes=("jm_coord_sym_stat_err", "jm_coord_translate_sign_flip", "sign_inversion"),
+        d = rng.choice((-3, 3))
+        side = "右" if d > 0 else "左"
+        direction = "right" if d > 0 else "left"
+        return _math_choices(
+            stem_zh=rf"将 $P({x},{y})$ 先关于原点对称，再向{side}平移三个单位。求所得点的坐标。",
+            stem_en=rf"Reflect $P({x},{y})$ through the origin, then move three units to the {direction}. Find the final coordinates.",
+            choices=(f"({-x + d},{-y})", f"({-x - d},{-y})", f"({x + d},{-y})", f"({-x + d},{y})"),
+            explanation_zh=rf"关于原点对称要把两个坐标都变号，先得到 $({-x},{-y})$。向{side}平移只改变横坐标，得到 $({-x + d},{-y})$。",
+            explanation_en=rf"Reflection through the origin changes both signs, giving $({-x},{-y})$. Moving {direction} changes only the first coordinate, giving $({-x + d},{-y})$.",
+            misc_codes=("jm_coord_translate_sign_flip", "jm_coord_sym_stat_err", "sign_inversion"),
         )
-    return kc_spec(
-        stem_zh=f"在平面直角坐标系中，点 $P({x0}, {y0})$ 关于 $y$ 轴对称的点 $P'$ 的坐标为：",
-        stem_en=f"What is the reflection of $P({x0}, {y0})$ across the $y$-axis?",
-        correct_zh=f"$({-x0}, {y0})$",
-        correct_en=f"$({-x0}, {y0})$",
-        distractors_zh=[f"$({x0}, {-y0})$", f"$({-x0}, {-y0})$", f"$({y0}, {x0})$"],
-        distractors_en=[f"$({x0}, {-y0})$", f"$({-x0}, {-y0})$", f"$({y0}, {x0})$"],
-        explanation_zh=f"关于 $y$ 轴对称时，纵坐标不变、横坐标互为相反数，故 $P'({-x0}, {y0})$。",
-        explanation_en=f"Reflecting across the $y$-axis negates $x$ and keeps $y$, giving $({-x0}, {y0})$.",
-        misc_codes=("jm_coord_sym_stat_err", "jm_linear_slope_int_swap", "sign_inversion"),
+    return _math_choices(
+        stem_zh=rf"求点 $P({x},{y})$ 关于 $y$ 轴的对称点的坐标。",
+        stem_en=rf"Find the reflection of $P({x},{y})$ across the $y$-axis.",
+        choices=(f"({-x},{y})", f"({x},{-y})", f"({y},{x})", f"({-x},{-y})"),
+        explanation_zh=rf"对称轴是 $y$ 轴，纵坐标保持 ${y}$，横坐标变为 ${-x}$。对称点是 $({-x},{y})$。",
+        explanation_en=rf"Reflection across the $y$-axis keeps the vertical coordinate ${y}$ and changes the horizontal coordinate to ${-x}$. The image is $({-x},{y})$.",
+        misc_codes=("jm_coord_sym_stat_err", "formula_misapplied", "sign_inversion"),
     )
 
 
@@ -2744,60 +2739,40 @@ def _jm_u04_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u04_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x = rng.choice([-4, -3, 5])
-    y = rng.choice([2, -6, 7])
-    dx = abs(y)
-    dy = abs(x)
     if unseen:
-        # Inverse: point P in Quadrant II or IV with given distances d_x and d_y to axes -> find P(x, y)!
-        d_x_axis = rng.choice([3, 5])
-        d_y_axis = rng.choice([4, 6])
-        return kc_spec(
-            stem_zh=f"已知第二象限内一点 $P$ 到 $x$ 轴的距离为 ${d_x_axis}$，到 $y$ 轴的距离为 ${d_y_axis}$，则点 $P$ 的坐标是：",
-            stem_en=f"Point $P$ in Quadrant II has distance ${d_x_axis}$ to the $x$-axis and ${d_y_axis}$ to the $y$-axis. Find $P$:",
-            correct_zh=f"$(-{d_y_axis}, {d_x_axis})$",
-            correct_en=f"$(-{d_y_axis}, {d_x_axis})$",
-            distractors_zh=[
-                f"$(-{d_x_axis}, {d_y_axis})$",
-                f"$({d_y_axis}, -{d_x_axis})$",
-                f"$({d_x_axis}, {d_y_axis})$",
-            ],
-            distractors_en=[
-                f"$(-{d_x_axis}, {d_y_axis})$",
-                f"$({d_y_axis}, -{d_x_axis})$",
-                f"$({d_x_axis}, {d_y_axis})$",
-            ],
+        dx = rng.choice((3, 5))
+        dy = rng.choice((4, 6))
+        quadrant, roman, sx, sy = rng.choice(
+            (("一", "I", 1, 1), ("二", "II", -1, 1), ("三", "III", -1, -1), ("四", "IV", 1, -1))
+        )
+        x, y = sx * dy, sy * dx
+        return _math_choices(
+            stem_zh=rf"在第{quadrant}象限内，点 $P$ 到 $x$ 轴的距离为 ${dx}$，到 $y$ 轴的距离为 ${dy}$。求 $P$ 的坐标。",
+            stem_en=rf"In Quadrant {roman}, point $P$ is ${dx}$ units from the $x$-axis and ${dy}$ units from the $y$-axis. Find its coordinates.",
+            choices=(f"({x},{y})", f"({sx * dx},{sy * dy})", f"({-x},{-y})", f"({x},{-y})"),
+            explanation_zh=rf"到 $x$ 轴的距离给出 $|y|={dx}$，到 $y$ 轴的距离给出 $|x|={dy}$。根据第{quadrant}象限的符号，得到 $P({x},{y})$。",
+            explanation_en=rf"The distance to the $x$-axis gives $|y|={dx}$, and the distance to the $y$-axis gives $|x|={dy}$. The signs in Quadrant {roman} give $P({x},{y})$.",
             misc_codes=("jm_coord_axis_dist_swap", "jm_coord_sym_stat_err", "sign_inversion"),
-            explanation_zh=f"到 $x$ 轴距离 ${d_x_axis}$ 得 $|y|={d_x_axis}$，到 $y$ 轴距离 ${d_y_axis}$ 得 $|x|={d_y_axis}$；第二象限 $x < 0, y > 0$，故 $P(-{d_y_axis}, {d_x_axis})$。",
-            explanation_en=f"In Quadrant II ($x<0, y>0$), $|y|={d_x_axis}$ and $|x|={d_y_axis}$ give $(-{d_y_axis}, {d_x_axis})$.",
             steps_zh=(
-                f"由“到 $x$ 轴看 $|y|$，到 $y$ 轴看 $|x|$”得 $|x|={d_y_axis}, |y|={d_x_axis}$",
-                "第二象限符号为 $(-, +)$",
-                f"写出坐标 $(-{d_y_axis}, {d_x_axis})$",
+                "分别向两条坐标轴作垂线。",
+                "由两段垂线的长度确定坐标的绝对值。",
+                "按所在象限确定符号，先写横坐标。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"在平面直角坐标系中，点 $P({x}, {y})$ 到 $x$ 轴、$y$ 轴的距离分别是：",
-        stem_en=f"Find the distances from $P({x}, {y})$ to the $x$-axis and $y$-axis respectively:",
-        correct_zh=f"到 $x$ 轴距离 ${dx}$，到 $y$ 轴距离 ${dy}$",
-        correct_en=f"${dx}$ to x-axis, ${dy}$ to y-axis",
-        distractors_zh=[
-            f"到 $x$ 轴距离 ${dy}$，到 $y$ 轴距离 ${dx}$",
-            f"到 $x$ 轴距离 ${y if y < 0 else -y}$，到 $y$ 轴距离 ${x if x < 0 else -x}$",
-            f"到 $x$ 轴距离 ${abs(x + y)}$，到 $y$ 轴距离 ${abs(x - y)}$",
-        ],
-        distractors_en=[
-            f"${dy}$ to x-axis, ${dx}$ to y-axis",
-            f"${-abs(y)}$ to x-axis, ${-abs(x)}$ to y-axis",
-            f"${abs(x + y)}$ to x-axis, ${abs(x - y)}$ to y-axis",
-        ],
-        misc_codes=("jm_coord_axis_dist_swap", "jm_abs_neg_sign_drop", "jm_coord_sym_stat_err"),
-        explanation_zh=f"点 $P(x,y)$ 到 $x$ 轴的距离是纵坐标绝对值 $|y| = {dx}$，到 $y$ 轴的距离是横坐标绝对值 $|x| = {dy}$。",
-        explanation_en=f"Distance to x-axis is $|y| = {dx}$; distance to y-axis is $|x| = {dy}$.",
+    x = rng.choice((-4, -3, 5))
+    y = rng.choice((2, -6, 7))
+    dx, dy = abs(y), abs(x)
+    return _math_choices(
+        stem_zh=rf"点 $P({x},{y})$ 到 $x$ 轴和 $y$ 轴的距离依次是 $d_x$ 和 $d_y$。求 $2d_x+d_y$。",
+        stem_en=rf"The distances from $P({x},{y})$ to the $x$- and $y$-axes are $d_x$ and $d_y$, respectively. Find $2d_x+d_y$.",
+        choices=tuple(map(str, (2 * dx + dy, 2 * dy + dx, 2 * dx - dy, 2 * (dx + dy)))),
+        explanation_zh=rf"到 $x$ 轴的距离是 $d_x=|{y}|={dx}$，到 $y$ 轴的距离是 $d_y=|{x}|={dy}$。因此 $2d_x+d_y=2\times {dx}+{dy}={2 * dx + dy}$。",
+        explanation_en=rf"The vertical distance is $d_x=|{y}|={dx}$ and the horizontal distance is $d_y=|{x}|={dy}$. Thus $2d_x+d_y=2\times {dx}+{dy}={2 * dx + dy}$.",
+        misc_codes=("jm_coord_axis_dist_swap", "sign_inversion", "formula_misapplied"),
         steps_zh=(
-            "到 $x$ 轴的垂线段沿竖直方向，到 $y$ 轴的垂线段沿水平方向",
-            f"计算 $|y| = |{y}| = {dx}$，$|x| = |{x}| = {dy}$",
-            "距离均为非负数",
+            "确定到两轴的垂直距离分别沿哪个方向量。",
+            "距离不带负号，取对应坐标的绝对值。",
+            "只把到横轴的距离乘二，再加上到纵轴的距离。",
         ),
     )
 

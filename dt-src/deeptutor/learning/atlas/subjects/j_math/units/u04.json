@@ -670,8 +670,9 @@
         "j_math.m8.k1"
       ],
       "misconception_codes": [
-        "jm_coord_sym_stat_err",
         "jm_coord_axis_dist_swap",
+        "jm_coord_sym_stat_err",
+        "domain_boundary_omitted",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -716,7 +717,8 @@
       "misconception_codes": [
         "jm_coord_axis_dist_swap",
         "jm_abs_neg_sign_drop",
-        "jm_coord_sym_stat_err"
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -755,9 +757,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_coord_axis_dist_swap",
         "jm_coord_sym_stat_err",
-        "sign_inversion"
+        "jm_coord_axis_dist_swap",
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

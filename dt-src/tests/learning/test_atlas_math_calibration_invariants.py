@@ -5421,3 +5421,117 @@ def test_senior_u04_identity_checkpoints_check_denominators_and_recover_signed_p
                     )
                     assert second * (first - given) == 2 * first + given
     assert min(totals) < 0 < max(totals) and len(totals) >= 4
+
+
+def test_junior_u04_axes_and_quadrant_bisectors_recheck_signs():
+    from fractions import Fraction
+
+    located = Counter()
+    rays = set()
+    for item in _unit_questions(_J, 4, "t06.s1", "t06.s2", "t06.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        ns = list(map(int, re.findall(r"-?\d+", st)))
+        if ".boss05" in item["problem_id"]:
+            x, y, right, down = ns
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == abs(x)
+            assert int(b["options"][b["expected_answer"]]) == y - down
+            if "原点" in st:
+                assert int(ans) == -right
+            else:
+                assert int(ans) == abs(x + right) + abs(y - down)
+                assert int(ans) not in ns
+        elif "位置" in st or "哪里" in st:
+            ans = ans.removeprefix("在").removesuffix("上").removesuffix("内").strip()
+            x, y = ns
+            if x * y:
+                index = {
+                    (True, True): "一",
+                    (False, True): "二",
+                    (False, False): "三",
+                    (True, False): "四",
+                }[x > 0, y > 0]
+                assert ans == f"第{index}象限"
+            elif x or y:
+                axis = "x" if x else "y"
+                sign = "正" if x + y > 0 else "负"
+                assert ans == f"${axis}$ 轴{sign}半轴"
+            else:
+                assert ans == "原点"
+            located[ans] += 1
+            if "transfer" not in item["problem_id"]:
+                assert item["steps"][-1]["step_id"] == "s_matrix_blank"
+        elif "角平分线" in st:
+            if "第二象限" in st:
+                assert int(ans) == 5
+                continue
+            m, n = map(abs, ns)
+            x = _rational_option(ans)
+            assert x == Fraction(m + n, 2) and x - m == n - x != 0
+            assert (x - m > 0) == ("第一象限" in st)
+            assert (x - m < 0) == ("第三象限" in st)
+            assert "代回" in item["steps"][-1]["action_zh"]
+            rays.add(x > m)
+        elif "到 $x$ 轴的距离" in st:
+            assert int(ans) == abs(ns[1])
+        else:
+            assert "第二象限" in st
+            assert int(ans) == -ns[1]
+    assert len(located) == 9 and len(rays) == 2
+    assert {n for k, n in located.items() if "象限" in k} == {16}
+
+
+def test_junior_u04_coordinate_checkpoints_preserve_axis_order_and_quadrant_signs():
+    def point(text):
+        return tuple(map(int, re.search(r"\((-?\d+),\s*(-?\d+)\)", text).groups()))
+
+    for unseen in (False, True):
+        shifts, quadrants = set(), set()
+        for card in _checkpoints("j_math.m8.k1", unseen):
+            assert card.correct_zh == card.correct_en
+            (x, y) = point(card.stem_zh)
+            assert (x, y) == point(card.stem_en)
+            wrong = {code: point(z) for z, e, code in card.distractors if z == e}
+            if unseen:
+                d = 3 if "向右" in card.stem_zh else -3
+                assert ("right" in card.stem_en) == (d > 0)
+                shifts.add(d)
+                assert point(card.correct_zh) == (-x + d, -y)
+                assert wrong["jm_coord_translate_sign_flip"] == (-x - d, -y)
+                assert wrong["jm_coord_sym_stat_err"] == (x + d, -y)
+                assert wrong["sign_inversion"] == (-x + d, y)
+            else:
+                assert point(card.correct_zh) == (-x, y)
+                assert wrong["jm_coord_sym_stat_err"] == (x, -y)
+                assert wrong["formula_misapplied"] == (y, x)
+        stems = set()
+        for card in _checkpoints("j_math.u04.t06.s2", unseen):
+            assert card.stem_zh not in stems and card.correct_zh == card.correct_en
+            stems.add(card.stem_zh)
+            wrong = {code: z for z, e, code in card.distractors if z == e}
+            if unseen:
+                dx, dy = map(int, re.findall(r"\d+", card.stem_zh))
+                x, y = point(card.correct_zh)
+                assert (abs(y), abs(x)) == (dx, dy)
+                zh, en = {
+                    (True, True): ("一", "I"),
+                    (False, True): ("二", "II"),
+                    (False, False): ("三", "III"),
+                    (True, False): ("四", "IV"),
+                }[x > 0, y > 0]
+                assert "第" + zh + "象限" in card.stem_zh and f"Quadrant {en}," in card.stem_en
+                quadrants.add(zh)
+                assert point(wrong["jm_coord_sym_stat_err"]) == (-x, -y)
+                assert point(wrong["sign_inversion"]) == (x, -y)
+            else:
+                x, y = point(card.stem_zh)
+                dx, dy = abs(y), abs(x)
+                assert (
+                    "2d_x+d_y" in card.stem_zh and _rational_option(card.correct_zh) == 2 * dx + dy
+                )
+                assert _rational_option(wrong["jm_coord_axis_dist_swap"]) == 2 * dy + dx
+                assert _rational_option(wrong["sign_inversion"]) == 2 * dx - dy
+        if unseen:
+            assert shifts == {-3, 3} and len(quadrants) == 4
