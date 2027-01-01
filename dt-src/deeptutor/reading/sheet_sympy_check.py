@@ -87,7 +87,7 @@ _PROSE_PREFIX_RE = re.compile(
 _LEADING_COLON_PROSE_RE = re.compile(r"^[^=]*?[:：]\s*")
 _LEADING_NON_ASCII_PROSE_RE = re.compile(r"^[\u4e00-\u9fff\s，、。；：]+")
 _UNIT_TOKEN = (
-    r"(?:m/s\^?2|m/s|s/m|km/h|cm/s|rad/s|kg|mg|mol|Hz|Pa|kPa|MPa|GPa|eV|MeV|GeV|"
+    r"(?:m/s\^?2|m/s|s/m|km/h|cm/s|rad/s|kg|mg|mol|mL|L|Hz|Pa|kPa|MPa|GPa|eV|MeV|GeV|"
     r"kV|mV|mA|kW|MW|kJ|cal|kcal|mm|cm|dm|km|nm|um|μm|ms|us|min|hr|h|N|J|W|V|A|"
     r"C|F|H|T|K|s|m|g|Ω|°)(?:\^[23])?"
 )
@@ -97,8 +97,12 @@ _INLINE_UNIT_RE = re.compile(
 )
 
 
+_SECOND_UNIT_RE = re.compile(rf"\s+{_UNIT_TOKEN}(?=$|[\s).,;/])")
+
+
 def _unit_markup(raw: str) -> str:
     """Unwrap only known units. Unrecognized TeX must still pass the AST guard."""
+    raw = re.sub(r"(?<=[a-zA-Z])([²³])", lambda m: "^2" if m[1] == "²" else "^3", raw)
     raw = re.sub(r"\\(?:[,;:! ]|quad\b|qquad\b)|[  ]", " ", raw)
     raw = re.sub(
         r"\\(?:mathrm|text)\{([a-zA-Z]+)\}\s*/\s*\\(?:mathrm|text)\{([a-zA-Z]+)\}",
@@ -115,7 +119,14 @@ def _common_units(
 ) -> tuple[list[str], dict[str, str]] | None:
     """Rescale explicit measurements in simple sums before removing their units."""
     pieces = [_unit_markup(s) for s in segments]
-    units = {m[1] for s in pieces for m in _INLINE_UNIT_RE.finditer(s)}
+    units = set()
+    for piece in pieces:
+        for match in _INLINE_UNIT_RE.finditer(piece):
+            # Removing the first of two suffixes would turn the second into
+            # a variable, allowing zero to erase a malformed measurement.
+            if _SECOND_UNIT_RE.match(piece, match.end()):
+                return None
+            units.add(match[1])
     # Unit names and variables can coincide (e.g. m = 5 kg).
     names = {
         name
