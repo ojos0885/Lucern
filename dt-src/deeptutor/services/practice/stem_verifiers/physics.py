@@ -26,11 +26,13 @@ from deeptutor.services.practice.math_verifier import _est_terms
 
 from .protocol import StemVerifyResult, make_misconception_result
 from .univ_stem import (
+    _EXPLICIT_INTERVAL_OR_REL_RE,
     _bounded_math_text,
     _bounded_step_batch,
     _check_exponent_offset,
     _exponent_out_of_range,
     _fold_constant_logs,
+    _named_interval,
     _safe_text_match,
     _simplify_checked,
     _sym_equal,
@@ -4636,9 +4638,10 @@ def verify_physics_answer(
     exp_s = str(expected or "").strip()
     ans_s = str(answer or "").strip()
 
-    if not _bounded_math_text(exp_s, 4096, scalar=True) or not _bounded_math_text(
-        ans_s, 4096, scalar=True
-    ):
+    allow_half_open_interval = bool(_EXPLICIT_INTERVAL_OR_REL_RE.search(exp_s))
+    if not _bounded_math_text(
+        exp_s, 4096, scalar=not allow_half_open_interval
+    ) or not _bounded_math_text(ans_s, 4096, scalar=not allow_half_open_interval):
         return _make_phys_fail(
             _default_error_code(raw_bare_checker, subject_id),
             "表达式过长或括号不匹配。" if zh else "Expression too long or unbalanced.",
@@ -4885,6 +4888,22 @@ def verify_physics_answer(
     )
     if qual_res is not None:
         return qual_res
+
+    # 5b. Explicit interval / inequality / real-set fallback (e.g. `(-oo, 15]`, `(-∞, 15]`)
+    if _EXPLICIT_INTERVAL_OR_REL_RE.search(exp_s):
+        iv_e, name_e = _named_interval(exp_s)
+        iv_a, name_a = _named_interval(ans_s)
+        if iv_e is not None and iv_a is not None and not (name_e and name_a and name_e != name_a):
+            import sympy as sp
+
+            try:
+                if (
+                    iv_e == iv_a
+                    or _simplify_checked(iv_e.symmetric_difference(iv_a)) == sp.EmptySet
+                ):
+                    return _sv_ok("stem_physics", "区间/集合表示完全等价。", exp_s, ans_s)
+            except Exception:
+                pass
 
     # 6. Normalized string equality fallback
     ne = _strip_latex_phys(exp_s).replace(" ", "")

@@ -2317,7 +2317,7 @@ def test_stp_hydrogen_volume_distinguishes_solution_gas_and_report_precision():
             answer / 1000: "hc_conc_dilute_vol_mix",
         }
         ranks.add(sum(err < answer for err in errors))
-        report = f"{float(answer/1000):#.3g}"
+        report = f"{float(answer / 1000):#.3g}"
         assert "三位有效数字" in st["why_zh"] and f"{report} L" in st["why_zh"]
         assert "盐酸溶液不能" in st["why_zh"]
         seen.add((v, c))
@@ -2715,7 +2715,7 @@ def test_diamond_neighbor_projection_specifies_a_conventional_cell_and_a_pair():
             assert answer == "四分之一"
             counts[layer, group] += 1
         if "616 pm" in q:
-            assert "常规立方晶胞" in q and answer == f"{616//2//2} pm"
+            assert "常规立方晶胞" in q and answer == f"{616 // 2 // 2} pm"
         if "金刚石" in q and "最近邻" in q and "体对角线" in q and "几分之一" in q:
             assert "常规立方晶胞" in q and "体对角线的四分之一" in answer
     assert counts == Counter(
@@ -3022,7 +3022,7 @@ def test_air_volume_loss_controls_gas_balance_pressure_and_temperature():
     for _, _, q, a in _chemistry_component_records(JUNIOR, "j_chem.u02.t02"):
         if "250 mL" in q:
             assert "五分之一" in q and "原温和原压" in q
-            assert a == f"{250//5} mL"
+            assert a == f"{250 // 5} mL"
             variants["estimate"] += 1
         if a == "五分之一":
             assert "氧气完全消耗" in q and "其他气体" in q and "气压" in q

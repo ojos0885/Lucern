@@ -2925,6 +2925,11 @@ def parse_multi_assign(raw: str) -> dict[str, str] | None:
     return out if len(out) >= 2 else None
 
 
+_EXPLICIT_INTERVAL_OR_REL_RE = re.compile(
+    r"[<>\[\]≤≥≠∪∩∈ℝ∅∞]|!=|\\(?:le(?:qslant|q)?|ge(?:qslant|q)?|neq?|infty|cup|cap|in|mathbb\{R\}|emptyset|varnothing)(?![A-Za-z])|(?<![A-Za-z])oo(?![A-Za-z])"
+)
+
+
 def parse_interval_set(raw: str) -> Any:
     """Parse a real set, preserving the open/closed status of every endpoint."""
     return _named_interval(raw)[0]
@@ -4525,13 +4530,14 @@ def verify_univ_calc_answer(
             extra=extra_meta,
         )
 
-    # Interval / Set checks (`check_func_domain`, `check_curve_shape_asymptote`, `check_power_series`)
+    # Interval / Set checks (`check_func_domain`, `check_curve_shape_asymptote`, `check_power_series`,
+    # or explicit interval/inequality/set expectations without a dedicated domain checker)
     if bare_checker in (
         "check_func_domain",
         "check_curve_shape_asymptote",
         "check_power_series",
         "check_discontinuity",
-    ):
+    ) or _EXPLICIT_INTERVAL_OR_REL_RE.search(exp_raw):
         iv_e, name_e = _named_interval(exp_raw)
         iv_a, name_a = _named_interval(ans_raw)
         if iv_e is not None and iv_a is not None:

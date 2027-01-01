@@ -970,7 +970,6 @@ def _grade_step_answer(
             )
 
         from .quick_check_grader import (
-            assignment_label,
             bound_instead_of_value,
             checked_math_inputs,
             named_answer_pair,
@@ -995,20 +994,18 @@ def _grade_step_answer(
                 return invalid_submission()
             exp_rhs, ans_rhs = pair
             if exp_rhs != expected_answer:
-                exp_lhs = _split_safe_formula_prefix(expected_answer)[0]
+                orig_expected = expected_answer
                 expected_answer = exp_rhs
                 user_answer = ans_rhs
                 if clean_dmap:
                     extra_dmap: dict[str, str] = {}
                     for dk, dv in clean_dmap.items():
-                        d_lhs, d_rhs = _split_safe_formula_prefix(dk)
-                        if (
-                            d_lhs
-                            and d_rhs
-                            and assignment_label(d_lhs) == assignment_label(exp_lhs)
-                            and d_rhs not in clean_dmap
-                        ):
-                            extra_dmap[d_rhs] = dv
+                        dk_eq = dk.replace("＝", "=")
+                        d_pair = named_answer_pair(orig_expected, dk_eq) if "=" in dk_eq else None
+                        if d_pair is not None and d_pair[0] != orig_expected:
+                            d_rhs = d_pair[1]
+                            if d_rhs and d_rhs not in clean_dmap:
+                                extra_dmap[d_rhs] = dv
                     if extra_dmap:
                         clean_dmap.update(extra_dmap)
                 if answer_type == "equation" and "=" not in exp_rhs and "=" not in ans_rhs:
