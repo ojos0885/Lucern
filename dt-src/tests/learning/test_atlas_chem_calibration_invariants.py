@@ -2267,6 +2267,41 @@ def test_decimal_distractors_round_only_once_from_the_original_measurements():
     assert sum(cases.values()) == 571
 
 
+def test_stp_hydrogen_volume_distinguishes_solution_gas_and_report_precision():
+    k = "h_chem.u02.t09.s3"
+    sp = next(raw for raw in _banks(HIGH) if raw["sub_kc_id"] == k)
+    stems = {get_atlas_registry().get_sub_kc_bank_spec(k, seed=seed).stem_zh for seed in range(50)}
+    assert len(stems) == sp["unique_stems"]
+    ranks = set()
+    seen = set()
+    for v, c, stem, st, errors in _numeric_error_cases(k):
+        assert all(s in stem for s in ("0 °C", "1 atm", "22.4 L/mol", "干燥", "稀盐酸", "修约前"))
+        assert f"{v:.2f} mL" in stem
+        printed = f"{c:.4f}" if c < 0.1 else f"{c:.3f}"
+        assert f"{printed} mol/L" in stem and "修约前" in st["prompt_zh"]
+        mmol = Fraction(v) * Fraction(str(c)) / 2
+        answer = mmol * Fraction("22.4")
+        assert Fraction(st["expected_answer"]) == answer
+        assert errors == {
+            2 * answer: "hc_atom_not_balanced",
+            Fraction(v, 2): "hc_stp_224_non_gas",
+            answer / 1000: "hc_conc_dilute_vol_mix",
+        }
+        ranks.add(sum(err < answer for err in errors))
+        report = f"{float(answer/1000):#.3g}"
+        assert "三位有效数字" in st["why_zh"] and f"{report} L" in st["why_zh"]
+        assert "盐酸溶液不能" in st["why_zh"]
+        seen.add((v, c))
+    assert len(seen) == 221 and (105, 2) in seen and (5, 0.025) in seen and len(ranks) > 1
+    tree = next(tr for tr in _pack(HIGH, "trees") if tr["sub_kc_id"] == k)
+    for tag, term in [
+        ("hc_atom_not_balanced", "氢分子"),
+        ("hc_conc_dilute_vol_mix", "毫升"),
+        ("hc_stp_224_non_gas", "盐酸溶液"),
+    ]:
+        assert term in tree["misconception_index"][tag]["socratic_zh"]
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

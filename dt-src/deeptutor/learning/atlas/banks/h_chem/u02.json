@@ -22336,6 +22336,7 @@
             100
           ],
           "aux": [
+            0.025,
             0.1,
             0.2,
             0.25,
@@ -22351,11 +22352,15 @@
         "derived": {
           "ok": "round(qty*aux/2*22.4, 8)",
           "w1": "round(qty*aux*22.4, 9)",
-          "w2": "round(qty*aux/2, 9)",
-          "w3": "round(qty*aux*0.0112, 9)"
+          "w2": "round(qty/2,9)",
+          "w3": "round(qty*aux*0.0112, 9)",
+          "acid_ml": "'%.2f' % qty",
+          "acid_c": "'%.4f' % aux if aux < 0.1 else '%.3f' % aux",
+          "report_l": "'%#.3g' % (ok/1000)",
+          "n_h2": "round(qty*aux/2,9)"
         }
       },
-      "stem_zh_template": "锌与 {qty} mL浓度为 {aux} mol/L的盐酸充分反应，锌过量。按标准状况（0 °C、约101 kPa）下气体摩尔体积约为22.4 L/mol计算，生成氢气多少毫升？",
+      "stem_zh_template": "取 {acid_ml} mL 浓度为 {acid_c} mol/L 的稀盐酸与过量锌充分反应。氢气按干燥理想气体处理，标准状况（0 °C、1 atm，约101 kPa）下气体摩尔体积取22.4 L/mol。按给定数值计算氢气的体积，填修约前的毫升数。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -22404,43 +22409,43 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u02.t09.s3",
-          "prompt_zh": "按标准状况（0 °C、约101 kPa）下气体摩尔体积约为22.4 L/mol计算，生成氢气多少毫升？以mL为单位，填写数值。",
-          "action_zh": "氯化氢有 {qty}×{aux} mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 {ok} mL。",
-          "why_zh": "氯化氢有 {qty}×{aux} mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。",
+          "prompt_zh": "标准状况（0 °C、1 atm）下，干燥氢气的摩尔体积取22.4 L/mol。生成的氢气体积是多少？填写修约前的毫升数。",
+          "action_zh": "用 {acid_ml} mL 和 {acid_c} mol/L 求出氯化氢的毫摩尔数，再除以2得到 {n_h2} mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 {report_l} L，本题按修约前的毫升数作答。 结果为 {ok} mL。",
+          "why_zh": "用 {acid_ml} mL 和 {acid_c} mol/L 求出氯化氢的毫摩尔数，再除以2得到 {n_h2} mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 {report_l} L，本题按修约前的毫升数作答。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_molar_mass_na_unit",
-            "{w2}": "hc_conc_dilute_vol_mix",
-            "{w3}": "hc_atom_not_balanced"
+            "{w1}": "hc_atom_not_balanced",
+            "{w2}": "hc_stp_224_non_gas",
+            "{w3}": "hc_conc_dilute_vol_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "质量、气体体积和溶液浓度都能换算成物质的量，然后按配平方程式确定比例。",
-              "text_zh": "质量、气体体积和溶液浓度都能换算成物质的量，然后按配平方程式确定比例。"
+              "prompt_zh": "先区分溶液体积和气体体积，再用反应式联系两种物质的量。",
+              "text_zh": "先区分溶液体积和气体体积，再用反应式联系两种物质的量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "含1 mol氯化氢的盐酸与锌完全反应，最多生成多少氢气？",
-              "text_zh": "含1 mol氯化氢的盐酸与锌完全反应，最多生成多少氢气？",
+              "prompt_zh": "在本题标准状况下，可用22.4 L/mol近似换算体积的是哪一项？",
+              "text_zh": "在本题标准状况下，可用22.4 L/mol近似换算体积的是哪一项？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "最多生成氢气 1 mol",
-                "B": "最多生成氢气 0.5 mol"
+                "A": "盐酸溶液",
+                "B": "干燥的氢气"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "氯化氢有 {qty}×{aux} mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 {ok} mL。",
-              "text_zh": "氯化氢有 {qty}×{aux} mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 {ok} mL。"
+              "prompt_zh": "用 {acid_ml} mL 和 {acid_c} mol/L 求出氯化氢的毫摩尔数，再除以2得到 {n_h2} mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 {report_l} L，本题按修约前的毫升数作答。 结果为 {ok} mL。",
+              "text_zh": "用 {acid_ml} mL 和 {acid_c} mol/L 求出氯化氢的毫摩尔数，再除以2得到 {n_h2} mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 {report_l} L，本题按修约前的毫升数作答。 结果为 {ok} mL。"
             }
           ],
           "unit_suffix": "mL"
@@ -22458,7 +22463,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "锌与 105 mL浓度为 2 mol/L的盐酸充分反应，锌过量。按标准状况（0 °C、约101 kPa）下气体摩尔体积约为22.4 L/mol计算，生成氢气多少毫升？",
+        "stem_zh": "取 105.00 mL 浓度为 2.000 mol/L 的稀盐酸与过量锌充分反应。氢气按干燥理想气体处理，标准状况（0 °C、1 atm，约101 kPa）下气体摩尔体积取22.4 L/mol。按给定数值计算氢气的体积，填修约前的毫升数。",
         "final_answer": "2352",
         "expected_answer": "2352",
         "final_options": [],
@@ -22509,51 +22514,51 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u02.t09.s3",
-            "prompt_zh": "按标准状况（0 °C、约101 kPa）下气体摩尔体积约为22.4 L/mol计算，生成氢气多少毫升？以mL为单位，填写数值。",
-            "action_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 2352 mL。",
-            "why_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。",
+            "prompt_zh": "只计干燥氢气。标准状况（0 °C、1 atm）下，气体摩尔体积取22.4 L/mol。折合多少毫升氢气？先填写修约前的数值。",
+            "action_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。 结果为 2352 mL。",
+            "why_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。",
             "answer_type": "numeric",
             "expected_answer": "2352",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "4704": "hc_molar_mass_na_unit",
-              "105": "hc_conc_dilute_vol_mix",
-              "2.352": "hc_atom_not_balanced"
+              "4704": "hc_atom_not_balanced",
+              "52.5": "hc_stp_224_non_gas",
+              "2.352": "hc_conc_dilute_vol_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "质量、气体体积和溶液浓度都能换算成物质的量，然后按配平方程式确定比例。",
-                "text_zh": "质量、气体体积和溶液浓度都能换算成物质的量，然后按配平方程式确定比例。"
+                "prompt_zh": "从溶液浓度和体积出发，逐步写出每一步所用的单位，留意最后填写的体积单位。",
+                "text_zh": "从溶液浓度和体积出发，逐步写出每一步所用的单位，留意最后填写的体积单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "含1 mol氯化氢的盐酸与锌完全反应，最多生成多少氢气？",
-                "text_zh": "含1 mol氯化氢的盐酸与锌完全反应，最多生成多少氢气？",
+                "prompt_zh": "浓度以mol/L、溶液体积以mL代入，两数相乘的结果对应什么单位？",
+                "text_zh": "浓度以mol/L、溶液体积以mL代入，两数相乘的结果对应什么单位？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "最多生成氢气 1 mol",
-                  "B": "最多生成氢气 0.5 mol"
+                  "A": "摩尔",
+                  "B": "毫摩尔"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 2352 mL。",
-                "text_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 2352 mL。"
+                "prompt_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。 结果为 2352 mL。",
+                "text_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。 结果为 2352 mL。"
               }
             ],
             "unit_suffix": "mL"
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。",
-        "action_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 2352 mL。",
+        "why_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。",
+        "action_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。 结果为 2352 mL。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -22562,12 +22567,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。",
+            "point_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "氯化氢有 105×2 mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 2352 mL。",
+            "point_zh": "用 105.00 mL 和 2.000 mol/L 求出氯化氢的毫摩尔数，再除以2得到 105 mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 2.35 L，本题按修约前的毫升数作答。 结果为 2352 mL。",
             "required": false
           }
         ],
@@ -22585,19 +22590,19 @@
         },
         {
           "id": "r2",
-          "point_zh": "氯化氢有 {qty}×{aux} mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。",
+          "point_zh": "用 {acid_ml} mL 和 {acid_c} mol/L 求出氯化氢的毫摩尔数，再除以2得到 {n_h2} mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 {report_l} L，本题按修约前的毫升数作答。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "氯化氢有 {qty}×{aux} mmol，生成的氢气是其一半，每毫摩尔氢气在标准状况下约占22.4 mL。 结果为 {ok} mL。",
+          "point_zh": "用 {acid_ml} mL 和 {acid_c} mol/L 求出氯化氢的毫摩尔数，再除以2得到 {n_h2} mmol 氢气。标准状况下1 mmol 氢气约占22.4 mL，盐酸溶液不能套用这个气体体积关系。按三位有效数字报告约为 {report_l} L，本题按修约前的毫升数作答。 结果为 {ok} mL。",
           "required": false
         }
       ],
       "template_quality": "dedicated_verified",
       "verified_50_seeds": true,
-      "variants_count": 200,
-      "unique_stems": 46,
+      "variants_count": 220,
+      "unique_stems": 48,
       "name_zh": "气体体积、溶液浓度与质量跨维度联立化学方程式定量计算",
       "problem_id": "bank_h_chem_u02_t09_s3",
       "atlas_kc_id": "h_chem.u02.t09.s3",
@@ -22608,7 +22613,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_atom_not_balanced"
+          "misconception_code": "hc_conc_dilute_vol_mix"
         },
         {
           "is_correct": true,
@@ -22620,13 +22625,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_conc_dilute_vol_mix"
+          "misconception_code": "hc_stp_224_non_gas"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_molar_mass_na_unit"
+          "misconception_code": "hc_atom_not_balanced"
         }
       ]
     },
