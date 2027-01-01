@@ -4098,6 +4098,23 @@ def test_dna_copying_is_not_an_extra_round_of_cell_division():
         assert "仍为一" not in part["steps"][-1]["hints"][0]["text_zh"]
 
 
+def test_biology_variant_shards_preserve_each_family_and_its_kc_order():
+    """One KC can have a transfer and a trap. Hydration keeps both families in order."""
+    files = sorted((PACKS / "variants").glob("h_bio_part*.jsonl.gz"))
+    grouped = defaultdict(list)
+    for path in files:
+        with gzip.open(path, "rt", encoding="utf-8") as rows:
+            entries = [json.loads(line) for line in rows if line.strip()]
+        families = {r["variant_family"] for r in entries}
+        assert len(families) == 1, (path.name, families)
+        grouped[entries[0]["variant_family"]].extend(r["sub_kc_id"] for r in entries)
+    assert list(grouped) == ["context_transfer", "conceptual_trap_exam_twist"]
+    assert [len(ids) for ids in grouped.values()] == [353, 355]
+    assert all(ids == sorted(set(ids)) for ids in grouped.values())
+    expected = [(k, family) for family, ids in grouped.items() for k in ids]
+    assert [(r["sub_kc_id"], r["variant_family"]) for r in _rows("variants")] == expected
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
