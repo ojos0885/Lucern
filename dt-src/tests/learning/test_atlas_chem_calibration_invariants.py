@@ -2088,6 +2088,45 @@ def test_junior_equation_transfer_checks_a_new_part_of_the_same_reaction():
             assert right["CO2"][2] == "↑" and _helper_answer(b) == "二氧化碳"
 
 
+def _ionic_written_ids():
+    ids = set()
+    for k, step in _written_equations(HIGH):
+        a, b, *_ = _verify_reaction(step["expected_answer"])
+        if any(_formula(term)["charge"] for term in a.keys() | b.keys()):
+            ids.add(k)
+    return ids
+
+
+def test_ionic_equation_transfer_preserves_ionic_species_and_reaction_scope():
+    ionic = _ionic_written_ids()
+    cases = {k: (a, b) for k, a, b in _equation_lesson_pairs(HIGH, ionic.__contains__)}
+    assert len(cases) == len(ionic) == 23
+    for k, (main, transfer) in cases.items():
+        left, right, _, _, direction, _ = _verify_reaction(main["expected_answer"])
+        prompt = transfer["prompt_zh"]
+        if "HCO3-" in left:
+            assert "钙离子尚充足" in prompt and "碳酸根" == _helper_answer(transfer)
+        elif "MnO4-" in left:
+            assert left["Fe^2+"][0] == 5 and right["H2O"][0] == 4
+            assert "酸性" in prompt and "五" in main["why_zh"]
+        elif "Cr2O7^2-" in left:
+            assert _helper_answer(main) == "两个" and _helper_answer(transfer) == "三个"
+            assert 2 * 3 == left["Fe^2+"][0]
+        elif "Br-" in left:
+            assert left["Br-"][0] == 4 and right["Br2"][0] == 2
+            assert left["Fe^2+"][0] + left["Br-"][0] == 2 * left["Cl2"][0]
+            assert "各失去一个电子形成一个溴分子" in main["why_zh"]
+        elif "CH3COOH" in left:
+            assert direction == "→" and _helper_answer(main) == "醋酸"
+        elif "CH3COO-" in left:
+            assert direction == "⇌" and _helper_answer(transfer) == "可逆箭头"
+        elif "e-" in left:
+            assert "正极" in main["prompt_zh"] or "阴极" in main["prompt_zh"]
+            assert "电子" in transfer["why_zh"]
+        elif "CuO" in left:
+            assert "不参与" in prompt and _helper_answer(main) == "水"
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
