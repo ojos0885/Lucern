@@ -5879,3 +5879,39 @@ def test_junior_u04_translation_units_and_perpendicular_sweep():
             x, y, d, h = nums
             assert "坐标之和" in st and ans == x + d + y - h
     assert len(scales) >= 4 and strips == 72
+
+
+def test_ecnu_junior_keeps_solid_views_separate_from_sampling_and_trends():
+    from deeptutor.learning.atlas import load_edition_view
+
+    view = load_edition_view(_J, "ecnu_2024")
+    assert [len(v["chapters"]) for v in view["volumes"]] == [4, 5, 5, 5, 5, 3]
+    chapters = [ch for v in view["volumes"] for ch in v["chapters"]]
+    assert [ch["chapter_id"] for ch in chapters] == [f"ch{n:02}" for n in range(1, 28)]
+    assert chapters[-1]["title_zh"].endswith("基于数据解决问题")
+    positions = _edition_positions(_J, "ecnu_2024")
+    for name, number in {
+        "u01.t08.s2": 2,
+        "u14.t07.s1": 3,
+        "u14.t08.s1": 3,
+        "u03.t08.s1": 9,
+        "u03.t08.s3": 4,
+        "u03.t07.s1": 12,
+        "u08.t05.s1": 13,
+        "u05.t11.s2": 14,
+        "u07.t02.s3": 15,
+        "u04.t06.s1": 16,
+        "u13.t01.s1": 16,
+        "u10.t09.s2": 19,
+        "u06.t11.s2": 23,
+        "u12.t11.s3": 24,
+        "u11.t07.s1": 25,
+        "u12.t10.s3": 26,
+        "u05.t10.s2": 27,
+        "u05.t10.s4": 27,
+        "u05.t11.s3": 27,
+    }.items():
+        assert positions[f"j_math.{name}"][1] == f"ch{number:02}", name
+    assert positions["j_math.u14.t06.s1"][2].startswith("先学平行与相似")
+    assert positions["j_math.u05.t11.s1"][2].startswith("先学抽样")
+    _check_prerequisite_labels(_J, positions)
