@@ -5970,3 +5970,36 @@ def test_senior_u04_sum_and_difference_defined_before_division():
             counts["formula"] += 1
     assert counts == {"boss": 41, "tan": 123, "inverse": 31, "range": 48, "formula": 79}
     assert len(pairs) == 4
+
+
+def test_zhejiao_junior_separates_rational_operations_and_maps_views_by_volume():
+    from deeptutor.learning.atlas import load_edition_view
+
+    view = load_edition_view(_J, "zhejiao_2024")
+    assert [len(v["chapters"]) for v in view["volumes"]] == [6, 6, 5, 6, 4, 3]
+    for v in view["volumes"]:
+        chapters = v["chapters"]
+        assert [ch["chapter_id"] for ch in chapters] == [
+            f"ch{n:02}" for n in range(1, len(chapters) + 1)
+        ]
+    assert view["volumes"][0]["chapters"][1]["title_zh"].endswith("有理数的运算")
+    positions = _edition_positions(_J, "zhejiao_2024")
+    for name, loc in {
+        "u01.t02.s1": ("grade7_a", "ch01"),
+        "u01.t03.s1": ("grade7_a", "ch02"),
+        "u01.t05.s3": ("grade7_a", "ch02"),
+        "u04.t02.s2": ("grade7_a", "ch03"),
+        "u03.t08.s1": ("grade7_b", "ch01"),
+        "u07.t05.s2": ("grade7_b", "ch04"),
+        "u03.t07.s1": ("grade8_a", "ch01"),
+        "u06.t09.s1": ("grade8_a", "ch04"),
+        "u06.t03.s1": ("grade8_b", "ch04"),
+        "u13.t01.s1": ("grade8_b", "ch06"),
+        "u12.t10.s1": ("grade9_a", "ch03"),
+        "u12.t07.s1": ("grade9_b", "ch02"),
+        "u12.t10.s3": ("grade9_b", "ch03"),
+        "u14.t07.s1": ("grade9_b", "ch03"),
+    }.items():
+        assert positions[f"j_math.{name}"][:2] == loc, name
+    assert positions["j_math.u04.t02.s2"][2].startswith("先学移项")
+    _check_prerequisite_labels(_J, positions)
