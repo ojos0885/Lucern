@@ -54,6 +54,13 @@ class SymPyCheck:
     message: str
     auto_fixed: bool = False
 
+    def __post_init__(self) -> None:
+        # Keep the numeric residual contract while marking an unmeasurable
+        # error as failed. IEEE infinity cannot be carried by strict JSON.
+        if not math.isfinite(self.residual):
+            object.__setattr__(self, "residual", sys.float_info.max)
+            object.__setattr__(self, "passed", False)
+
 
 @dataclass(frozen=True, slots=True)
 class SymPyRepair:
@@ -78,8 +85,17 @@ class SymPyVerificationResult:
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
     needs_retry: bool = False
 
+    def __post_init__(self) -> None:
+        if not math.isfinite(self.max_residual):
+            self.max_residual = sys.float_info.max
+            self.ok = False
+            self.needs_retry = True
+            self.corrected_payload = None
+
     def format_diagnostic_summary(self) -> str:
         if not self.diagnostics:
+            if not self.ok:
+                return "SymPy verification failed."
             return f"SymPy verification passed (max_residual={self.max_residual:.2e})."
         lines = []
         for d in self.diagnostics[:5]:
@@ -678,7 +694,7 @@ def _add_failure(
         {
             "code": code,
             "target": target,
-            "residual": residual,
+            "residual": residual if math.isfinite(residual) else None,
             "expected": expected,
             "actual": actual,
             "message": message,
@@ -880,7 +896,7 @@ try:
 except Exception:
     print("null")
 else:
-    print(json.dumps(asdict(result), ensure_ascii=True))
+    print(json.dumps(asdict(result), ensure_ascii=True, allow_nan=False))
 """
 
 
@@ -911,14 +927,25 @@ def verify_and_repair_geom_scene(
         all_constraints = [*items, *(scene.get("sympy_constraints") or ())]
         if (
             len(all_constraints) > 128
+            or type(tol) not in (int, float)
             or not math.isfinite(tol)
             or tol <= 0
             or not _finite_geom_claims(all_constraints)
         ):
             return _geom_failure("INVALID_GEOM_EXPRESSION")
+        coordinates = {"point_free": ("x", "y"), "point3_free": ("x", "y", "z")}
+        if any(
+            not _finite_geom_number(node.get(k))
+            for node in scene.get("nodes") or ()
+            for k in coordinates.get(node.get("op"), ())
+        ):
+            return _geom_failure("INVALID_GEOM_EXPRESSION")
         formulas = [
             str(c[key]) for c in all_constraints for key in ("fn", "equation") if c.get(key)
         ]
+        data = json.dumps(
+            {"scene": dict(scene), "constraints": items, "tol": tol}, allow_nan=False
+        ).encode()
         if (
             not formulas
             and not scene.get("invariants")
@@ -928,9 +955,6 @@ def verify_and_repair_geom_scene(
             return _check_geom_scene(scene, constraints=items, tol=tol)
         for raw in formulas:
             _assert_safe_math_expr(_clean_geom_expr(raw))
-        data = json.dumps(
-            {"scene": dict(scene), "constraints": items, "tol": tol}, allow_nan=False
-        ).encode()
         if len(data) > 256 * 1024 or not _GEOM_WORKERS.acquire(blocking=False):
             return _geom_failure("SYMPY_UNAVAILABLE")
         try:
@@ -2487,7 +2511,7 @@ def _check_geom_scene(
                             {
                                 "code": "SECTION_NON_COPLANAR",
                                 "target": nid,
-                                "residual": max_coplanar,
+                                "residual": max_coplanar if math.isfinite(max_coplanar) else None,
                                 "message": "3D section vertices are non-coplanar.",
                                 "fix_hint": "Check plane_3pt non-collinearity.",
                             }
