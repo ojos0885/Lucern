@@ -27,7 +27,8 @@
       "misconception_codes": [
         "jm_tri_side_ineq_eq_ok",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_set_union_swap"
+        "converse_confusion",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -69,8 +70,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_tri_midline_parallel_half",
         "jm_tri_alt_outside_miss",
-        "jm_perp_dist_seg_vs_len"
+        "coefficient_dropped",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -112,9 +115,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_tri_side_ineq_eq_ok",
         "jm_abs_neg_sign_drop",
-        "jm_paren_minus_partial"
+        "jm_paren_minus_partial",
+        "converse_confusion",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "math_school",

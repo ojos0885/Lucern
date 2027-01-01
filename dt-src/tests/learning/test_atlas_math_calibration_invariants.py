@@ -8081,3 +8081,77 @@ def test_pep_b_senior_separates_zeros_powers_and_vector_products():
     }.items():
         assert positions[f"h_math.{tail}"][2].startswith("先学" + title)
     _check_prerequisite_labels(_H, positions)
+
+
+def test_junior_u06_strict_third_side_bounds_and_doubled_median():
+    from fractions import Fraction
+
+    cases = Counter()
+    for item in _unit_questions(_J, 6, "t01.s1", "t01.s2", "t01.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st = item["stem_zh"]
+        values = list(map(int, re.findall(r"\d+", st)))
+        answer = _rational_option(item["final_answer"])
+        work = item["steps"][-1]["action_zh"]
+        if ".boss01" in item["problem_id"]:
+            a, b = values
+            first, second, _ = item["steps"]
+            assert int(first["options"][first["expected_answer"]]) == a + b - 1
+            assert Fraction(second["options"][second["expected_answer"]]) == Fraction(1, 2)
+            if "上界" in st:
+                assert "不再要求" in st and "最小上界" in st
+                assert "趋近" in work and "不能取到" in work
+                assert 2 * answer == a + b
+                cases["bound"] += 1
+            else:
+                assert answer == b - a and "BD=CD" in work
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(a + b): "formula_misapplied",
+                        str(a - b): "sign_inversion",
+                        str(Fraction(b - a, 2)): "jm_tri_midline_parallel_half",
+                    },
+                )
+            continue
+        if "第三边" in st and "整数" in st:
+            a, b = values
+            possible = range(abs(a - b) + 1, a + b)
+            assert answer == (max(possible) if "最大" in st else min(possible))
+            assert 0 < a < b
+            assert f"{b}-{a}<c<{a}+{b}" in work.replace(
+                " ", ""
+            ) or f"{b - a}<c<{a + b}" in work.replace(" ", "")
+            if "最大" in st:
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(a + b): "jm_tri_side_ineq_eq_ok",
+                        str(b - a): "jm_ineq_endpt_open_closed",
+                        str(b - a + 1): "converse_confusion",
+                    },
+                )
+        elif "绝对值" in st or "lvert" in st:
+            a, b, lo, hi = values
+            assert lo == abs(b - a) and hi == a + b
+            assert "中线" not in item["steps"][0]["prompt_zh"]
+            for t in [lo + Fraction(1, 4), b, hi - Fraction(1, 4)]:
+                assert lo < t < hi and abs(t - lo) + abs(t - hi) == answer
+            cases["abs"] += 1
+        elif "周长" in st:
+            assert answer == values[1] - values[0]
+            assert "中线" in item["steps"][0]["prompt_zh"]
+        elif "延长线" in st:
+            assert 2 * answer == values[0] * values[1] and "垂足" in work
+        else:
+            assert 2 * answer == values[0]
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(2 * answer): "coefficient_dropped",
+                    str(4 * answer): "formula_misapplied",
+                    f"{float(answer / 2):g}": "jm_tri_midline_parallel_half",
+                },
+            )
+    assert cases == {"abs": 25, "bound": 1}

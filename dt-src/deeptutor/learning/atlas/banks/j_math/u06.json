@@ -61,7 +61,7 @@
           "part_1": "val_v+val_w-1",
           "w1": "val_v+val_w",
           "w2": "val_w-val_v",
-          "w3": "val_w+val_v+1"
+          "w3": "val_w-val_v+1"
         }
       },
       "stem_zh_template": "三角形的两条边长为 ${val_v}$ 和 ${val_w}$，第三边为整数，最大可能为多少？",
@@ -71,46 +71,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t01.s1",
-          "prompt_zh": "三根长度均为正的直杆组成非退化三角形，较短两根的长度之和应怎样？",
-          "action_zh": "严格大于最长一根。",
-          "why_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
+          "prompt_zh": "记最短边与次短边之和为 $s$，最长边为 $c$。组成非退化三角形时，哪种关系成立？",
+          "action_zh": "$s>c$。",
+          "why_zh": "等号表示三点共线。较短两边之和必须大于最长边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "小于最长一根",
-            "B": "严格大于最长一根",
-            "C": "等于最长一根"
+            "A": "$s=c$",
+            "B": "$s>c$",
+            "C": "$s<c$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_ineq_endpt_open_closed",
-            "C": "jm_tri_side_ineq_eq_ok"
+            "A": "jm_tri_side_ineq_eq_ok",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "长为 $2,3,4$ 的杆可以围成三角形，若把最长杆改为 $5$ 则三点共线。",
-              "text_zh": "长为 $2,3,4$ 的杆可以围成三角形，若把最长杆改为 $5$ 则三点共线。"
+              "prompt_zh": "把两条短边拉直相接，能不能形成一个顶角？",
+              "text_zh": "把两条短边拉直相接，能不能形成一个顶角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三根长度为 $2,3,5$ 的杆可以围成三角形吗？",
-              "text_zh": "三根长度为 $2,3,5$ 的杆可以围成三角形吗？",
+              "prompt_zh": "长为 $2,3,5$ 的三根杆能首尾相接围成有面积的三角形吗？",
+              "text_zh": "长为 $2,3,5$ 的三根杆能首尾相接围成有面积的三角形吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "严格大于最长一根。第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
-              "text_zh": "严格大于最长一根。第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。"
+              "prompt_zh": "$s>c$。等号表示三点共线。较短两边之和必须大于最长边。",
+              "text_zh": "$s>c$。等号表示三点共线。较短两边之和必须大于最长边。"
             }
           ]
         },
@@ -119,8 +119,8 @@
           "step_index": 2,
           "kc_id": "j_math.u06.t01.s1",
           "prompt_zh": "三角形的两条边长为 ${val_v}$ 和 ${val_w}$，第三边为整数，最大可能为多少？",
-          "action_zh": "第三边严格小于两边之和，${part_1}$ 同时大于两边之差，符合要求。",
-          "why_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
+          "action_zh": "设第三边为 $c$。由三边关系有 ${val_w}-{val_v}<c<{val_v}+{val_w}$。上端点为整数且不能取到，减一得 ${part_1}$。它也严格大于两边之差。",
+          "why_zh": "第三边在开区间内。最大整数要从上端点向内取，再检查下端。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -133,34 +133,34 @@
           "distractor_misconceptions": {
             "A": "jm_ineq_endpt_open_closed",
             "B": "jm_tri_side_ineq_eq_ok",
-            "C": "jm_ineq_set_union_swap"
+            "C": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
-              "text_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。"
+              "prompt_zh": "先把第三边的上下界写出来，能取到等号吗？",
+              "text_zh": "先把第三边的上下界写出来，能取到等号吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三根长度均为正的直杆组成非退化三角形，较短两根的长度之和应怎样？",
-              "text_zh": "三根长度均为正的直杆组成非退化三角形，较短两根的长度之和应怎样？",
+              "prompt_zh": "记最短边与次短边之和为 $s$，最长边为 $c$。组成非退化三角形时，哪种关系成立？",
+              "text_zh": "记最短边与次短边之和为 $s$，最长边为 $c$。组成非退化三角形时，哪种关系成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "小于最长一根",
-                "严格大于最长一根",
-                "等于最长一根"
+                "$s=c$",
+                "$s>c$",
+                "$s<c$"
               ],
-              "sub_expected": "严格大于最长一根",
+              "sub_expected": "$s>c$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "第三边严格小于两边之和，${part_1}$ 同时大于两边之差，符合要求。因此，答案为${ok}$。",
-              "text_zh": "第三边严格小于两边之和，${part_1}$ 同时大于两边之差，符合要求。因此，答案为${ok}$。"
+              "prompt_zh": "设第三边为 $c$。由三边关系有 ${val_w}-{val_v}<c<{val_v}+{val_w}$。上端点为整数且不能取到，减一得 ${part_1}$。它也严格大于两边之差。因此，答案为{ok}。",
+              "text_zh": "设第三边为 $c$。由三边关系有 ${val_w}-{val_v}<c<{val_v}+{val_w}$。上端点为整数且不能取到，减一得 ${part_1}$。它也严格大于两边之差。因此，答案为{ok}。"
             }
           ]
         }
@@ -179,7 +179,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
@@ -204,7 +204,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": true,
@@ -216,17 +216,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
+          "point_zh": "第三边在开区间内。最大整数要从上端点向内取，再检查下端。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "第三边严格小于两边之和，${part_1}$ 同时大于两边之差，符合要求。",
+          "point_zh": "设第三边为 $c$。由三边关系有 ${val_w}-{val_v}<c<{val_v}+{val_w}$。上端点为整数且不能取到，减一得 ${part_1}$。它也严格大于两边之差。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "长为 $2,3,4$ 的杆可以围成三角形，若把最长杆改为 $5$ 则三点共线。",
+          "point_zh": "先把第三边的上下界写出来，能取到等号吗？",
           "required": false
         }
       ],
@@ -247,13 +247,13 @@
         "stem_zh": "已知三角形两边长分别为 $2,3$，第三边是正整数，最小可能是多少？",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "第三边大于两边之差 $1$，且不得达到两边之和。",
-        "why_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
+        "action_zh": "由 $3-2<c<3+2$ 得 $1<c<5$。两个端点都不能取，最小整数是 $2$。",
+        "why_zh": "求最小整数时先看下端点。",
         "final_options": [
           {
             "key": "A",
-            "text": "5",
-            "misconception_code": "jm_ineq_endpt_open_closed"
+            "text": "1",
+            "misconception_code": "jm_tri_side_ineq_eq_ok"
           },
           {
             "key": "B",
@@ -262,13 +262,13 @@
           },
           {
             "key": "C",
-            "text": "0",
-            "misconception_code": "jm_ineq_set_union_swap"
+            "text": "4",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
-            "text": "1",
-            "misconception_code": "jm_tri_side_ineq_eq_ok"
+            "text": "5",
+            "misconception_code": "jm_ineq_endpt_open_closed"
           }
         ],
         "steps": [
@@ -276,14 +276,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t01.s1",
-            "prompt_zh": "三根长度为 $2,3,5$ 的杆可以围成三角形吗？",
-            "action_zh": "否。第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
-            "why_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
+            "prompt_zh": "长为 $2,3,5$ 的三根杆能首尾相接围成有面积的三角形吗？",
+            "action_zh": "不能。",
+            "why_zh": "两根较短的杆相接并拉直才够长，此时三点共线。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -293,28 +293,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "长为 $2,3,4$ 的杆可以围成三角形，若把最长杆改为 $5$ 则三点共线",
-                "text_zh": "长为 $2,3,4$ 的杆可以围成三角形，若把最长杆改为 $5$ 则三点共线"
+                "prompt_zh": "最长的一根恰好有多长？",
+                "text_zh": "最长的一根恰好有多长？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三根长度均为正的直杆组成非退化三角形，较短两根的长度之和应怎样？",
-                "text_zh": "三根长度均为正的直杆组成非退化三角形，较短两根的长度之和应怎样？",
+                "prompt_zh": "记最短边与次短边之和为 $s$，最长边为 $c$。组成非退化三角形时，哪种关系成立？",
+                "text_zh": "记最短边与次短边之和为 $s$，最长边为 $c$。组成非退化三角形时，哪种关系成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格大于最长一根",
-                  "等于最长一根",
-                  "小于最长一根"
+                  "$s=c$",
+                  "$s>c$",
+                  "$s<c$"
                 ],
-                "sub_expected": "严格大于最长一根",
+                "sub_expected": "$s>c$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
-                "text_zh": "否。第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。"
+                "prompt_zh": "不能。两根较短的杆相接并拉直才够长，此时三点共线。",
+                "text_zh": "不能。两根较短的杆相接并拉直才够长，此时三点共线。"
               }
             ]
           },
@@ -323,47 +323,47 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t01.s1",
             "prompt_zh": "已知三角形两边长分别为 $2,3$，第三边是正整数，最小可能是多少？",
-            "action_zh": "第三边大于两边之差 $1$，且不得达到两边之和。",
-            "why_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
+            "action_zh": "由 $3-2<c<3+2$ 得 $1<c<5$。两个端点都不能取，最小整数是 $2$。",
+            "why_zh": "求最小整数时先看下端点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "5",
+              "A": "1",
               "B": "2",
-              "C": "0",
-              "D": "1"
+              "C": "4",
+              "D": "5"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_ineq_endpt_open_closed",
-              "C": "jm_ineq_set_union_swap",
-              "D": "jm_tri_side_ineq_eq_ok"
+              "A": "jm_tri_side_ineq_eq_ok",
+              "C": "converse_confusion",
+              "D": "jm_ineq_endpt_open_closed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
-                "text_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。"
+                "prompt_zh": "下端点能让三根杆围出面积吗？",
+                "text_zh": "下端点能让三根杆围出面积吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三根长度为 $2,3,5$ 的杆可以围成三角形吗？",
-                "text_zh": "三根长度为 $2,3,5$ 的杆可以围成三角形吗？",
+                "prompt_zh": "长为 $2,3,5$ 的三根杆能首尾相接围成有面积的三角形吗？",
+                "text_zh": "长为 $2,3,5$ 的三根杆能首尾相接围成有面积的三角形吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第三边大于两边之差 $1$，且不得达到两边之和。因此，答案为$2$。",
-                "text_zh": "第三边大于两边之差 $1$，且不得达到两边之和。因此，答案为$2$。"
+                "prompt_zh": "由 $3-2<c<3+2$ 得 $1<c<5$。两个端点都不能取，最小整数是 $2$。所以选 2。",
+                "text_zh": "由 $3-2<c<3+2$ 得 $1<c<5$。两个端点都不能取，最小整数是 $2$。所以选 2。"
               }
             ]
           }
@@ -371,17 +371,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "第三边严格介于另两边长度之差的绝对值与和之间，三边确定的三角形具有稳定性。",
+            "point_zh": "求最小整数时先看下端点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "第三边大于两边之差 $1$，且不得达到两边之和。",
+            "point_zh": "由 $3-2<c<3+2$ 得 $1<c<5$。两个端点都不能取，最小整数是 $2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "长为 $2,3,4$ 的杆可以围成三角形，若把最长杆改为 $5$ 则三点共线。",
+            "point_zh": "下端点能让三根杆围出面积吗？",
             "required": false
           }
         ],
@@ -443,7 +443,7 @@
           "part_1": "2*val_v",
           "w1": "2*val_v",
           "w2": "4*val_v",
-          "w3": "ok+1"
+          "w3": "val_v/2"
         }
       },
       "stem_zh_template": "在三角形 $ABC$ 中，$AD$ 是中线，三角形 $ABC$ 面积为 ${part_1}$。求三角形 $ABD$ 的面积。",
@@ -453,46 +453,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t01.s2",
-          "prompt_zh": "三角形中从顶点连到对边中点的线段叫什么？",
+          "prompt_zh": "从三角形的一个顶点连到对边中点，所得线段叫什么？",
           "action_zh": "中线。",
-          "why_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
+          "why_zh": "中线经过顶点与对边中点，中位线连接两个边中点。高所在直线要与对边垂直。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "中线",
-            "B": "垂直平分线",
-            "C": "外角平分线"
+            "B": "高",
+            "C": "中位线"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "jm_tri_alt_outside_miss",
-            "C": "jm_perp_dist_seg_vs_len"
+            "C": "jm_tri_midline_parallel_half"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "钝角三角形从两个锐角顶点作高，垂足都落在对应对边的延长线上。",
-              "text_zh": "钝角三角形从两个锐角顶点作高，垂足都落在对应对边的延长线上。"
+              "prompt_zh": "两个端点中，哪一个是三角形的顶点？",
+              "text_zh": "两个端点中，哪一个是三角形的顶点？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "钝角三角形的三条高都在三角形内部吗？",
-              "text_zh": "钝角三角形的三条高都在三角形内部吗？",
+              "prompt_zh": "在钝角三角形中，从锐角顶点向对边所在直线作垂线，垂足在哪里？",
+              "text_zh": "在钝角三角形中，从锐角顶点向对边所在直线作垂线，垂足在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "延长线上",
+                "对边内部"
               ],
-              "sub_expected": "否",
+              "sub_expected": "延长线上",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "中线。中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
-              "text_zh": "中线。中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。"
+              "prompt_zh": "中线。中线经过顶点与对边中点，中位线连接两个边中点。高所在直线要与对边垂直。",
+              "text_zh": "中线。中线经过顶点与对边中点，中位线连接两个边中点。高所在直线要与对边垂直。"
             }
           ]
         },
@@ -501,8 +501,8 @@
           "step_index": 2,
           "kc_id": "j_math.u06.t01.s2",
           "prompt_zh": "在三角形 $ABC$ 中，$AD$ 是中线，三角形 $ABC$ 面积为 ${part_1}$。求三角形 $ABD$ 的面积。",
-          "action_zh": "两小三角形底边 $BD,DC$ 等长且高相同，面积各占一半。",
-          "why_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
+          "action_zh": "由 $BD=CD$ 知两个小三角形等底等高，面积相等，故所求面积为 ${part_1}\\div 2$。",
+          "why_zh": "中线平分对边，两个小三角形到底边所在直线的高相同。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -513,27 +513,27 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_tri_side_ineq_eq_ok",
-            "B": "jm_tri_alt_outside_miss",
-            "D": "jm_perp_dist_seg_vs_len"
+            "A": "jm_tri_midline_parallel_half",
+            "B": "coefficient_dropped",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
-              "text_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。"
+              "prompt_zh": "以同一条直线上的两段为底，两个高有什么关系？",
+              "text_zh": "以同一条直线上的两段为底，两个高有什么关系？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角形中从顶点连到对边中点的线段叫什么？",
-              "text_zh": "三角形中从顶点连到对边中点的线段叫什么？",
+              "prompt_zh": "从三角形的一个顶点连到对边中点，所得线段叫什么？",
+              "text_zh": "从三角形的一个顶点连到对边中点，所得线段叫什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "中线",
-                "垂直平分线",
-                "外角平分线"
+                "高",
+                "中位线"
               ],
               "sub_expected": "中线",
               "sub_checker": "check_closed_choice"
@@ -541,8 +541,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两小三角形底边 $BD,DC$ 等长且高相同，面积各占一半。因此，答案为${ok}$。",
-              "text_zh": "两小三角形底边 $BD,DC$ 等长且高相同，面积各占一半。因此，答案为${ok}$。"
+              "prompt_zh": "由 $BD=CD$ 知两个小三角形等底等高，面积相等，故所求面积为 ${part_1}\\div 2$。因此，答案为{ok}。",
+              "text_zh": "由 $BD=CD$ 知两个小三角形等底等高，面积相等，故所求面积为 ${part_1}\\div 2$。因此，答案为{ok}。"
             }
           ]
         }
@@ -551,12 +551,12 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "jm_tri_midline_parallel_half"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "C",
@@ -566,7 +566,7 @@
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_perp_dist_seg_vs_len"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -574,13 +574,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "jm_tri_midline_parallel_half"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,
@@ -592,23 +592,23 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_perp_dist_seg_vs_len"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
+          "point_zh": "中线平分对边，两个小三角形到底边所在直线的高相同。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "两小三角形底边 $BD,DC$ 等长且高相同，面积各占一半。",
+          "point_zh": "由 $BD=CD$ 知两个小三角形等底等高，面积相等，故所求面积为 ${part_1}\\div 2$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "钝角三角形从两个锐角顶点作高，垂足都落在对应对边的延长线上。",
+          "point_zh": "以同一条直线上的两段为底，两个高有什么关系？",
           "required": false
         }
       ],
@@ -629,18 +629,18 @@
         "stem_zh": "钝角三角形底边长 $4$，从对顶点到底边所在直线的垂线段长 $3$，垂足在底边的延长线上。求面积。",
         "expected_answer": "6",
         "final_answer": "6",
-        "action_zh": "垂足落在延长线上也不影响底乘高除以二的公式。",
-        "why_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
+        "action_zh": "垂足在底边的延长线上，高仍是顶点到底边所在直线的距离。面积为 $4\\times3\\div2=6$。",
+        "why_zh": "三角形面积是底和对应高的乘积的一半。",
         "final_options": [
           {
             "key": "A",
             "text": "12",
-            "misconception_code": "jm_tri_alt_outside_miss"
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "B",
             "text": "3",
-            "misconception_code": "jm_tri_side_ineq_eq_ok"
+            "misconception_code": "jm_perp_dist_seg_vs_len"
           },
           {
             "key": "C",
@@ -650,7 +650,7 @@
           {
             "key": "D",
             "text": "5",
-            "misconception_code": "jm_perp_dist_seg_vs_len"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -658,14 +658,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t01.s2",
-            "prompt_zh": "钝角三角形的三条高都在三角形内部吗？",
-            "action_zh": "否。中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
-            "why_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
+            "prompt_zh": "在钝角三角形中，从锐角顶点向对边所在直线作垂线，垂足在哪里？",
+            "action_zh": "延长线上。",
+            "why_zh": "垂足在对边经过钝角顶点的延长线上。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "延长线上",
+              "B": "对边内部"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -675,19 +675,19 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "钝角三角形从两个锐角顶点作高，垂足都落在对应对边的延长线上",
-                "text_zh": "钝角三角形从两个锐角顶点作高，垂足都落在对应对边的延长线上"
+                "prompt_zh": "画一个钝角三角形，延长形成钝角的边。",
+                "text_zh": "画一个钝角三角形，延长形成钝角的边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三角形中从顶点连到对边中点的线段叫什么？",
-                "text_zh": "三角形中从顶点连到对边中点的线段叫什么？",
+                "prompt_zh": "从三角形的一个顶点连到对边中点，所得线段叫什么？",
+                "text_zh": "从三角形的一个顶点连到对边中点，所得线段叫什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "垂直平分线",
-                  "外角平分线",
-                  "中线"
+                  "中线",
+                  "高",
+                  "中位线"
                 ],
                 "sub_expected": "中线",
                 "sub_checker": "check_closed_choice"
@@ -695,8 +695,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
-                "text_zh": "否。中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。"
+                "prompt_zh": "延长线上。垂足在对边经过钝角顶点的延长线上。",
+                "text_zh": "延长线上。垂足在对边经过钝角顶点的延长线上。"
               }
             ]
           },
@@ -705,8 +705,8 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t01.s2",
             "prompt_zh": "钝角三角形底边长 $4$，从对顶点到底边所在直线的垂线段长 $3$，垂足在底边的延长线上。求面积。",
-            "action_zh": "垂足落在延长线上也不影响底乘高除以二的公式。",
-            "why_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
+            "action_zh": "垂足在底边的延长线上，高仍是顶点到底边所在直线的距离。面积为 $4\\times3\\div2=6$。",
+            "why_zh": "三角形面积是底和对应高的乘积的一半。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -717,35 +717,35 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_tri_alt_outside_miss",
-              "B": "jm_tri_side_ineq_eq_ok",
-              "D": "jm_perp_dist_seg_vs_len"
+              "A": "coefficient_dropped",
+              "B": "jm_perp_dist_seg_vs_len",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
-                "text_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。"
+                "prompt_zh": "把底边所在的直线画全，找出对应的高。",
+                "text_zh": "把底边所在的直线画全，找出对应的高。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "钝角三角形的三条高都在三角形内部吗？",
-                "text_zh": "钝角三角形的三条高都在三角形内部吗？",
+                "prompt_zh": "在钝角三角形中，从锐角顶点向对边所在直线作垂线，垂足在哪里？",
+                "text_zh": "在钝角三角形中，从锐角顶点向对边所在直线作垂线，垂足在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "延长线上",
+                  "对边内部"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "延长线上",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "垂足落在延长线上也不影响底乘高除以二的公式。因此，答案为$6$。",
-                "text_zh": "垂足落在延长线上也不影响底乘高除以二的公式。因此，答案为$6$。"
+                "prompt_zh": "垂足在底边的延长线上，高仍是顶点到底边所在直线的距离。面积为 $4\\times3\\div2=6$。所以选 6。",
+                "text_zh": "垂足在底边的延长线上，高仍是顶点到底边所在直线的距离。面积为 $4\\times3\\div2=6$。所以选 6。"
               }
             ]
           }
@@ -753,17 +753,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "中线平分对边并平分面积，高垂直于对边所在直线，角平分线平分顶角，三者定义各异。",
+            "point_zh": "三角形面积是底和对应高的乘积的一半。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "垂足落在延长线上也不影响底乘高除以二的公式。",
+            "point_zh": "垂足在底边的延长线上，高仍是顶点到底边所在直线的距离。面积为 $4\\times3\\div2=6$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "钝角三角形从两个锐角顶点作高，垂足都落在对应对边的延长线上。",
+            "point_zh": "把底边所在的直线画全，找出对应的高。",
             "required": false
           }
         ],
@@ -798,7 +798,7 @@
           "w1": "6",
           "w2": "5",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<5$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<5$。原式等于 $(x-1)+(5-x)=5-1=4$。"
         },
         {
           "val_v": 3,
@@ -808,7 +808,7 @@
           "w1": "8",
           "w2": "7",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<7$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<7$。原式等于 $(x-1)+(7-x)=7-1=6$。"
         },
         {
           "val_v": 4,
@@ -818,7 +818,7 @@
           "w1": "10",
           "w2": "9",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<9$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<9$。原式等于 $(x-1)+(9-x)=9-1=8$。"
         },
         {
           "val_v": 5,
@@ -828,7 +828,7 @@
           "w1": "12",
           "w2": "11",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<11$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<11$。原式等于 $(x-1)+(11-x)=11-1=10$。"
         },
         {
           "val_v": 6,
@@ -838,7 +838,7 @@
           "w1": "14",
           "w2": "13",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<13$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<13$。原式等于 $(x-1)+(13-x)=13-1=12$。"
         },
         {
           "val_v": 7,
@@ -848,7 +848,7 @@
           "w1": "16",
           "w2": "15",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<15$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<15$。原式等于 $(x-1)+(15-x)=15-1=14$。"
         },
         {
           "val_v": 8,
@@ -858,7 +858,7 @@
           "w1": "18",
           "w2": "17",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<17$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<17$。原式等于 $(x-1)+(17-x)=17-1=16$。"
         },
         {
           "val_v": 9,
@@ -868,7 +868,7 @@
           "w1": "20",
           "w2": "19",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<19$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<19$。原式等于 $(x-1)+(19-x)=19-1=18$。"
         },
         {
           "val_v": 10,
@@ -878,7 +878,7 @@
           "w1": "22",
           "w2": "21",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<21$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<21$。原式等于 $(x-1)+(21-x)=21-1=20$。"
         },
         {
           "val_v": 11,
@@ -888,7 +888,7 @@
           "w1": "24",
           "w2": "23",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<23$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<23$。原式等于 $(x-1)+(23-x)=23-1=22$。"
         },
         {
           "val_v": 12,
@@ -898,7 +898,7 @@
           "w1": "26",
           "w2": "25",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<25$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<25$。原式等于 $(x-1)+(25-x)=25-1=24$。"
         },
         {
           "val_v": 13,
@@ -908,7 +908,7 @@
           "w1": "28",
           "w2": "27",
           "w3": "1",
-          "reason": "由三边关系得 $1<x<27$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $1<x<27$。原式等于 $(x-1)+(27-x)=27-1=26$。"
         },
         {
           "val_v": 2,
@@ -918,7 +918,7 @@
           "w1": "8",
           "w2": "6",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<6$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<6$。原式等于 $(x-2)+(6-x)=6-2=4$。"
         },
         {
           "val_v": 3,
@@ -928,7 +928,7 @@
           "w1": "10",
           "w2": "8",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<8$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<8$。原式等于 $(x-2)+(8-x)=8-2=6$。"
         },
         {
           "val_v": 4,
@@ -938,7 +938,7 @@
           "w1": "12",
           "w2": "10",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<10$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<10$。原式等于 $(x-2)+(10-x)=10-2=8$。"
         },
         {
           "val_v": 5,
@@ -948,7 +948,7 @@
           "w1": "14",
           "w2": "12",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<12$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<12$。原式等于 $(x-2)+(12-x)=12-2=10$。"
         },
         {
           "val_v": 6,
@@ -958,7 +958,7 @@
           "w1": "16",
           "w2": "14",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<14$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<14$。原式等于 $(x-2)+(14-x)=14-2=12$。"
         },
         {
           "val_v": 7,
@@ -968,7 +968,7 @@
           "w1": "18",
           "w2": "16",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<16$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<16$。原式等于 $(x-2)+(16-x)=16-2=14$。"
         },
         {
           "val_v": 8,
@@ -978,7 +978,7 @@
           "w1": "20",
           "w2": "18",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<18$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<18$。原式等于 $(x-2)+(18-x)=18-2=16$。"
         },
         {
           "val_v": 9,
@@ -988,7 +988,7 @@
           "w1": "22",
           "w2": "20",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<20$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<20$。原式等于 $(x-2)+(20-x)=20-2=18$。"
         },
         {
           "val_v": 10,
@@ -998,7 +998,7 @@
           "w1": "24",
           "w2": "22",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<22$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<22$。原式等于 $(x-2)+(22-x)=22-2=20$。"
         },
         {
           "val_v": 11,
@@ -1008,7 +1008,7 @@
           "w1": "26",
           "w2": "24",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<24$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<24$。原式等于 $(x-2)+(24-x)=24-2=22$。"
         },
         {
           "val_v": 12,
@@ -1018,7 +1018,7 @@
           "w1": "28",
           "w2": "26",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<26$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<26$。原式等于 $(x-2)+(26-x)=26-2=24$。"
         },
         {
           "val_v": 13,
@@ -1028,7 +1028,7 @@
           "w1": "30",
           "w2": "28",
           "w3": "2",
-          "reason": "由三边关系得 $2<x<28$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $2<x<28$。原式等于 $(x-2)+(28-x)=28-2=26$。"
         },
         {
           "val_v": 2,
@@ -1038,7 +1038,7 @@
           "w1": "10",
           "w2": "7",
           "w3": "3",
-          "reason": "由三边关系得 $3<x<7$，两项分别去绝对值后含 $x$ 的部分抵消。"
+          "reason": "由三边关系得 $3<x<7$。原式等于 $(x-3)+(7-x)=7-3=4$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1048,46 +1048,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t01.s3",
-          "prompt_zh": "中线把三角形分成两个小三角形，比较周长时可同时消去什么？",
-          "action_zh": "公共中线和等长的两段底边。",
-          "why_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
+          "prompt_zh": "若 $p<x<q$，则 $\\lvert x-q\\rvert$ 等于什么？",
+          "action_zh": "$q-x$。",
+          "why_zh": "括号内是负数，取相反数时两项都要变号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "公共中线和等长的两段底边",
-            "B": "所有非公共边",
-            "C": "原三角形任意两边"
+            "A": "$q-x$",
+            "B": "$x-q$",
+            "C": "$q+x$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "jm_abs_neg_sign_drop",
-            "C": "jm_tri_side_ineq_eq_ok"
+            "C": "jm_paren_minus_partial"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若两腰相等，从两腰夹角顶点作底边中线，所得两个小三角形周长相等。",
-              "text_zh": "若两腰相等，从两腰夹角顶点作底边中线，所得两个小三角形周长相等。"
+              "prompt_zh": "先比较 $x$ 和 $q$ 的大小。",
+              "text_zh": "先比较 $x$ 和 $q$ 的大小。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三边关系能用来确定绝对值内部式子的符号吗？",
-              "text_zh": "三边关系能用来确定绝对值内部式子的符号吗？",
+              "prompt_zh": "一条中线将三角形分成两部分，两部分的周长是否一定相等？",
+              "text_zh": "一条中线将三角形分成两部分，两部分的周长是否一定相等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "公共中线和等长的两段底边。第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
-              "text_zh": "公共中线和等长的两段底边。第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。"
+              "prompt_zh": "$q-x$。括号内是负数，取相反数时两项都要变号。",
+              "text_zh": "$q-x$。括号内是负数，取相反数时两项都要变号。"
             }
           ]
         },
@@ -1097,7 +1097,7 @@
           "kc_id": "j_math.u06.t01.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
+          "why_zh": "三角形不等式给出两处绝对值内的符号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -1108,36 +1108,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_tri_side_ineq_eq_ok",
-            "C": "jm_paren_minus_partial",
-            "D": "jm_abs_neg_sign_drop"
+            "B": "jm_paren_minus_partial",
+            "C": "formula_misapplied",
+            "D": "coefficient_dropped"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
-              "text_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。"
+              "prompt_zh": "第三边离两端点的距离之和如何表示？",
+              "text_zh": "第三边离两端点的距离之和如何表示？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "中线把三角形分成两个小三角形，比较周长时可同时消去什么？",
-              "text_zh": "中线把三角形分成两个小三角形，比较周长时可同时消去什么？",
+              "prompt_zh": "若 $p<x<q$，则 $\\lvert x-q\\rvert$ 等于什么？",
+              "text_zh": "若 $p<x<q$，则 $\\lvert x-q\\rvert$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "公共中线和等长的两段底边",
-                "所有非公共边",
-                "原三角形任意两边"
+                "$q-x$",
+                "$x-q$",
+                "$q+x$"
               ],
-              "sub_expected": "公共中线和等长的两段底边",
+              "sub_expected": "$q-x$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -1151,17 +1151,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "jm_paren_minus_partial"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_abs_neg_sign_drop"
+          "misconception_code": "coefficient_dropped"
         }
       ],
       "eedi_choices": [
@@ -1175,25 +1175,25 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "jm_paren_minus_partial"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_abs_neg_sign_drop"
+          "misconception_code": "coefficient_dropped"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
+          "point_zh": "三角形不等式给出两处绝对值内的符号。",
           "required": true
         },
         {
@@ -1203,7 +1203,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若两腰相等，从两腰夹角顶点作底边中线，所得两个小三角形周长相等。",
+          "point_zh": "第三边离两端点的距离之和如何表示？",
           "required": false
         }
       ],
@@ -1221,26 +1221,26 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "三角形的两边 $AB=4,AC=5$，$AD$ 是 $BC$ 上的中线。三角形 $ACD$ 比 $ABD$ 的周长大多少？",
+        "stem_zh": "在三角形 $ABC$ 中，$AB=4,AC=5$，$AD$ 是 $BC$ 上的中线。用三角形 $ACD$ 的周长减去三角形 $ABD$ 的周长，结果是多少？",
         "expected_answer": "1",
         "final_answer": "1",
-        "action_zh": "两周长都有 $AD$，且 $BD=CD$，只差 $AC-AB$。",
-        "why_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
+        "action_zh": "两周长都有 $AD$，且 $BD=CD$，故前者减后者为 $AC-AB=5-4=1$。",
+        "why_zh": "等面积不一定等周长。",
         "final_options": [
           {
             "key": "A",
             "text": "0",
-            "misconception_code": "jm_paren_minus_partial"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "B",
-            "text": "4",
-            "misconception_code": "jm_tri_side_ineq_eq_ok"
+            "text": "-1",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
-            "text": "3",
-            "misconception_code": "jm_abs_neg_sign_drop"
+            "text": "9",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -1253,45 +1253,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t01.s3",
-            "prompt_zh": "三边关系能用来确定绝对值内部式子的符号吗？",
-            "action_zh": "是。第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
-            "why_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
+            "prompt_zh": "一条中线将三角形分成两部分，两部分的周长是否一定相等？",
+            "action_zh": "不一定。",
+            "why_zh": "公共中线等长，两段底边也等长，另外两边却可能不等长。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "一定",
+              "B": "不一定"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_tri_side_ineq_eq_ok"
+              "A": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若两腰相等，从两腰夹角顶点作底边中线，所得两个小三角形周长相等",
-                "text_zh": "若两腰相等，从两腰夹角顶点作底边中线，所得两个小三角形周长相等"
+                "prompt_zh": "若另外两边长度不同，周长差会怎样？",
+                "text_zh": "若另外两边长度不同，周长差会怎样？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "中线把三角形分成两个小三角形，比较周长时可同时消去什么？",
-                "text_zh": "中线把三角形分成两个小三角形，比较周长时可同时消去什么？",
+                "prompt_zh": "若 $p<x<q$，则 $\\lvert x-q\\rvert$ 等于什么？",
+                "text_zh": "若 $p<x<q$，则 $\\lvert x-q\\rvert$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原三角形任意两边",
-                  "所有非公共边",
-                  "公共中线和等长的两段底边"
+                  "$q-x$",
+                  "$x-q$",
+                  "$q+x$"
                 ],
-                "sub_expected": "公共中线和等长的两段底边",
+                "sub_expected": "$q-x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
-                "text_zh": "是。第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。"
+                "prompt_zh": "不一定。公共中线等长，两段底边也等长，另外两边却可能不等长。",
+                "text_zh": "不一定。公共中线等长，两段底边也等长，另外两边却可能不等长。"
               }
             ]
           },
@@ -1299,48 +1299,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t01.s3",
-            "prompt_zh": "三角形的两边 $AB=4,AC=5$，$AD$ 是 $BC$ 上的中线。三角形 $ACD$ 比 $ABD$ 的周长大多少？",
-            "action_zh": "两周长都有 $AD$，且 $BD=CD$，只差 $AC-AB$。",
-            "why_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
+            "prompt_zh": "在三角形 $ABC$ 中，$AB=4,AC=5$，$AD$ 是 $BC$ 上的中线。用三角形 $ACD$ 的周长减去三角形 $ABD$ 的周长，结果是多少？",
+            "action_zh": "两周长都有 $AD$，且 $BD=CD$，故前者减后者为 $AC-AB=5-4=1$。",
+            "why_zh": "等面积不一定等周长。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "0",
-              "B": "4",
-              "C": "3",
+              "B": "-1",
+              "C": "9",
               "D": "1"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_paren_minus_partial",
-              "B": "jm_tri_side_ineq_eq_ok",
-              "C": "jm_abs_neg_sign_drop"
+              "A": "converse_confusion",
+              "B": "sign_inversion",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
-                "text_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。"
+                "prompt_zh": "写出两个周长的表达式，哪些长度可以抵消？",
+                "text_zh": "写出两个周长的表达式，哪些长度可以抵消？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三边关系能用来确定绝对值内部式子的符号吗？",
-                "text_zh": "三边关系能用来确定绝对值内部式子的符号吗？",
+                "prompt_zh": "一条中线将三角形分成两部分，两部分的周长是否一定相等？",
+                "text_zh": "一条中线将三角形分成两部分，两部分的周长是否一定相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两周长都有 $AD$，且 $BD=CD$，只差 $AC-AB$。因此，答案为$1$。",
-                "text_zh": "两周长都有 $AD$，且 $BD=CD$，只差 $AC-AB$。因此，答案为$1$。"
+                "prompt_zh": "两周长都有 $AD$，且 $BD=CD$，故前者减后者为 $AC-AB=5-4=1$。所以选 1。",
+                "text_zh": "两周长都有 $AD$，且 $BD=CD$，故前者减后者为 $AC-AB=5-4=1$。所以选 1。"
               }
             ]
           }
@@ -1348,17 +1348,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "第三边先用三角形不等式定范围，中线分成的两个小三角形周长之差取决于另两边的差。",
+            "point_zh": "等面积不一定等周长。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两周长都有 $AD$，且 $BD=CD$，只差 $AC-AB$。",
+            "point_zh": "两周长都有 $AD$，且 $BD=CD$，故前者减后者为 $AC-AB=5-4=1$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若两腰相等，从两腰夹角顶点作底边中线，所得两个小三角形周长相等。",
+            "point_zh": "写出两个周长的表达式，哪些长度可以抵消？",
             "required": false
           }
         ],
