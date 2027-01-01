@@ -5642,8 +5642,10 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
     def reciprocal(value: Any) -> Any:
         if isinstance(value, sp.MatrixBase):
             return value.inv()
+        if value.is_zero is True:
+            raise ZeroDivisionError("Zero scalar denominator")
         if value.is_zero is not False:
-            raise ValueError("Zero or unproved scalar denominator")
+            raise ValueError("Unproved scalar denominator")
         return sp.S.One / value
 
     tag = ast_node[0]
@@ -5994,6 +5996,28 @@ def _matrix_polynomial(node: Any, order: int | None, deadline: float) -> _Matrix
     return visit(node)
 
 
+def _move_matrix_probe(
+    env: dict[str, Any], scalar_names: set[str], matrix_names: set[str], attempt: int
+) -> dict[str, Any]:
+    """Move off a pole of the reference without changing matrix order, shape or rank."""
+    moved = env.copy()
+    for i, name in enumerate(sorted(scalar_names - {"n"}), 1):
+        moved[name] = env[name] + 4 + i + attempt
+    for i, name in enumerate(sorted(matrix_names & env.keys()), 2):
+        moved[name] = env[name] * (i + attempt)
+    return moved
+
+
+def _excluded_matrix_probe(guards: _Domain, env: dict[str, Any]) -> bool:
+    """All extra guards have already been proven from the reference or the question."""
+    for mode, expr in guards:
+        if mode == "nonzero":
+            point = {s: env[s.name] for s in expr.free_symbols}
+            if expr.xreplace(point).is_zero is True:
+                return True
+    return False
+
+
 def _double_blind_matrix_ast_equiv(
     exp_expr: str,
     ans_expr: str,
@@ -6019,6 +6043,7 @@ def _double_blind_matrix_ast_equiv(
         return None
     try:
         import sympy as sp
+        from sympy.matrices.exceptions import NonInvertibleMatrixError
     except Exception:
         return None
 
@@ -6090,9 +6115,22 @@ def _double_blind_matrix_ast_equiv(
         if time.monotonic() >= deadline:
             return None
         try:
-            ve = (
-                mat_e if mat_e is not None else _eval_noncomm_ast(ast_e, env, sp, deadline=deadline)
-            )
+            # Never retry a submitted answer, a timeout, or a concrete exercise.
+            # Avoid points excluded by the problem before evaluating the answer.
+            for attempt in range(3):
+                try:
+                    if _excluded_matrix_probe(scalars_e | scalars_a, env):
+                        raise ZeroDivisionError("Excluded substitution point")
+                    ve = (
+                        mat_e
+                        if mat_e is not None
+                        else _eval_noncomm_ast(ast_e, env, sp, deadline=deadline)
+                    )
+                    break
+                except (ZeroDivisionError, NonInvertibleMatrixError):
+                    if attempt == 2 or c_env or not (required_e or scalars_e or scalars_a):
+                        return False
+                    env = _move_matrix_probe(env, used_scals, used_mats, attempt)
             va = (
                 mat_a if mat_a is not None else _eval_noncomm_ast(ast_a, env, sp, deadline=deadline)
             )
