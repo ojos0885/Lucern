@@ -9751,7 +9751,7 @@
           "w1": "3/5",
           "w2": "4/5",
           "w3": "1/5",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-4)/(1+4)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+2^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-2^2$。"
         },
         {
           "val_v": 3,
@@ -9760,7 +9760,7 @@
           "w1": "4/5",
           "w2": "3/5",
           "w3": "1/10",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-9)/(1+9)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+3^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-3^2$。"
         },
         {
           "val_v": 4,
@@ -9769,7 +9769,7 @@
           "w1": "15/17",
           "w2": "8/17",
           "w3": "1/17",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-16)/(1+16)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+4^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-4^2$。"
         },
         {
           "val_v": 5,
@@ -9778,7 +9778,7 @@
           "w1": "12/13",
           "w2": "5/13",
           "w3": "1/26",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-25)/(1+25)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+5^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-5^2$。"
         },
         {
           "val_v": 6,
@@ -9787,7 +9787,7 @@
           "w1": "35/37",
           "w2": "12/37",
           "w3": "1/37",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-36)/(1+36)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+6^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-6^2$。"
         },
         {
           "val_v": 7,
@@ -9796,7 +9796,7 @@
           "w1": "24/25",
           "w2": "7/25",
           "w3": "1/50",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-49)/(1+49)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+7^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-7^2$。"
         },
         {
           "val_v": 8,
@@ -9805,7 +9805,7 @@
           "w1": "63/65",
           "w2": "16/65",
           "w3": "1/65",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-64)/(1+64)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+8^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-8^2$。"
         },
         {
           "val_v": 9,
@@ -9814,7 +9814,7 @@
           "w1": "40/41",
           "w2": "9/41",
           "w3": "1/82",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-81)/(1+81)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+9^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-9^2$。"
         },
         {
           "val_v": 10,
@@ -9823,7 +9823,7 @@
           "w1": "99/101",
           "w2": "20/101",
           "w3": "1/101",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-100)/(1+100)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+10^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-10^2$。"
         },
         {
           "val_v": 11,
@@ -9832,7 +9832,7 @@
           "w1": "60/61",
           "w2": "11/61",
           "w3": "1/122",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-121)/(1+121)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+11^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-11^2$。"
         },
         {
           "val_v": 12,
@@ -9841,7 +9841,7 @@
           "w1": "143/145",
           "w2": "24/145",
           "w3": "1/145",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-144)/(1+144)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+12^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-12^2$。"
         },
         {
           "val_v": 13,
@@ -9850,7 +9850,7 @@
           "w1": "84/85",
           "w2": "13/85",
           "w3": "1/170",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-169)/(1+169)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+13^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-13^2$。"
         },
         {
           "val_v": 14,
@@ -9859,7 +9859,7 @@
           "w1": "195/197",
           "w2": "28/197",
           "w3": "1/197",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-196)/(1+196)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+14^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-14^2$。"
         },
         {
           "val_v": 15,
@@ -9868,7 +9868,7 @@
           "w1": "112/113",
           "w2": "15/113",
           "w3": "1/226",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-225)/(1+225)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+15^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-15^2$。"
         },
         {
           "val_v": 16,
@@ -9877,7 +9877,7 @@
           "w1": "255/257",
           "w2": "32/257",
           "w3": "1/257",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-256)/(1+256)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+16^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-16^2$。"
         },
         {
           "val_v": 17,
@@ -9886,7 +9886,7 @@
           "w1": "144/145",
           "w2": "17/145",
           "w3": "1/290",
-          "reason": "将 $\\cos^2 x-\\sin^2 x$ 和 $1=\\cos^2x+\\sin^2x$ 同除以 $\\cos^2x$，得到 $(1-289)/(1+289)$。"
+          "reason": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+17^2>0$。由 $\\cos 2x=\\cos^2x-\\sin^2x$，分子化为 $1-17^2$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9896,46 +9896,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t07.s1",
-          "prompt_zh": "恒等式 $\\cos 2x=1-2\\sin^2x$ 还能写成哪一种形式？",
-          "action_zh": "$2\\cos^2x-1$。",
-          "why_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
+          "prompt_zh": "若 $\\tan x$ 有定义，$\\cos^2x$ 一定满足什么条件？",
+          "action_zh": "$\\cos^2x>0$。",
+          "why_zh": "正切有定义时余弦不为零，因此余弦的平方大于零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$1-2\\cos^2x$",
-            "B": "$2\\sin x\\cos x$",
-            "C": "$2\\cos^2x-1$"
+            "A": "$\\cos^2x=0$",
+            "B": "$\\cos^2x=1$",
+            "C": "$\\cos^2x>0$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_trig_double_angle_err",
-            "B": "hm_trig_quadrant_sign"
+            "A": "hm_tan_asymp_domain_miss",
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "取 $x=\\pi/4$，$\\sin2x=1$、$\\cos2x=0$，因此 $\\tan 2x$ 不存在。",
-              "text_zh": "取 $x=\\pi/4$，$\\sin2x=1$、$\\cos2x=0$，因此 $\\tan 2x$ 不存在。"
+              "prompt_zh": "写成正弦与余弦的比，分母能取零吗？",
+              "text_zh": "写成正弦与余弦的比，分母能取零吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对所有实数 $x$，$\\tan 2x$ 都存在吗？",
-              "text_zh": "对所有实数 $x$，$\\tan 2x$ 都存在吗？",
+              "prompt_zh": "$\\sin(2u)$ 的公式里，$\\sin u\\cos u$ 前的系数是多少？",
+              "text_zh": "$\\sin(2u)$ 的公式里，$\\sin u\\cos u$ 前的系数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "1",
+                "2"
               ],
-              "sub_expected": "否",
+              "sub_expected": "2",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$2\\cos^2x-1$。二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
-              "text_zh": "$2\\cos^2x-1$。二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。"
+              "prompt_zh": "$\\cos^2x>0$。正切有定义时余弦不为零，因此余弦的平方大于零。",
+              "text_zh": "$\\cos^2x>0$。正切有定义时余弦不为零，因此余弦的平方大于零。"
             }
           ]
         },
@@ -9945,7 +9945,7 @@
           "kc_id": "h_math.u04.t07.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
+          "why_zh": "先辨认要算的是二倍角正弦还是余弦，再按已知条件选择方便的等式。用正切代换前确认余弦非零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -9956,36 +9956,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_trig_double_angle_err",
-            "B": "hm_trig_quadrant_sign",
-            "D": "hm_trig_induction_sign"
+            "A": "sign_inversion",
+            "B": "hm_trig_induction_sign",
+            "D": "hm_trig_double_angle_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
-              "text_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。"
+              "prompt_zh": "若只知道一个三角函数值，能否用同角关系消去另一个？",
+              "text_zh": "若只知道一个三角函数值，能否用同角关系消去另一个？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "恒等式 $\\cos 2x=1-2\\sin^2x$ 还能写成哪一种形式？",
-              "text_zh": "恒等式 $\\cos 2x=1-2\\sin^2x$ 还能写成哪一种形式？",
+              "prompt_zh": "若 $\\tan x$ 有定义，$\\cos^2x$ 一定满足什么条件？",
+              "text_zh": "若 $\\tan x$ 有定义，$\\cos^2x$ 一定满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1-2\\cos^2x$",
-                "$2\\sin x\\cos x$",
-                "$2\\cos^2x-1$"
+                "$\\cos^2x=0$",
+                "$\\cos^2x=1$",
+                "$\\cos^2x>0$"
               ],
-              "sub_expected": "$2\\cos^2x-1$",
+              "sub_expected": "$\\cos^2x>0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -9994,12 +9994,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "key": "C",
@@ -10009,7 +10009,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "hm_trig_double_angle_err"
         }
       ],
       "eedi_choices": [
@@ -10017,13 +10017,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "is_correct": true,
@@ -10035,13 +10035,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "hm_trig_double_angle_err"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
+          "point_zh": "先辨认要算的是二倍角正弦还是余弦，再按已知条件选择方便的等式。用正切代换前确认余弦非零。",
           "required": true
         },
         {
@@ -10051,7 +10051,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "取 $x=\\pi/4$，$\\sin2x=1$、$\\cos2x=0$，因此 $\\tan 2x$ 不存在。",
+          "point_zh": "若只知道一个三角函数值，能否用同角关系消去另一个？",
           "required": false
         }
       ],
@@ -10072,18 +10072,18 @@
         "stem_zh": "若 $\\tan t=2$，求 $\\sin 2t$。",
         "expected_answer": "4/5",
         "final_answer": "4/5",
-        "action_zh": "分子为两倍正切，分母为一加正切的平方。",
-        "why_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
+        "action_zh": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+2^2>0$。由 $\\sin 2t=2\\sin t\\cos t$，分子化为 $2\\times2$。",
+        "why_zh": "先辨认要算的是二倍角正弦还是余弦，再按已知条件选择方便的等式。用正切代换前确认余弦非零。",
         "final_options": [
           {
             "key": "A",
-            "text": "2/5",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "-4/5",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "4",
-            "misconception_code": "hm_trig_induction_sign"
+            "text": "2/5",
+            "misconception_code": "hm_trig_double_angle_err"
           },
           {
             "key": "C",
@@ -10092,8 +10092,8 @@
           },
           {
             "key": "D",
-            "text": "-4/5",
-            "misconception_code": "hm_trig_double_angle_err"
+            "text": "-3/5",
+            "misconception_code": "hm_trig_induction_sign"
           }
         ],
         "steps": [
@@ -10101,14 +10101,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t07.s1",
-            "prompt_zh": "对所有实数 $x$，$\\tan 2x$ 都存在吗？",
-            "action_zh": "否。二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
-            "why_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
+            "prompt_zh": "$\\sin(2u)$ 的公式里，$\\sin u\\cos u$ 前的系数是多少？",
+            "action_zh": "2。",
+            "why_zh": "把二倍角写成同一个角相加，和角正弦的两个乘积相等。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "1",
+              "B": "2"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -10118,28 +10118,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取 $x=\\pi/4$，$\\sin2x=1$、$\\cos2x=0$，因此 $\\tan 2x$ 不存在",
-                "text_zh": "取 $x=\\pi/4$，$\\sin2x=1$、$\\cos2x=0$，因此 $\\tan 2x$ 不存在"
+                "prompt_zh": "和角公式中有几个交叉乘积？",
+                "text_zh": "和角公式中有几个交叉乘积？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "恒等式 $\\cos 2x=1-2\\sin^2x$ 还能写成哪一种形式？",
-                "text_zh": "恒等式 $\\cos 2x=1-2\\sin^2x$ 还能写成哪一种形式？",
+                "prompt_zh": "若 $\\tan x$ 有定义，$\\cos^2x$ 一定满足什么条件？",
+                "text_zh": "若 $\\tan x$ 有定义，$\\cos^2x$ 一定满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1-2\\cos^2x$",
-                  "$2\\sin x\\cos x$",
-                  "$2\\cos^2x-1$"
+                  "$\\cos^2x=0$",
+                  "$\\cos^2x=1$",
+                  "$\\cos^2x>0$"
                 ],
-                "sub_expected": "$2\\cos^2x-1$",
+                "sub_expected": "$\\cos^2x>0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
-                "text_zh": "否。二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。"
+                "prompt_zh": "2。把二倍角写成同一个角相加，和角正弦的两个乘积相等。",
+                "text_zh": "2。把二倍角写成同一个角相加，和角正弦的两个乘积相等。"
               }
             ]
           },
@@ -10148,47 +10148,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t07.s1",
             "prompt_zh": "若 $\\tan t=2$，求 $\\sin 2t$。",
-            "action_zh": "分子为两倍正切，分母为一加正切的平方。",
-            "why_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
+            "action_zh": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+2^2>0$。由 $\\sin 2t=2\\sin t\\cos t$，分子化为 $2\\times2$。",
+            "why_zh": "先辨认要算的是二倍角正弦还是余弦，再按已知条件选择方便的等式。用正切代换前确认余弦非零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "2/5",
-              "B": "4",
+              "A": "-4/5",
+              "B": "2/5",
               "C": "4/5",
-              "D": "-4/5"
+              "D": "-3/5"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_trig_quadrant_sign",
-              "B": "hm_trig_induction_sign",
-              "D": "hm_trig_double_angle_err"
+              "A": "sign_inversion",
+              "B": "hm_trig_double_angle_err",
+              "D": "hm_trig_induction_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
-                "text_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。"
+                "prompt_zh": "若只知道一个三角函数值，能否用同角关系消去另一个？",
+                "text_zh": "若只知道一个三角函数值，能否用同角关系消去另一个？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对所有实数 $x$，$\\tan 2x$ 都存在吗？",
-                "text_zh": "对所有实数 $x$，$\\tan 2x$ 都存在吗？",
+                "prompt_zh": "$\\sin(2u)$ 的公式里，$\\sin u\\cos u$ 前的系数是多少？",
+                "text_zh": "$\\sin(2u)$ 的公式里，$\\sin u\\cos u$ 前的系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "1",
+                  "2"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "2",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分子为两倍正切，分母为一加正切的平方。因此，答案为$4/5$。",
-                "text_zh": "分子为两倍正切，分母为一加正切的平方。因此，答案为$4/5$。"
+                "prompt_zh": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+2^2>0$。由 $\\sin 2t=2\\sin t\\cos t$，分子化为 $2\\times2$。所以选 4/5。",
+                "text_zh": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+2^2>0$。由 $\\sin 2t=2\\sin t\\cos t$，分子化为 $2\\times2$。所以选 4/5。"
               }
             ]
           }
@@ -10196,17 +10196,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "二倍角使用同一个角的两个和角展开式，余弦可以用平方和关系变出三种形式。",
+            "point_zh": "先辨认要算的是二倍角正弦还是余弦，再按已知条件选择方便的等式。用正切代换前确认余弦非零。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "分子为两倍正切，分母为一加正切的平方。",
+            "point_zh": "正切有定义，故对应的余弦不为零。分子分母同除以余弦的平方，分母化为 $1+2^2>0$。由 $\\sin 2t=2\\sin t\\cos t$，分子化为 $2\\times2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "取 $x=\\pi/4$，$\\sin2x=1$、$\\cos2x=0$，因此 $\\tan 2x$ 不存在。",
+            "point_zh": "若只知道一个三角函数值，能否用同角关系消去另一个？",
             "required": false
           }
         ],
@@ -10239,143 +10239,143 @@
           "ok": "3/4",
           "w1": "1/4",
           "w2": "1/2",
-          "w3": "3/2",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/2$。"
+          "w3": "1/8",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 3,
           "sc": "已知 $\\cos 2x=1/3$，求 $\\cos^2x$。",
           "ok": "2/3",
           "w1": "1/3",
-          "w2": "4/3",
-          "w3": "5/3",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/3$。"
+          "w2": "1/2",
+          "w3": "1/18",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 4,
           "sc": "已知 $\\cos 2x=1/4$，求 $\\cos^2x$。",
           "ok": "5/8",
           "w1": "3/8",
-          "w2": "1/4",
-          "w3": "5/4",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/4$。"
+          "w2": "1/2",
+          "w3": "1/32",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 5,
           "sc": "已知 $\\cos 2x=1/5$，求 $\\cos^2x$。",
           "ok": "3/5",
           "w1": "2/5",
-          "w2": "1/5",
-          "w3": "6/5",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/5$。"
+          "w2": "1/2",
+          "w3": "1/50",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 6,
           "sc": "已知 $\\cos 2x=1/6$，求 $\\cos^2x$。",
           "ok": "7/12",
           "w1": "5/12",
-          "w2": "1/6",
-          "w3": "7/6",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/6$。"
+          "w2": "1/2",
+          "w3": "1/72",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 7,
           "sc": "已知 $\\cos 2x=1/7$，求 $\\cos^2x$。",
           "ok": "4/7",
           "w1": "3/7",
-          "w2": "1/7",
-          "w3": "8/7",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/7$。"
+          "w2": "1/2",
+          "w3": "1/98",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 8,
           "sc": "已知 $\\cos 2x=1/8$，求 $\\cos^2x$。",
           "ok": "9/16",
           "w1": "7/16",
-          "w2": "1/8",
-          "w3": "9/8",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/8$。"
+          "w2": "1/2",
+          "w3": "1/128",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 9,
           "sc": "已知 $\\cos 2x=1/9$，求 $\\cos^2x$。",
           "ok": "5/9",
           "w1": "4/9",
-          "w2": "1/9",
-          "w3": "10/9",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/9$。"
+          "w2": "1/2",
+          "w3": "1/162",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 10,
           "sc": "已知 $\\cos 2x=1/10$，求 $\\cos^2x$。",
           "ok": "11/20",
           "w1": "9/20",
-          "w2": "1/10",
-          "w3": "11/10",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/10$。"
+          "w2": "1/2",
+          "w3": "1/200",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 11,
           "sc": "已知 $\\cos 2x=1/11$，求 $\\cos^2x$。",
           "ok": "6/11",
           "w1": "5/11",
-          "w2": "1/11",
-          "w3": "12/11",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/11$。"
+          "w2": "1/2",
+          "w3": "1/242",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 12,
           "sc": "已知 $\\cos 2x=1/12$，求 $\\cos^2x$。",
           "ok": "13/24",
           "w1": "11/24",
-          "w2": "1/12",
-          "w3": "13/12",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/12$。"
+          "w2": "1/2",
+          "w3": "1/288",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 13,
           "sc": "已知 $\\cos 2x=1/13$，求 $\\cos^2x$。",
           "ok": "7/13",
           "w1": "6/13",
-          "w2": "1/13",
-          "w3": "14/13",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/13$。"
+          "w2": "1/2",
+          "w3": "1/338",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 14,
           "sc": "已知 $\\cos 2x=1/14$，求 $\\cos^2x$。",
           "ok": "15/28",
           "w1": "13/28",
-          "w2": "1/14",
-          "w3": "15/14",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/14$。"
+          "w2": "1/2",
+          "w3": "1/392",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 15,
           "sc": "已知 $\\cos 2x=1/15$，求 $\\cos^2x$。",
           "ok": "8/15",
           "w1": "7/15",
-          "w2": "1/15",
-          "w3": "16/15",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/15$。"
+          "w2": "1/2",
+          "w3": "1/450",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 16,
           "sc": "已知 $\\cos 2x=1/16$，求 $\\cos^2x$。",
           "ok": "17/32",
           "w1": "15/32",
-          "w2": "1/16",
-          "w3": "17/16",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/16$。"
+          "w2": "1/2",
+          "w3": "1/512",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         },
         {
           "val_v": 17,
           "sc": "已知 $\\cos 2x=1/17$，求 $\\cos^2x$。",
           "ok": "9/17",
           "w1": "8/17",
-          "w2": "1/17",
-          "w3": "18/17",
-          "reason": "由二倍角公式移项得到 $2\\cos^2x=1+1/17$。"
+          "w2": "1/2",
+          "w3": "1/578",
+          "reason": "余弦的平方等于一加上二倍角的余弦后再除以二。二倍角余弦为正，结果大于一半。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -10385,46 +10385,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t07.s2",
-          "prompt_zh": "将 $1-\\cos 2x$ 化为同一个角的平方，应是哪一项？",
-          "action_zh": "$2\\sin^2x$。",
-          "why_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
+          "prompt_zh": "把 $\\cos 2x$ 写成 $a\\cos^2x-1$，常数 $a$ 是多少？",
+          "action_zh": "2。",
+          "why_zh": "在余弦的二倍角公式中，将正弦平方替换为一减余弦平方，合并同类项。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$2\\sin^2x$",
-            "B": "$\\sin^2x$",
-            "C": "$2\\cos^2x$"
+            "A": "2",
+            "B": "1",
+            "C": "-2"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_quadrant_sign",
-            "C": "hm_trig_double_angle_err"
+            "B": "hm_trig_double_angle_err",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "当 $x=\\pi$ 时 $\\cos x=-1$，而 $\\sqrt{1+\\cos 2x}$ 为正。",
-              "text_zh": "当 $x=\\pi$ 时 $\\cos x=-1$，而 $\\sqrt{1+\\cos 2x}$ 为正。"
+              "prompt_zh": "用零角代入能否检验系数？",
+              "text_zh": "用零角代入能否检验系数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从 $1+\\cos 2x$ 开平方可以对任意 $x$ 直接写成 $\\sqrt{2}\\cos x$ 吗？",
-              "text_zh": "从 $1+\\cos 2x$ 开平方可以对任意 $x$ 直接写成 $\\sqrt{2}\\cos x$ 吗？",
+              "prompt_zh": "若 $\\cos 2t=0$，$\\sin^2t$ 与 $\\cos^2t$ 谁大？",
+              "text_zh": "若 $\\cos 2t=0$，$\\sin^2t$ 与 $\\cos^2t$ 谁大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "两者相等",
+                "前者更大"
               ],
-              "sub_expected": "否",
+              "sub_expected": "两者相等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$2\\sin^2x$。降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
-              "text_zh": "$2\\sin^2x$。降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。"
+              "prompt_zh": "2。在余弦的二倍角公式中，将正弦平方替换为一减余弦平方，合并同类项。",
+              "text_zh": "2。在余弦的二倍角公式中，将正弦平方替换为一减余弦平方，合并同类项。"
             }
           ]
         },
@@ -10434,7 +10434,7 @@
           "kc_id": "h_math.u04.t07.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
+          "why_zh": "降幂时，余弦平方用加号，正弦平方用减号，整个分子除以二。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10445,36 +10445,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_quadrant_sign",
-            "C": "hm_even_root_abs_drop",
-            "D": "hm_trig_double_angle_err"
+            "A": "hm_trig_double_angle_err",
+            "C": "formula_misapplied",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
-              "text_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。"
+              "prompt_zh": "先把所求的一项平方单独留在等式左边，再用平方和为一来复核。",
+              "text_zh": "先把所求的一项平方单独留在等式左边，再用平方和为一来复核。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将 $1-\\cos 2x$ 化为同一个角的平方，应是哪一项？",
-              "text_zh": "将 $1-\\cos 2x$ 化为同一个角的平方，应是哪一项？",
+              "prompt_zh": "把 $\\cos 2x$ 写成 $a\\cos^2x-1$，常数 $a$ 是多少？",
+              "text_zh": "把 $\\cos 2x$ 写成 $a\\cos^2x-1$，常数 $a$ 是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\sin^2x$",
-                "$\\sin^2x$",
-                "$2\\cos^2x$"
+                "2",
+                "1",
+                "-2"
               ],
-              "sub_expected": "$2\\sin^2x$",
+              "sub_expected": "2",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -10483,7 +10483,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_trig_double_angle_err"
         },
         {
           "key": "B",
@@ -10493,12 +10493,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -10506,7 +10506,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_trig_double_angle_err"
         },
         {
           "is_correct": true,
@@ -10518,19 +10518,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
+          "point_zh": "降幂时，余弦平方用加号，正弦平方用减号，整个分子除以二。",
           "required": true
         },
         {
@@ -10540,7 +10540,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "当 $x=\\pi$ 时 $\\cos x=-1$，而 $\\sqrt{1+\\cos 2x}$ 为正。",
+          "point_zh": "先把所求的一项平方单独留在等式左边，再用平方和为一来复核。",
           "required": false
         }
       ],
@@ -10561,13 +10561,13 @@
         "stem_zh": "若 $\\cos 2t=-1/2$，求 $\\sin^2 t$。",
         "expected_answer": "3/4",
         "final_answer": "3/4",
-        "action_zh": "降幂时使用 $\\sin^2 t=(1-\\cos 2t)/2$，减负数得到加法。",
-        "why_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
+        "action_zh": "正弦的平方等于一减去二倍角的余弦后再除以二。这里要减去一个负数，结果大于一半。",
+        "why_zh": "降幂时，余弦平方用加号，正弦平方用减号，整个分子除以二。",
         "final_options": [
           {
             "key": "A",
-            "text": "1/2",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "1/4",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -10576,13 +10576,13 @@
           },
           {
             "key": "C",
-            "text": "3/2",
-            "misconception_code": "hm_even_root_abs_drop"
+            "text": "1/2",
+            "misconception_code": "hm_trig_double_angle_err"
           },
           {
             "key": "D",
-            "text": "1/4",
-            "misconception_code": "hm_trig_double_angle_err"
+            "text": "1/8",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -10590,45 +10590,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t07.s2",
-            "prompt_zh": "从 $1+\\cos 2x$ 开平方可以对任意 $x$ 直接写成 $\\sqrt{2}\\cos x$ 吗？",
-            "action_zh": "否。降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
-            "why_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
+            "prompt_zh": "若 $\\cos 2t=0$，$\\sin^2t$ 与 $\\cos^2t$ 谁大？",
+            "action_zh": "两者相等。",
+            "why_zh": "二倍角的余弦等于同角余弦平方减去正弦平方。差为零，两项相等。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "两者相等",
+              "B": "前者更大"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_double_angle_err"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "当 $x=\\pi$ 时 $\\cos x=-1$，而 $\\sqrt{1+\\cos 2x}$ 为正",
-                "text_zh": "当 $x=\\pi$ 时 $\\cos x=-1$，而 $\\sqrt{1+\\cos 2x}$ 为正"
+                "prompt_zh": "先把左边写成一个差。",
+                "text_zh": "先把左边写成一个差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将 $1-\\cos 2x$ 化为同一个角的平方，应是哪一项？",
-                "text_zh": "将 $1-\\cos 2x$ 化为同一个角的平方，应是哪一项？",
+                "prompt_zh": "把 $\\cos 2x$ 写成 $a\\cos^2x-1$，常数 $a$ 是多少？",
+                "text_zh": "把 $\\cos 2x$ 写成 $a\\cos^2x-1$，常数 $a$ 是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\cos^2x$",
-                  "$\\sin^2x$",
-                  "$2\\sin^2x$"
+                  "2",
+                  "1",
+                  "-2"
                 ],
-                "sub_expected": "$2\\sin^2x$",
+                "sub_expected": "2",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
-                "text_zh": "否。降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。"
+                "prompt_zh": "两者相等。二倍角的余弦等于同角余弦平方减去正弦平方。差为零，两项相等。",
+                "text_zh": "两者相等。二倍角的余弦等于同角余弦平方减去正弦平方。差为零，两项相等。"
               }
             ]
           },
@@ -10637,47 +10637,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t07.s2",
             "prompt_zh": "若 $\\cos 2t=-1/2$，求 $\\sin^2 t$。",
-            "action_zh": "降幂时使用 $\\sin^2 t=(1-\\cos 2t)/2$，减负数得到加法。",
-            "why_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
+            "action_zh": "正弦的平方等于一减去二倍角的余弦后再除以二。这里要减去一个负数，结果大于一半。",
+            "why_zh": "降幂时，余弦平方用加号，正弦平方用减号，整个分子除以二。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1/2",
+              "A": "1/4",
               "B": "3/4",
-              "C": "3/2",
-              "D": "1/4"
+              "C": "1/2",
+              "D": "1/8"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_trig_quadrant_sign",
-              "C": "hm_even_root_abs_drop",
-              "D": "hm_trig_double_angle_err"
+              "A": "sign_inversion",
+              "C": "hm_trig_double_angle_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
-                "text_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。"
+                "prompt_zh": "先把所求的一项平方单独留在等式左边，再用平方和为一来复核。",
+                "text_zh": "先把所求的一项平方单独留在等式左边，再用平方和为一来复核。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从 $1+\\cos 2x$ 开平方可以对任意 $x$ 直接写成 $\\sqrt{2}\\cos x$ 吗？",
-                "text_zh": "从 $1+\\cos 2x$ 开平方可以对任意 $x$ 直接写成 $\\sqrt{2}\\cos x$ 吗？",
+                "prompt_zh": "若 $\\cos 2t=0$，$\\sin^2t$ 与 $\\cos^2t$ 谁大？",
+                "text_zh": "若 $\\cos 2t=0$，$\\sin^2t$ 与 $\\cos^2t$ 谁大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "两者相等",
+                  "前者更大"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "两者相等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "降幂时使用 $\\sin^2 t=(1-\\cos 2t)/2$，减负数得到加法。因此，答案为$3/4$。",
-                "text_zh": "降幂时使用 $\\sin^2 t=(1-\\cos 2t)/2$，减负数得到加法。因此，答案为$3/4$。"
+                "prompt_zh": "正弦的平方等于一减去二倍角的余弦后再除以二。这里要减去一个负数，结果大于一半。所以选 3/4。",
+                "text_zh": "正弦的平方等于一减去二倍角的余弦后再除以二。这里要减去一个负数，结果大于一半。所以选 3/4。"
               }
             ]
           }
@@ -10685,17 +10685,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "降幂关注加减号和因子二，若继续开平方必须保留绝对值或按角的范围定号。",
+            "point_zh": "降幂时，余弦平方用加号，正弦平方用减号，整个分子除以二。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "降幂时使用 $\\sin^2 t=(1-\\cos 2t)/2$，减负数得到加法。",
+            "point_zh": "正弦的平方等于一减去二倍角的余弦后再除以二。这里要减去一个负数，结果大于一半。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当 $x=\\pi$ 时 $\\cos x=-1$，而 $\\sqrt{1+\\cos 2x}$ 为正。",
+            "point_zh": "先把所求的一项平方单独留在等式左边，再用平方和为一来复核。",
             "required": false
           }
         ],

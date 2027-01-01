@@ -6003,3 +6003,83 @@ def test_zhejiao_junior_separates_rational_operations_and_maps_views_by_volume()
         assert positions[f"j_math.{name}"][:2] == loc, name
     assert positions["j_math.u04.t02.s2"][2].startswith("先学移项")
     _check_prerequisite_labels(_J, positions)
+
+
+def test_senior_u04_double_angles_and_reduced_powers():
+    from fractions import Fraction
+
+    seen = Counter()
+    signs = set()
+    for item in _unit_questions(_H, 4, "t07.s1", "t07.s2"):
+        if ".boss06" in item["problem_id"]:
+            continue
+        st = item["stem_zh"]
+        value = Fraction(re.search(r"=(-?\d+(?:/\d+)?)", st)[1])
+        answer = Fraction(item["final_answer"])
+        choices = {Fraction(o["text"]) for o in item["final_options"]}
+        assert len(choices) == 4 and max(map(abs, choices)) <= 1
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if r"\tan" in st:
+            assert "不为零" in item["steps"][-1]["action_zh"]
+            assert answer * (1 + value**2) == (2 * value if r"\sin 2" in st else 1 - value**2)
+            seen["double"] += 1
+        elif r"\cos\alpha" in st:
+            assert answer == 2 * value**2 - 1
+            seen["double"] += 1
+        else:
+            assert min(choices) >= 0
+            u = answer if r"\cos^2" in st else 1 - answer
+            assert 2 * u - 1 == value
+            signs.add((r"\cos^2" in st, value > 0))
+            seen["power"] += 1
+    assert seen == {"double": 79, "power": 79}
+    assert len(signs) == 3
+
+
+def test_senior_u04_double_angle_checkpoints_keep_bounded_outputs_and_absolute_values():
+    from fractions import Fraction
+
+    for unseen in (False, True):
+        signs = set()
+        for card in _checkpoints("h_math.m4.k4", unseen):
+            given = _rational_option(card.stem_zh.split("=")[1].split("$")[0])
+            signs.add(given > 0)
+            right = _rational_option(card.correct_zh)
+            wrong = {m: _rational_option(z) for z, e, m in card.distractors if z == e}
+            assert right == _rational_option(card.correct_en)
+            assert max(map(abs, (right, *wrong.values()))) <= 1
+            assert wrong["sign_inversion"] == -right
+            if unseen:
+                assert r"\cos\alpha\ne 0" in card.explanation_zh
+                assert right == 2 * given / (1 + given**2)
+                assert wrong["hm_trig_double_angle_err"] == right / 2
+                assert wrong["formula_misapplied"] == (1 - given**2) / (1 + given**2)
+            else:
+                assert right == 1 - 2 * given**2
+                assert wrong["hm_trig_double_angle_err"] == 1 - given**2
+                assert wrong["formula_misapplied"] == given**2
+        assert len(signs) == 2
+        functions = set()
+        stems = set()
+        for card in _checkpoints("h_math.u04.t07.s2", unseen):
+            st = card.stem_zh
+            assert card.correct_zh == card.correct_en and st not in stems
+            stems.add(st)
+            assert "公式" not in st
+            if unseen:
+                assert "所有实数" in st and "every real" in card.stem_en
+                n = int(re.search(r"\{(\d+)\(", st)[1])
+                fn = r"\cos" if r"1+\cos" in st else r"\sin"
+                functions.add(fn)
+                k = round(n**0.5)
+                assert k * k == n and card.correct_zh == rf"${k}|{fn}\alpha|$"
+                assert "变号" in card.explanation_zh
+            else:
+                n = int(re.search(r"(\d+)\\cos", st)[1])
+                assert _rational_option(card.correct_zh.split(r"\cos")[0].strip("$")) == Fraction(
+                    n, 2
+                )
+                assert card.correct_zh.endswith(r"\cos 2x$")
+        if unseen:
+            assert functions == {r"\cos", r"\sin"}

@@ -893,8 +893,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_trig_double_angle_err",
-        "hm_trig_quadrant_sign",
-        "hm_trig_induction_sign"
+        "sign_inversion",
+        "hm_trig_induction_sign",
+        "hm_tan_asymp_domain_miss"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -938,9 +939,9 @@
         "h_math.m4.k4"
       ],
       "misconception_codes": [
+        "sign_inversion",
         "hm_trig_double_angle_err",
-        "hm_trig_quadrant_sign",
-        "hm_even_root_abs_drop"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

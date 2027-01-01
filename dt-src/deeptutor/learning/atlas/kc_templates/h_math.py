@@ -667,44 +667,32 @@ def _hm_m4_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _hm_m4_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6, 7))
-        return _math_choices(
-            stem_zh=rf"已知 $\tan\alpha={n}$，求 $\sin 2\alpha$。",
-            stem_en=rf"If $\tan\alpha={n}$, evaluate $\sin 2\alpha$.",
-            choices=(
-                rf"{fmt_frac(Fraction(2 * n, n * n + 1))}",
-                rf"{fmt_frac(Fraction(n, n * n + 1))}",
-                rf"{fmt_frac(Fraction(1 - n * n, n * n + 1))}",
-                rf"{2 * n}",
-            ),
-            explanation_zh=rf"由 $\sin 2\alpha=2\sin\alpha\cos\alpha$，先除以 $\sin^2\alpha+\cos^2\alpha=1$，再将分子分母同除以 $\cos^2\alpha$ 得 $\frac{{2\tan\alpha}}{{1+\tan^2\alpha}}={fmt_frac(Fraction(2 * n, n * n + 1))}$。",
-            explanation_en=rf"Divide $2\sin\alpha\cos\alpha/(\sin^2\alpha+\cos^2\alpha)$ through by $\cos^2\alpha$ to get $\frac{{2\tan\alpha}}{{1+\tan^2\alpha}}={fmt_frac(Fraction(2 * n, n * n + 1))}$.",
-            misc_codes=(
-                "hm_trig_double_angle_err",
-                "hm_trig_induction_sign",
-                "hm_tan_asymp_domain_miss",
-            ),
-        )
-    num, den = rng.choice([(1, 3), (1, 4), (2, 5)])
-    ans = Fraction(1) - 2 * Fraction(num, den) ** 2
-    return kc_spec(
-        stem_zh=f"已知 $\\sin\\alpha = \\frac{{{num}}}{{{den}}}$，则二倍角 $\\cos 2\\alpha$ 的值为：",
-        stem_en=f"Given $\\sin\\alpha = \\frac{{{num}}}{{{den}}}$, compute $\\cos 2\\alpha$:",
-        correct_zh=f"${fmt_frac(ans)}$",
-        correct_en=f"${fmt_frac(ans)}$",
-        distractors_zh=[
-            f"${fmt_frac(2 * Fraction(num, den))}$",
-            f"${fmt_frac(1 - Fraction(num, den) ** 2)}$",
-            f"${fmt_frac(2 * Fraction(num, den) ** 2 - 1)}$",
-        ],
-        distractors_en=[
-            f"${fmt_frac(2 * Fraction(num, den))}$",
-            f"${fmt_frac(1 - Fraction(num, den) ** 2)}$",
-            f"${fmt_frac(2 * Fraction(num, den) ** 2 - 1)}$",
-        ],
-        explanation_zh=f"由二倍角公式 $\\cos 2\\alpha = 1 - 2\\sin^2\\alpha = 1 - 2\\times \\frac{{{num * num}}}{{{den * den}}} = {fmt_frac(ans)}$。",
-        explanation_en=f"$\\cos 2\\alpha = 1 - 2\\sin^2\\alpha = {fmt_frac(ans)}$.",
-        misc_codes=("hm_trig_double_angle_err", "hm_trig_induction_sign", "hm_trig_quadrant_sign"),
+        t = rng.choice((-7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7))
+        right = Fraction(2 * t, 1 + t * t)
+        given = rf"\tan\alpha={t}"
+        target = r"\sin 2\alpha"
+        errors = (right / 2, Fraction(1 - t * t, 1 + t * t), -right)
+        ratio = r"\frac{2\sin\alpha\cos\alpha}{\sin^2\alpha+\cos^2\alpha}"
+        result = rf"\sin 2\alpha=\frac{{2\tan\alpha}}{{1+\tan^2\alpha}}={fmt_frac(right)}"
+        zh = rf"正切有定义，故 $\cos\alpha\ne 0$。将 ${ratio}$ 的分子分母同除以 $\cos^2\alpha$，得 ${result}$。"
+        en = rf"The tangent exists, so $\cos\alpha\ne 0$. Divide both parts of ${ratio}$ by $\cos^2\alpha$ to get ${result}$."
+    else:
+        sine = Fraction(rng.choice((-4, -3, 3, 4)), 5)
+        square = sine**2
+        right = 1 - 2 * square
+        errors = (1 - square, square, -right)
+        given = rf"\sin\alpha={fmt_frac(sine)}"
+        target = r"\cos 2\alpha"
+        result = rf"\cos 2\alpha=1-2\sin^2\alpha=1-2\cdot{fmt_frac(square)}={fmt_frac(right)}"
+        zh = rf"先平方得 $\sin^2\alpha={fmt_frac(square)}$，再代入 ${result}$。"
+        en = rf"Square first to get $\sin^2\alpha={fmt_frac(square)}$. Then ${result}$."
+    return _math_choices(
+        stem_zh=rf"已知 ${given}$，求 ${target}$。",
+        stem_en=rf"If ${given}$, evaluate ${target}$.",
+        choices=tuple(map(fmt_frac, (right, *errors))),
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=("hm_trig_double_angle_err", "formula_misapplied", "sign_inversion"),
     )
 
 
@@ -2663,58 +2651,38 @@ def _hm_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u04_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    k = rng.choice([2, 3, 4])
+    k = rng.choice((2, 3, 4, 5, 6))
     if unseen:
-        return kc_spec(
-            stem_zh=r"已知 $\alpha \in (\pi, 2\pi)$，利用升幂缩角公式化简 $\sqrt{\frac{1 + \cos 2\alpha}{2}}$（注意开偶次方带绝对值）的结果是：",
-            stem_en=r"For $\alpha \in (\pi, 2\pi)$, simplify $\sqrt{\frac{1 + \cos 2\alpha}{2}}$:",
-            correct_zh=r"$|\cos\alpha|$",
-            correct_en=r"$|\cos\alpha|$",
-            distractors_zh=[
-                "恒等于 $\\cos\\alpha$",
-                "恒等于 $\\sin\\alpha$",
-                "恒等于 $-\\cos\\alpha$",
-            ],
-            distractors_en=[
-                "Identically $\\cos\\alpha$",
-                "Identically $\\sin\\alpha$",
-                "Identically $-\\cos\\alpha$",
-            ],
-            misc_codes=(
-                "hm_trig_double_angle_err",
-                "hm_trig_quadrant_sign",
-                "hm_even_root_abs_drop",
-            ),
-            explanation_zh=r"由降幂逆用 $\frac{1+\cos 2\alpha}{2}=\cos^2\alpha$，开算术平方根必加绝对值 $|\cos\alpha|$；而在 $(\pi, 2\pi)$ 内 $\cos\alpha$ 在第三象限为负、第四象限为正。",
-            explanation_en=r"$\sqrt{\cos^2\alpha} = |\cos\alpha|$; sign flips between QIII and QIV.",
+        op, fn, other = rng.choice((("+", r"\cos", r"\sin"), ("-", r"\sin", r"\cos")))
+        expr = rf"\sqrt{{\frac{{{k * k}(1{op}\cos 2\alpha)}}{{2}}}}"
+        identity = rf"\frac{{1{op}\cos 2\alpha}}{{2}}={fn}^2\alpha"
+        right = rf"{k}|{fn}\alpha|"
+        return _math_choices(
+            stem_zh=rf"下列哪个式子对所有实数 $\alpha$ 都与 ${expr}$ 相等？",
+            stem_en=rf"Which expression equals ${expr}$ for every real $\alpha$?",
+            choices=(right, rf"{k}{fn}\alpha", rf"{k}|{other}\alpha|", rf"{k * k}|{fn}\alpha|"),
+            explanation_zh=rf"由 ${identity}$，根号内为 $({k}{fn}\alpha)^2$。因 ${fn}\alpha$ 会变号，取算术平方根得 ${right}$，在零点也成立。",
+            explanation_en=rf"Since ${identity}$, the radicand is $({k}{fn}\alpha)^2$. As ${fn}\alpha$ changes sign, the principal square root is ${right}$, including at zeros.",
+            misc_codes=("hm_even_root_abs_drop", "hm_trig_double_angle_err", "formula_misapplied"),
             steps_zh=(
-                "第1步（升幂缩角）：$\\frac{1 + \\cos 2\\alpha}{2} = \\cos^2\\alpha$。",
-                "第2步（开方加绝对值）：$\\sqrt{\\cos^2\\alpha} = |\\cos\\alpha|$。",
-                "第3步（分象限定号）：三象限取负、四象限取正。",
+                rf"写出 ${identity}$。",
+                rf"根号内合为 $({k}{fn}\alpha)^2$。",
+                rf"用 $\sqrt{{u^2}}=|u|$ 得 ${right}$。",
             ),
         )
-    return kc_spec(
-        stem_zh=rf"利用降幂扩角公式 $\cos^2\alpha = \frac{{1 + \cos 2\alpha}}{{2}}$，将函数 $f(x) = {k}\cos^2 x - \frac{{{k}}}{{2}}$ 化简为一角一函数形式：",
-        stem_en=rf"Simplify $f(x) = {k}\cos^2 x - \frac{{{k}}}{{2}}$ using power-reduction:",
-        correct_zh=rf"${fmt_frac(Fraction(k, 2))}\cos 2x$",
-        correct_en=rf"${fmt_frac(Fraction(k, 2))}\cos 2x$",
-        distractors_zh=[
-            rf"${k}\cos 2x$",
-            rf"${fmt_frac(Fraction(k, 2))}\sin 2x$",
-            rf"$-{fmt_frac(Fraction(k, 2))}\cos 2x$",
-        ],
-        distractors_en=[
-            rf"${k}\cos 2x$",
-            rf"${fmt_frac(Fraction(k, 2))}\sin 2x$",
-            rf"$-{fmt_frac(Fraction(k, 2))}\cos 2x$",
-        ],
-        misc_codes=("hm_trig_double_angle_err", "hm_trig_quadrant_sign", "hm_even_root_abs_drop"),
-        explanation_zh=rf"${k}\cdot\frac{{1+\cos 2x}}{{2}} - \frac{{{k}}}{{2}} = \frac{{{k}}}{{2}}\cos 2x = {fmt_frac(Fraction(k, 2))}\cos 2x$。",
-        explanation_en=rf"${k}(1+\cos 2x)/2 - {k}/2 = {fmt_frac(Fraction(k, 2))}\cos 2x$.",
+    expr = rf"{2 * k}\cos^2 x-{k}"
+    right = rf"{k}\cos 2x"
+    return _math_choices(
+        stem_zh=rf"下列哪个式子与 ${expr}$ 恒等？",
+        stem_en=rf"Which expression is identical to ${expr}$ for all real $x$?",
+        choices=(right, rf"{2 * k}\cos 2x", rf"{k}\sin 2x", "-" + right),
+        explanation_zh=rf"提取公因数，得 ${k}(2\cos^2 x-1)$。由 $\cos 2x=2\cos^2 x-1$，原式等于 ${right}$。",
+        explanation_en=rf"Factor out ${k}$ to obtain ${k}(2\cos^2 x-1)$. Since $\cos 2x=2\cos^2 x-1$, the result is ${right}$.",
+        misc_codes=("hm_trig_double_angle_err", "formula_misapplied", "sign_inversion"),
         steps_zh=(
-            r"第1步（代降幂公式）：$\cos^2 x = \frac{1+\cos 2x}{2}$。",
-            rf"第2步（抵消常数）：$\frac{{{k}}}{{2}} - \frac{{{k}}}{{2}} = 0$。",
-            rf"第3步（得化简式）：${fmt_frac(Fraction(k, 2))}\cos 2x$。",
+            rf"提出公因数 ${k}$。",
+            r"把 $2\cos^2 x-1$ 换成 $\cos 2x$。",
+            rf"合并得 ${right}$。",
         ),
     )
 
