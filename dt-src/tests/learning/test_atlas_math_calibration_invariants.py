@@ -5184,3 +5184,57 @@ def test_junior_u04_real_cube_root_signs_and_scaling():
             assert str(-ns[-1]) in item["steps"][-1]["options"].values()
             seen["negative"] += 1
     assert seen == {"negative": 25, "scaled": 24, "boss": 41}
+
+
+def test_senior_u04_axes_rays_and_quadrant_signs():
+    from fractions import Fraction
+    from math import isqrt
+
+    axes, quadrants = set(), set()
+    for item in _unit_questions(_H, 4, "t02.s1", "t02.s2", "t02.s3"):
+        st, answer = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        n = list(map(int, re.findall(r"-?\d+", st)))
+        work = item["steps"][-1]["action_zh"]
+        if ".boss02" in item["problem_id"]:
+            x, y = n
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == x * x + y * y
+            assert x and _rational_option(b["options"][b["expected_answer"]]) == Fraction(y, x)
+            if "/" in st:
+                assert x + y != 0 and r"\ne0" in work
+                assert _rational_option(answer) == Fraction(y - x, y + x)
+            else:
+                assert _rational_option(answer) == Fraction(x * y, x * x + y * y)
+            assert "x+y" in str(c["hints"][1]) if "/" in st else "ab/r^2" in str(c["hints"][1])
+        elif r"\theta=" in st:
+            assert "有序数对" in st
+            assert n[0] % 90 == 0
+            x, y = ((1, 0), (0, 1), (-1, 0), (0, -1))[n[0] // 90 % 4]
+            assert answer == f"$({x},{y})$"
+            assert ("正切无定义" in work) == (x == 0)
+            axes.add(answer)
+        elif "哪条射线" in st:
+            assert answer == rf"$\tan\theta={n[0]}$"
+            assert "同时反号" in work and "可正可负" not in answer
+        elif "象限，正切" in st:
+            assert n[0] < 0 and answer == f"第二象限，正切值为 ${n[0]}$"
+        elif "求 $t$" in st:
+            assert int(answer) < 0 and r"t\ne0" in work
+            assert Fraction(n[0], int(answer)) == Fraction(n[1], n[2])
+        elif "直线" in st:
+            assert int(answer) == n[0] < 0
+        else:
+            x, y = n
+            if r"\tan" in st:
+                assert x and _rational_option(answer) == Fraction(y, x)
+            else:
+                r = isqrt(x * x + y * y)
+                assert r > 0 and r * r == x * x + y * y
+                if r"\cos" in st:
+                    quadrants.add((x > 0, y > 0))
+                    assert _rational_option(answer) == Fraction(x + y, r)
+                else:
+                    assert _rational_option(answer) == Fraction(y, r)
+    assert len(axes) == len(quadrants) == 4
