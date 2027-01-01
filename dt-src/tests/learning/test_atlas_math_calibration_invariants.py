@@ -6374,3 +6374,82 @@ def test_senior_u04_sine_lab_bindings_preserve_rate_phase_and_order():
             if name in params:
                 assert float(_kit_attrs(markup, f"tw-{k}")["value"]) == params[name]
     assert modes == {"shift_first", "scale_first"}
+
+
+def test_senior_u04_frequency_intervals_and_first_positive_peak():
+    from fractions import Fraction
+    from math import ceil
+
+    seen = Counter()
+    signs = set()
+    for item in _unit_questions(_H, 4, "t10.s1", "t10.s2", "t10.s3", "t10.s4"):
+        if ".boss09" in item["problem_id"]:
+            continue
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if "恰有" in st:
+            n = int(re.search(r"\$(\d+)\$ 个零点", st)[1])
+            closed = r"\pi]" in st
+            assert ans == (f"$[{n},{n + 1})$" if closed else f"$({n},{n + 1}]$")
+            for w in [n, Fraction(2 * n + 1, 2), n + 1]:
+                count = int(w) if closed else ceil(w) - 1
+                assert (count == n) == (n <= w < n + 1 if closed else n < w <= n + 1)
+            seen["bounds"] += 1
+        elif "开区间" in st:
+            assert int(ans) == ns[-1] - 1
+            seen["zero"] += 1
+        elif "波峰之后" in st:
+            a, b = ns[-2:]
+            assert Fraction(ans) * (b - a) == 1
+            seen["frequency"] += 1
+        elif "附近" in st:
+            rising = "递增" in st
+            signs.add(rising)
+            assert 2 * ns[-1] * Fraction(ans) == (1 if rising else 3)
+            seen["first"] += 1
+        elif "波峰" in st:
+            assert int(ans) == ns[1] - ns[0]
+            seen["period"] += 1
+        elif "振幅" in st:
+            assert 2 * Fraction(ans) == sum(ns)
+            seen["amplitude"] += 1
+        elif "递增" in st or "递减" in st:
+            stop = Fraction(int(ans), ns[-1])
+            if r"-\pi/6" in st:
+                stop -= Fraction(1, 6)
+                seen["translated"] += 1
+            assert stop == (Fraction(1, 2) if "递增" in st else 1)
+            assert "严格" in item["steps"][-1]["action_zh"]
+            seen["extreme"] += 1
+        elif "最小正周期是" in st:
+            assert Fraction(ans) * ns[1] == 2
+            seen["scaled"] += 1
+        elif "对称轴" in st:
+            assert 2 * ns[0] * Fraction(ans) == 1
+            seen["axis"] += 1
+        elif "偶函数" in st:
+            assert int(ans) == ns[1] and ns[3] == ns[4]
+            assert r"|\omega|" in item["steps"][-1]["action_zh"]
+            seen["cos"] += 1
+        else:
+            assert "零点间距" in st and 2 * ns[2] == ns[-1]
+            assert int(ans) == (-ns[0] if r"f(3\pi" in st else ns[0])
+            seen["sin"] += 1
+    assert signs == {True, False}
+    assert seen == {
+        "bounds": 48,
+        "zero": 31,
+        "frequency": 30,
+        "first": 30,
+        "period": 17,
+        "amplitude": 32,
+        "translated": 30,
+        "extreme": 78,
+        "scaled": 1,
+        "axis": 1,
+        "cos": 31,
+        "sin": 17,
+    }
