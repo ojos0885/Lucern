@@ -82,22 +82,70 @@ def _sv_fail(
 
 
 CODON_TABLE: dict[str, str] = {
-    "UUU": "Phe", "UUC": "Phe", "UUA": "Leu", "UUG": "Leu",
-    "UCU": "Ser", "UCC": "Ser", "UCA": "Ser", "UCG": "Ser",
-    "UAU": "Tyr", "UAC": "Tyr", "UAA": "STOP", "UAG": "STOP",
-    "UGU": "Cys", "UGC": "Cys", "UGA": "STOP", "UGG": "Trp",
-    "CUU": "Leu", "CUC": "Leu", "CUA": "Leu", "CUG": "Leu",
-    "CCU": "Pro", "CCC": "Pro", "CCA": "Pro", "CCG": "Pro",
-    "CAU": "His", "CAC": "His", "CAA": "Gln", "CAG": "Gln",
-    "CGU": "Arg", "CGC": "Arg", "CGA": "Arg", "CGG": "Arg",
-    "AUU": "Ile", "AUC": "Ile", "AUA": "Ile", "AUG": "Met",
-    "ACU": "Thr", "ACC": "Thr", "ACA": "Thr", "ACG": "Thr",
-    "AAU": "Asn", "AAC": "Asn", "AAA": "Lys", "AAG": "Lys",
-    "AGU": "Ser", "AGC": "Ser", "AGA": "Arg", "AGG": "Arg",
-    "GUU": "Val", "GUC": "Val", "GUA": "Val", "GUG": "Val",
-    "GCU": "Ala", "GCC": "Ala", "GCA": "Ala", "GCG": "Ala",
-    "GAU": "Asp", "GAC": "Asp", "GAA": "Glu", "GAG": "Glu",
-    "GGU": "Gly", "GGC": "Gly", "GGA": "Gly", "GGG": "Gly",
+    "UUU": "Phe",
+    "UUC": "Phe",
+    "UUA": "Leu",
+    "UUG": "Leu",
+    "UCU": "Ser",
+    "UCC": "Ser",
+    "UCA": "Ser",
+    "UCG": "Ser",
+    "UAU": "Tyr",
+    "UAC": "Tyr",
+    "UAA": "STOP",
+    "UAG": "STOP",
+    "UGU": "Cys",
+    "UGC": "Cys",
+    "UGA": "STOP",
+    "UGG": "Trp",
+    "CUU": "Leu",
+    "CUC": "Leu",
+    "CUA": "Leu",
+    "CUG": "Leu",
+    "CCU": "Pro",
+    "CCC": "Pro",
+    "CCA": "Pro",
+    "CCG": "Pro",
+    "CAU": "His",
+    "CAC": "His",
+    "CAA": "Gln",
+    "CAG": "Gln",
+    "CGU": "Arg",
+    "CGC": "Arg",
+    "CGA": "Arg",
+    "CGG": "Arg",
+    "AUU": "Ile",
+    "AUC": "Ile",
+    "AUA": "Ile",
+    "AUG": "Met",
+    "ACU": "Thr",
+    "ACC": "Thr",
+    "ACA": "Thr",
+    "ACG": "Thr",
+    "AAU": "Asn",
+    "AAC": "Asn",
+    "AAA": "Lys",
+    "AAG": "Lys",
+    "AGU": "Ser",
+    "AGC": "Ser",
+    "AGA": "Arg",
+    "AGG": "Arg",
+    "GUU": "Val",
+    "GUC": "Val",
+    "GUA": "Val",
+    "GUG": "Val",
+    "GCU": "Ala",
+    "GCC": "Ala",
+    "GCA": "Ala",
+    "GCG": "Ala",
+    "GAU": "Asp",
+    "GAC": "Asp",
+    "GAA": "Glu",
+    "GAG": "Glu",
+    "GGU": "Gly",
+    "GGC": "Gly",
+    "GGA": "Gly",
+    "GGG": "Gly",
 }
 
 CANONICAL_25_BIO_CHECKERS: tuple[str, ...] = (
@@ -211,11 +259,18 @@ _CHECKER_TO_CODE: dict[str, str] = {
 
 _VALID_AA_3 = frozenset(v for v in CODON_TABLE.values() if v != "STOP")
 
+_DECIMAL_LITERAL = r"[+-]?(?:[0-9]{1,64}(?:\.[0-9]{0,64})?|\.[0-9]{1,64})"
+_TEN_EXPONENT = r"(?:[+-]?[0-9]{1,3}|\{\s*[+-]?[0-9]{1,3}\s*\})"
 _SCI_TIMES_RE = re.compile(
-    r"^([+-]?\d+(?:\.\d+)?)\s*(?:\\times|×|\*)\s*10\s*\^\s*\{?\s*([+-]?\d+)\s*\}?$"
+    rf"({_DECIMAL_LITERAL})\s*(?:\\times|×|\*)\s*10\s*\^\s*({_TEN_EXPONENT})"
 )
-_SCI_TEN_POW_RE = re.compile(r"^([+-]?)\s*10\s*\^\s*\{?\s*([+-]?\d+)\s*\}?$")
-_SCI_E_RE = re.compile(r"^([+-]?\d+(?:\.\d+)?)[eE]([+-]?\d+)$")
+_SCI_TEN_POW_RE = re.compile(rf"([+-]?)\s*10\s*\^\s*({_TEN_EXPONENT})")
+_SCI_E_RE = re.compile(rf"({_DECIMAL_LITERAL})[eE]([+-]?[0-9]{{1,3}})")
+_SIMPLE_NUMBER_RE = re.compile(rf"({_DECIMAL_LITERAL})(?:\s*/\s*({_DECIMAL_LITERAL}))?")
+_LATEX_RATIO_RE = re.compile(
+    rf"([+-]?)\s*\\(?:frac|dfrac|tfrac)\s*"
+    rf"\{{\s*({_DECIMAL_LITERAL})\s*\}}\s*\{{\s*({_DECIMAL_LITERAL})\s*\}}"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -277,71 +332,54 @@ def _normalize_bio_ions(raw: str) -> str:
 
 
 def _parse_fraction_with_unit(raw: str) -> tuple[Fraction | None, str]:
-    s = _strip_latex_wrappers(raw)
-    if not s:
+    """Parse one bounded, exact value. A percent sign scales the parsed value."""
+    if not isinstance(raw, str) or len(raw) > 1024:
         return None, ""
-    s = re.sub(r"\\(?:frac|dfrac|tfrac)\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2", s)
-    s = s.replace("\\cdot", "*").strip()
-
-    # Extract & strip common trailing biology unit suffixes BEFORE scientific-notation & numeric parsing
+    s = raw.strip()
+    for _ in range(2):
+        if len(s) >= 2 and s.startswith("$") and s.endswith("$"):
+            s = s[1:-1].strip()
+    if "$" in s:
+        return None, ""
+    s = _strip_latex_wrappers(s).replace("−", "-").replace(r"\cdot", "*")
     unit = ""
-    m_unit = _BIO_UNIT_SUFFIX_RE.search(s)
-    if m_unit:
-        s_unit = s[: m_unit.start()].strip()
-        if s_unit:
-            unit = m_unit.group(0).strip()
-            s = s_unit
+    suffix = _BIO_UNIT_SUFFIX_RE.search(s)
+    if suffix:
+        unit = suffix[0].strip()
+        s = s[: suffix.start()].strip()
 
-    # Scientific notation: 1.5 \times 10^7, 1.5e7, 10^6
-    m_sci = _SCI_TIMES_RE.fullmatch(s)
-    if m_sci:
-        exp = int(m_sci.group(2))
-        if abs(exp) > 30:
-            return None, ""
-        try:
-            coeff = Fraction(m_sci.group(1))
-            return coeff * (Fraction(10) ** exp), unit
-        except (ValueError, ZeroDivisionError):
-            return None, ""
+    s = s.replace(r"\%", "%").replace("％", "%")
+    percent = s.endswith("%")
+    if percent:
+        s = s[:-1].strip()
 
-    m_pow = _SCI_TEN_POW_RE.fullmatch(s)
-    if m_pow:
-        exp = int(m_pow.group(2))
-        if abs(exp) > 30:
+    sci = _SCI_E_RE.fullmatch(s) or _SCI_TIMES_RE.fullmatch(s)
+    power = _SCI_TEN_POW_RE.fullmatch(s)
+    if sci or power:
+        match = sci or power
+        assert match is not None
+        exponent = int(match[2].strip("{}"))
+        if abs(exponent) > 30:
             return None, ""
-        sign = -1 if m_pow.group(1) == "-" else 1
-        return Fraction(sign) * (Fraction(10) ** exp), unit
+        coefficient = match[1] if sci else match[1] + "1"
+        value = Fraction(coefficient) * Fraction(10) ** exponent
+    else:
+        ratio = _LATEX_RATIO_RE.fullmatch(s)
+        simple = _SIMPLE_NUMBER_RE.fullmatch(s)
+        if ratio:
+            sign = -1 if ratio[1] == "-" else 1
+            top, bottom = ratio[2], ratio[3]
+        elif simple:
+            sign = 1
+            top, bottom = simple[1], simple[2] or "1"
+        else:
+            return None, ""
+        denominator = Fraction(bottom)
+        if not denominator:
+            return None, ""
+        value = sign * Fraction(top) / denominator
 
-    m_e = _SCI_E_RE.fullmatch(s)
-    if m_e:
-        exp = int(m_e.group(2))
-        if abs(exp) > 30:
-            return None, ""
-        try:
-            coeff = Fraction(m_e.group(1))
-            return coeff * (Fraction(10) ** exp), unit
-        except (ValueError, ZeroDivisionError):
-            return None, ""
-
-    if s.endswith("%"):
-        try:
-            return Fraction(s[:-1].strip()) / 100, unit
-        except (ValueError, ZeroDivisionError):
-            return None, ""
-
-    m = re.fullmatch(r"([+-]?\d+(?:\.\d+)?)\s*(?:/\s*(\d+(?:\.\d+)?))?", s)
-    if not m:
-        return None, ""
-    try:
-        num = Fraction(m.group(1))
-        if m.group(2):
-            den = Fraction(m.group(2))
-            if den == 0:
-                return None, ""
-            return num / den, unit
-        return num, unit
-    except (ValueError, ZeroDivisionError):
-        return None, ""
+    return (value / 100 if percent else value), unit
 
 
 def _parse_fraction(raw: str) -> Fraction | None:
@@ -563,7 +601,9 @@ def solve_punnett_fractions(
     if not loci1 or len(loci1) != len(loci2):
         return {}
 
-    def _gamete_weights(alleles: tuple[str, str], viab: dict[str, Fraction] | None) -> dict[str, Fraction]:
+    def _gamete_weights(
+        alleles: tuple[str, str], viab: dict[str, Fraction] | None
+    ) -> dict[str, Fraction]:
         raw_w: dict[str, Fraction] = {}
         for al in alleles:
             w = Fraction(viab.get(al, 1)) if viab else Fraction(1)
@@ -594,10 +634,7 @@ def solve_punnett_fractions(
         dist = next_dist
 
     if lethal_genotypes:
-        surviving = {
-            g: p for g, p in dist.items()
-            if not _is_genotype_lethal(g, lethal_genotypes)
-        }
+        surviving = {g: p for g, p in dist.items() if not _is_genotype_lethal(g, lethal_genotypes)}
         total = sum(surviving.values(), Fraction(0))
         if total > 0:
             return {g: p / total for g, p in surviving.items()}
@@ -784,8 +821,12 @@ def solve_division_counts(
     chromosomes = int(two_n * c_mult)
     chromatids = int(two_n * cm_mult)
     nuclear_dna = int(two_n * d_mult)
-    homolog_pairs = two_n // 2 if division_type in ("mitosis", "meiosis_I") and stage != "telophase" else 0
-    tetrads = two_n // 2 if division_type == "meiosis_I" and stage in ("prophase", "metaphase") else 0
+    homolog_pairs = (
+        two_n // 2 if division_type in ("mitosis", "meiosis_I") and stage != "telophase" else 0
+    )
+    tetrads = (
+        two_n // 2 if division_type == "meiosis_I" and stage in ("prophase", "metaphase") else 0
+    )
 
     out: dict[str, Any] = {
         "chromosomes": chromosomes,
@@ -1078,7 +1119,7 @@ def solve_replication_and_isotope(
     count_scope: Literal["single_cell_4", "all_8"] = "single_cell_4",
 ) -> dict[str, Any]:
     """Solve semiconservative replication, free dNTPs, strand ratios, DNA topology, and isotope division bounds."""
-    total_dna = 2 ** n_rounds
+    total_dna = 2**n_rounds
     labeled_dna = 2
     labeled_mol_frac = Fraction(labeled_dna, total_dna)
     labeled_strand_frac = Fraction(2, 2 ** (n_rounds + 1))
@@ -1096,7 +1137,7 @@ def solve_replication_and_isotope(
     if single_ratio is not None and single_ratio > 0:
         out["comp_single_ratio"] = Fraction(1) / Fraction(single_ratio)
     if bp_len is not None and bp_len > 0:
-        out["diversity"] = 4 ** bp_len
+        out["diversity"] = 4**bp_len
         out["free_phosphates"] = 0 if circular else 2
         out["phosphodiester_bonds"] = 2 * bp_len if circular else 2 * bp_len - 2
         if gc_pct is not None:
@@ -1190,10 +1231,10 @@ def solve_trophic_energy(
     if direction == "up":
         # Energy reaching top consumer from producer: max uses 20%, min uses 10%
         eff = eff_high if mode == "max" else eff_low
-        return base * (eff ** chain_links)
+        return base * (eff**chain_links)
     # direction == "down": producer energy required to support consumer: max uses 10%, min uses 20%
     eff = eff_low if mode == "max" else eff_high
-    return base / (eff ** chain_links)
+    return base / (eff**chain_links)
 
 
 def solve_microbe_count(
@@ -1236,18 +1277,18 @@ def solve_pcr_and_primer(
     enzyme_site_5: str = "",
 ) -> dict[str, Any]:
     """Solve PCR exponential counts, exact_target vs long_genomic dNTP boundaries, and 5'->3' primer design."""
-    total_dna = n0 * (2 ** n_cycles)
+    total_dna = n0 * (2**n_cycles)
     if template_mode == "exact_target":
         target_len = total_dna
     else:
-        target_len = n0 * max(0, (2 ** n_cycles) - 2 * n_cycles)
+        target_len = n0 * max(0, (2**n_cycles) - 2 * n_cycles)
     cum_primers = n0 * ((2 ** (n_cycles + 1)) - 2)
-    round_n_primers = n0 * (2 ** n_cycles) if n_cycles >= 1 else 0
+    round_n_primers = n0 * (2**n_cycles) if n_cycles >= 1 else 0
 
     dntp_free: int | None = None
     if base_m > 0 and (template_mode == "exact_target" or target_region_only):
         eff_m = base_m - (primer_bases[0] + primer_bases[1]) if deduct_primer_bases else base_m
-        dntp_free = n0 * ((2 ** n_cycles) - 1) * max(0, eff_m)
+        dntp_free = n0 * ((2**n_cycles) - 1) * max(0, eff_m)
 
     _site_str = str(enzyme_site_5 or "").strip().replace("′", "'").replace("’", "'")
     out: dict[str, Any] = {
@@ -1319,7 +1360,9 @@ def solve_plasmid_digest_and_gel(
     elif reporter_type == "GFP":
         phenotype = "non_fluorescent" if not surviving_markers.get("GFP", True) else "fluorescent"
     else:
-        phenotype = ",".join(f"{k}:{'+' if v else '-'}" for k, v in sorted(surviving_markers.items()))
+        phenotype = ",".join(
+            f"{k}:{'+' if v else '-'}" for k, v in sorted(surviving_markers.items())
+        )
 
     # Compute digested fragment lengths (circular plasmid)
     uniq_cuts = sorted(set(c % plasmid_len for c in cuts))
@@ -1328,9 +1371,9 @@ def solve_plasmid_digest_and_gel(
     elif len(uniq_cuts) == 1:
         gel_bands = [plasmid_len]
     else:
-        frags = [
-            uniq_cuts[i + 1] - uniq_cuts[i] for i in range(len(uniq_cuts) - 1)
-        ] + [plasmid_len - uniq_cuts[-1] + uniq_cuts[0]]
+        frags = [uniq_cuts[i + 1] - uniq_cuts[i] for i in range(len(uniq_cuts) - 1)] + [
+            plasmid_len - uniq_cuts[-1] + uniq_cuts[0]
+        ]
         gel_bands = sorted(frags, reverse=True)
 
     def _in_open_arc(pos: int, start: int, end: int) -> bool:
@@ -1341,10 +1384,7 @@ def solve_plasmid_digest_and_gel(
     backbone_arc: tuple[int, int] | None = None
     backbone_len: int | None = None
     if len(uniq_cuts) >= 2:
-        arcs = [
-            (uniq_cuts[i], uniq_cuts[(i + 1) % len(uniq_cuts)])
-            for i in range(len(uniq_cuts))
-        ]
+        arcs = [(uniq_cuts[i], uniq_cuts[(i + 1) % len(uniq_cuts)]) for i in range(len(uniq_cuts))]
         backbone_arc = max(arcs, key=lambda ab: (ab[1] - ab[0]) % plasmid_len)
         if ori_range is not None:
             ori_s = ori_range[0] % plasmid_len
@@ -1359,7 +1399,13 @@ def solve_plasmid_digest_and_gel(
 
     forward_orientation_ok = True
     if promoter_pos is not None:
-        if len(uniq_cuts) < 2 or same_overhang or destroys_ori or destroys_gene or backbone_arc is None:
+        if (
+            len(uniq_cuts) < 2
+            or same_overhang
+            or destroys_ori
+            or destroys_gene
+            or backbone_arc is None
+        ):
             forward_orientation_ok = False
         else:
             p_mod = promoter_pos % plasmid_len
@@ -1407,14 +1453,17 @@ def solve_mark_recapture(
     m_cap: int,
     n_recap: int,
     m_marked: int,
-    bias_event: Literal["tag_loss", "trap_shy", "predation_marked", "trap_happy", "equal_mortality"] | None = None,
+    bias_event: Literal["tag_loss", "trap_shy", "predation_marked", "trap_happy", "equal_mortality"]
+    | None = None,
 ) -> dict[str, Any]:
     """Exact `Fraction` mark-recapture population estimator (zero `//` truncation) + bias truth table."""
     est = Fraction(m_cap * n_recap, m_marked)
     out: dict[str, Any] = {
         "estimate": est,
         "is_exact_int": est.denominator == 1,
-        "rounded": int((est.numerator + est.denominator // 2) // est.denominator) if est.denominator != 1 else est.numerator,
+        "rounded": int((est.numerator + est.denominator // 2) // est.denominator)
+        if est.denominator != 1
+        else est.numerator,
     }
     if bias_event is not None:
         out["bias"] = _MARK_RECAPTURE_BIAS.get(bias_event, "unbiased")
@@ -1425,9 +1474,12 @@ def solve_pedigree_cond_prob(
     parent_a_geno_dist: dict[str, Fraction],
     parent_b_geno_dist: dict[str, Fraction],
     mode: Literal["autosomal_rec", "autosomal_dom", "x_rec", "x_dom"],
-    target_event: Literal["carrier_given_normal", "affected", "affected_boy", "boy_affected", "affected_girl"],
+    target_event: Literal[
+        "carrier_given_normal", "affected", "affected_boy", "boy_affected", "affected_girl"
+    ],
 ) -> Fraction:
     """Exact `Fraction` pedigree conditional probability (`affected_boy` vs `boy_affected` vs `carrier_given_normal`)."""
+
     def _norm_dist(d: dict[str, Fraction]) -> dict[str, Fraction]:
         tot = sum(d.values(), Fraction(0))
         return {k: v / tot for k, v in d.items()} if tot > 0 else {}
@@ -1586,7 +1638,9 @@ def _parse_polypeptide(raw: str) -> list[str] | None:
     return None
 
 
-def _parse_labeled_or_unlabeled_ratio(raw: str) -> tuple[dict[str, Fraction] | None, list[Fraction] | None]:
+def _parse_labeled_or_unlabeled_ratio(
+    raw: str,
+) -> tuple[dict[str, Fraction] | None, list[Fraction] | None]:
     """Parse either `'2/3 Aa : 1/3 aa'` / `'2Aa:1aa'` (labeled dict) or `'9:3:3:1'` (numeric list)."""
     s = (raw or "").strip()
     if ":" not in s and "：" not in s:
@@ -1674,19 +1728,34 @@ def _check_strand_or_translation(
     if pep_e is not None and pep_a is not None:
         if pep_e == pep_a:
             return _sv_ok("多肽氨基酸序列一致。", exp_s, ans_s)
-        return _sv_fail("hb_transcription_codon_mix", details="多肽氨基酸序列不匹配。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "hb_transcription_codon_mix",
+            details="多肽氨基酸序列不匹配。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     if pep_e is not None and sa is not None:
         c53 = _canonical_5to3(sa)
         if c53 and translate_mrna(c53) == pep_e:
             return _sv_ok("mRNA 序列翻译产物与参考多肽一致。", exp_s, ans_s)
-        return _sv_fail("hb_transcription_codon_mix", details="mRNA 翻译产物与参考多肽不一致。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "hb_transcription_codon_mix",
+            details="mRNA 翻译产物与参考多肽不一致。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     if pep_a is not None and se is not None:
         c53 = _canonical_5to3(se)
         if c53 and translate_mrna(c53) == pep_a:
             return _sv_ok("多肽序列与参考 mRNA 翻译结果一致。", exp_s, ans_s)
-        return _sv_fail("hb_transcription_codon_mix", details="多肽序列与参考 mRNA 翻译结果不一致。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "hb_transcription_codon_mix",
+            details="多肽序列与参考 mRNA 翻译结果不一致。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     if se is not None and sa is not None:
         c53_e = _canonical_5to3(se)
@@ -1695,10 +1764,25 @@ def _check_strand_or_translation(
             if c53_e == c53_a:
                 return _sv_ok("核酸链碱基与 5'→3' 方向完全匹配。", exp_s, ans_s)
             if c53_e == c53_a[::-1]:
-                return _sv_fail("hb_strand_dir_unreversed", details="碱基序列与方向互为反向（未按反向平行原则标注 5'/3' 端）。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    "hb_strand_dir_unreversed",
+                    details="碱基序列与方向互为反向（未按反向平行原则标注 5'/3' 端）。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
             if ("T" in c53_a and "U" in c53_e) or ("U" in c53_a and "T" in c53_e):
-                return _sv_fail("hb_dna_base_pair_swap", details="DNA 使用 T 而 mRNA 使用 U，碱基 T/U 混用。", expected_answer=exp_s, zh=zh)
-            return _sv_fail(_CHECKER_TO_CODE.get(bare_checker, "hb_dna_base_pair_swap"), details="核酸链碱基配对错误。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    "hb_dna_base_pair_swap",
+                    details="DNA 使用 T 而 mRNA 使用 U，碱基 T/U 混用。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
+            return _sv_fail(
+                _CHECKER_TO_CODE.get(bare_checker, "hb_dna_base_pair_swap"),
+                details="核酸链碱基配对错误。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
 
     return None
 
@@ -1771,13 +1855,23 @@ def _check_pedigree_mode_answer(exp_raw: str, ans_raw: str, zh: bool) -> StemVer
             if em and am and ec and ac:
                 if em == am and ec == ac:
                     return _sv_ok("遗传方式与亲本基因型组合完全匹配。", exp_raw, ans_raw)
-                return _sv_fail("hb_sex_linked_pedigree", details=f"遗传方式或亲本组合有误（期望 {e_parts[0]}；{e_parts[1]}）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "hb_sex_linked_pedigree",
+                    details=f"遗传方式或亲本组合有误（期望 {e_parts[0]}；{e_parts[1]}）。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
     em = _norm_pedigree_mode_set(exp_raw)
     am = _norm_pedigree_mode_set(ans_raw)
     if em and am:
         if em == am:
             return _sv_ok("系谱图遗传方式判别正确。", exp_raw, ans_raw)
-        return _sv_fail("hb_sex_linked_pedigree", details=f"系谱图遗传方式判别错误（期望 {exp_raw}，实际 {ans_raw}）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_sex_linked_pedigree",
+            details=f"系谱图遗传方式判别错误（期望 {exp_raw}，实际 {ans_raw}）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     return None
 
 
@@ -1841,9 +1935,7 @@ def _check_action_potential_answer(exp_raw: str, ans_raw: str, zh: bool) -> Stem
         for m in ion_pat.finditer(cl):
             tok = m.group(1)
             canon_ion = (
-                "Na+"
-                if tok in ("Na+", "钠离子")
-                else ("K+" if tok in ("K+", "钾离子") else "Cl-")
+                "Na+" if tok in ("Na+", "钠离子") else ("K+" if tok in ("K+", "钾离子") else "Cl-")
             )
             ions_seen.add(canon_ion)
             tokens.append((m.start(), m.end(), "ion", canon_ion))
@@ -1901,14 +1993,28 @@ def _check_action_potential_answer(exp_raw: str, ans_raw: str, zh: bool) -> Stem
         elif "自由扩散" in cl:
             feats["mode"] = "自由扩散"
 
-        if re.search(r"(?:(?:不(?:需要|直接|用|需)?|无需)(?:消耗)?(?:ATP|能量)|不耗能|非耗能)", cl, re.I):
+        if re.search(
+            r"(?:(?:不(?:需要|直接|用|需)?|无需)(?:消耗)?(?:ATP|能量)|不耗能|非耗能)", cl, re.I
+        ):
             feats["energy"] = "no_atp"
         elif re.search(r"(?:(?:需要|直接)?消耗(?:ATP|能量)|耗能)", cl, re.I):
             feats["energy"] = "atp"
         if "energy" not in feats and feats.get("mode") in ("协助扩散", "自由扩散"):
             feats["energy"] = "no_atp"
 
-        if any(neg in cl for neg in ("不受", "不影响", "无关", "独立于", "无法内流", "不能内流", "无法外流", "不能外流")):
+        if any(
+            neg in cl
+            for neg in (
+                "不受",
+                "不影响",
+                "无关",
+                "独立于",
+                "无法内流",
+                "不能内流",
+                "无法外流",
+                "不能外流",
+            )
+        ):
             feats["neg"] = True
 
         conc_conds: list[tuple[str, str]] = []
@@ -1918,9 +2024,9 @@ def _check_action_potential_answer(exp_raw: str, ans_raw: str, zh: bool) -> Stem
                 rf"{esc}浓度(?:升高|增大|提高|变大|增加)", cl
             ):
                 conc_conds.append((ion, "high"))
-            elif re.search(rf"(?:低外|外低|降低[^，；]*外液|减小[^，；]*外液){esc}", cl) or re.search(
-                rf"{esc}浓度(?:降低|减小|下降|变小|减少)", cl
-            ):
+            elif re.search(
+                rf"(?:低外|外低|降低[^，；]*外液|减小[^，；]*外液){esc}", cl
+            ) or re.search(rf"{esc}浓度(?:降低|减小|下降|变小|减少)", cl):
                 conc_conds.append((ion, "low"))
         if conc_conds:
             feats["conc"] = tuple(conc_conds)
@@ -1950,7 +2056,17 @@ def _check_action_potential_answer(exp_raw: str, ans_raw: str, zh: bool) -> Stem
 
         return feats
 
-    substantive_keys = ("polarity", "ions", "dir", "ion_dirs", "mode", "energy", "peak", "neg", "conc")
+    substantive_keys = (
+        "polarity",
+        "ions",
+        "dir",
+        "ion_dirs",
+        "mode",
+        "energy",
+        "peak",
+        "neg",
+        "conc",
+    )
 
     def _split_clauses(s: str) -> list[dict[str, Any]]:
         t = _normalize_ap_english(_normalize_bio_ions(s)).replace(" ", "")
@@ -2033,7 +2149,9 @@ def _check_action_potential_answer(exp_raw: str, ans_raw: str, zh: bool) -> Stem
 
     def _has_transport_energy_mismatch() -> bool:
         for af in a_clauses:
-            if af.get("mode") == "主动运输" and all(ef.get("mode") != "主动运输" for ef in e_clauses):
+            if af.get("mode") == "主动运输" and all(
+                ef.get("mode") != "主动运输" for ef in e_clauses
+            ):
                 return True
             if af.get("energy") == "atp" and all(ef.get("energy") != "atp" for ef in e_clauses):
                 return True
@@ -2071,9 +2189,8 @@ def _check_action_potential_answer(exp_raw: str, ans_raw: str, zh: bool) -> Stem
                 zh=zh,
             )
         simple_keys = {"role", "ions", "dir", "ion_dirs", "mode", "energy"}
-        if (
-            all(set(f.keys()) <= simple_keys for f in e_clauses)
-            and all(set(f.keys()) <= simple_keys for f in a_clauses)
+        if all(set(f.keys()) <= simple_keys for f in e_clauses) and all(
+            set(f.keys()) <= simple_keys for f in a_clauses
         ):
             e_roles = {f["role"] for f in e_clauses if f.get("role")}
             a_roles = {f["role"] for f in a_clauses if f.get("role")}
@@ -2096,8 +2213,12 @@ def _check_action_potential_answer(exp_raw: str, ans_raw: str, zh: bool) -> Stem
             a_dirs = {d for f in a_clauses for d in f.get("dir", ())}
             e_pairs = {p for f in e_clauses for p in f.get("ion_dirs", ())}
             a_pairs = {p for f in a_clauses for p in f.get("ion_dirs", ())}
-            e_role_pairs = {(f.get("role", ""), p) for f in e_clauses for p in f.get("ion_dirs", ())}
-            a_role_pairs = {(f.get("role", ""), p) for f in a_clauses for p in f.get("ion_dirs", ())}
+            e_role_pairs = {
+                (f.get("role", ""), p) for f in e_clauses for p in f.get("ion_dirs", ())
+            }
+            a_role_pairs = {
+                (f.get("role", ""), p) for f in a_clauses for p in f.get("ion_dirs", ())
+            }
             roles_ok = (
                 (e_roles == a_roles and e_role_pairs == a_role_pairs)
                 if (e_roles and a_roles)
@@ -2175,22 +2296,45 @@ def _norm_galv_tokens(raw: str) -> tuple[int | None, list[str]]:
     return cnt, dirs
 
 
-def _check_galvanometer_answer(exp_raw: str, ans_raw: str, question: str, zh: bool) -> StemVerifyResult | None:
+def _check_galvanometer_answer(
+    exp_raw: str, ans_raw: str, question: str, zh: bool
+) -> StemVerifyResult | None:
     ec, ed = _norm_galv_tokens(exp_raw)
     ac, ad = _norm_galv_tokens(ans_raw)
     if ec is not None and ac is not None:
         if ec != ac:
-            code = "hb_synapse_one_way_err" if ("突触" in question or "突触" in exp_raw) and ac > ec else "hb_galvanometer_deflect_count"
-            return _sv_fail(code, details=f"电流表偏转次数错误（期望 {ec} 次，实际 {ac} 次）。", expected_answer=exp_raw, zh=zh)
+            code = (
+                "hb_synapse_one_way_err"
+                if ("突触" in question or "突触" in exp_raw) and ac > ec
+                else "hb_galvanometer_deflect_count"
+            )
+            return _sv_fail(
+                code,
+                details=f"电流表偏转次数错误（期望 {ec} 次，实际 {ac} 次）。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if ed and ad:
-            if ed == ad or ("opposite_2" in (ed + ad) and len(ed) + len(ad) >= 2 and "same_2" not in (ed + ad)):
+            if ed == ad or (
+                "opposite_2" in (ed + ad) and len(ed) + len(ad) >= 2 and "same_2" not in (ed + ad)
+            ):
                 return _sv_ok("电流表偏转次数与方向序列正确。", exp_raw, ans_raw)
-            return _sv_fail("hb_galvanometer_deflect_count", details="电流表偏转方向序列有误。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_galvanometer_deflect_count",
+                details="电流表偏转方向序列有误。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         return _sv_ok("电流表偏转次数正确。", exp_raw, ans_raw)
     if ed and ad:
         if ed == ad:
             return _sv_ok("电流表偏转方向正确。", exp_raw, ans_raw)
-        return _sv_fail("hb_galvanometer_deflect_count", details="电流表偏转方向错误。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_galvanometer_deflect_count",
+            details="电流表偏转方向错误。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     return None
 
 
@@ -2215,11 +2359,29 @@ def _extract_calvin_species(part: str) -> tuple[str | None, str]:
     return sp, _norm_shift_token(part)
 
 
-def _check_calvin_answer(exp_raw: str, ans_raw: str, bare_checker: str, zh: bool) -> StemVerifyResult | None:
+def _check_calvin_answer(
+    exp_raw: str, ans_raw: str, bare_checker: str, zh: bool
+) -> StemVerifyResult | None:
     if len(re.findall(r"[①②③④⑤]", exp_raw)) >= 2 or len(re.findall(r"[①②③④⑤]", ans_raw)) >= 2:
         return None
-    e_parts = [p.strip() for p in re.split(r"[；;，,、&]|以及|或者|和|与|及|且|(?<![A-Za-z])and(?![A-Za-z])", _strip_latex_wrappers(exp_raw), flags=re.IGNORECASE) if p.strip()]
-    a_parts = [p.strip() for p in re.split(r"[；;，,、&]|以及|或者|和|与|及|且|(?<![A-Za-z])and(?![A-Za-z])", _strip_latex_wrappers(ans_raw), flags=re.IGNORECASE) if p.strip()]
+    e_parts = [
+        p.strip()
+        for p in re.split(
+            r"[；;，,、&]|以及|或者|和|与|及|且|(?<![A-Za-z])and(?![A-Za-z])",
+            _strip_latex_wrappers(exp_raw),
+            flags=re.IGNORECASE,
+        )
+        if p.strip()
+    ]
+    a_parts = [
+        p.strip()
+        for p in re.split(
+            r"[；;，,、&]|以及|或者|和|与|及|且|(?<![A-Za-z])and(?![A-Za-z])",
+            _strip_latex_wrappers(ans_raw),
+            flags=re.IGNORECASE,
+        )
+        if p.strip()
+    ]
     valid = {"up", "down", "left", "right", "down_left", "up_right"}
     if len(e_parts) >= 2 or len(a_parts) >= 2:
         if len(e_parts) == len(a_parts):
@@ -2233,24 +2395,47 @@ def _check_calvin_answer(exp_raw: str, ans_raw: str, bare_checker: str, zh: bool
                 if e_has_sp and a_has_sp:
                     e_map = {sp: d for sp, d in e_items if sp is not None}
                     a_map = {sp: d for sp, d in a_items if sp is not None}
-                    matched = len(e_map) == len(e_items) and len(a_map) == len(a_items) and e_map == a_map
+                    matched = (
+                        len(e_map) == len(e_items) and len(a_map) == len(a_items) and e_map == a_map
+                    )
                 else:
                     matched = e_dirs == a_dirs
                 if matched:
                     return _sv_ok("光合暗反应或光曲线变化方向完全正确。", exp_raw, ans_raw)
-                code = "hb_light_comp_sat_shift" if any(x in ("left", "right", "down_left", "up_right") for x in e_dirs) else "hb_photo_c3_c5_shift_err"
-                return _sv_fail(code, details=f"变化方向不匹配（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+                code = (
+                    "hb_light_comp_sat_shift"
+                    if any(x in ("left", "right", "down_left", "up_right") for x in e_dirs)
+                    else "hb_photo_c3_c5_shift_err"
+                )
+                return _sv_fail(
+                    code,
+                    details=f"变化方向不匹配（期望 {exp_raw}）。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
         return None
     e_sp, ed = _extract_calvin_species(exp_raw)
     a_sp, ad = _extract_calvin_species(ans_raw)
     if ed in valid and ad in valid:
         if e_sp and a_sp and e_sp != a_sp:
-            code = "hb_light_comp_sat_shift" if ed in ("left", "right", "down_left", "up_right") else _CHECKER_TO_CODE.get(bare_checker, "hb_photo_c3_c5_shift_err")
-            return _sv_fail(code, details=f"指标对象不匹配（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+            code = (
+                "hb_light_comp_sat_shift"
+                if ed in ("left", "right", "down_left", "up_right")
+                else _CHECKER_TO_CODE.get(bare_checker, "hb_photo_c3_c5_shift_err")
+            )
+            return _sv_fail(
+                code, details=f"指标对象不匹配（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh
+            )
         if ed == ad:
             return _sv_ok("变化方向判断正确。", exp_raw, ans_raw)
-        code = "hb_light_comp_sat_shift" if ed in ("left", "right", "down_left", "up_right") else _CHECKER_TO_CODE.get(bare_checker, "hb_photo_c3_c5_shift_err")
-        return _sv_fail(code, details=f"变化方向有误（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+        code = (
+            "hb_light_comp_sat_shift"
+            if ed in ("left", "right", "down_left", "up_right")
+            else _CHECKER_TO_CODE.get(bare_checker, "hb_photo_c3_c5_shift_err")
+        )
+        return _sv_fail(
+            code, details=f"变化方向有误（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh
+        )
     return None
 
 
@@ -2261,16 +2446,36 @@ def _check_double_digest_answer(exp_raw: str, ans_raw: str, zh: bool) -> StemVer
     if et is not None and at is not None and et[0] == "tuple" and at[0] == "tuple":
         if et[1] == at[1]:
             return _sv_ok("凝胶电泳条带长度列表（降序）完全正确。", exp_raw, ans_raw)
-        return _sv_fail("hb_pcr_cycle_count_electro_err", details=f"电泳条带长度或顺序错误（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_pcr_cycle_count_electro_err",
+            details=f"电泳条带长度或顺序错误（期望 {exp_raw}）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # 2. Unordered enzyme pairs (e.g. "EcoRI 和 BamHI" == "BamHI、EcoRI")
-    known_enz = re.compile(r"^(?:EcoRI|BamHI|HindIII|SmaI|PstI|SalI|XbaI|KpnI|NotI|XhoI|BglII|NcoI|NdeI|SpeI)$", re.I)
-    ep = [p.strip() for p in re.split(r"\s*(?:和|与|、|,|，|\+|&)\s*", _strip_latex_wrappers(exp_raw)) if p.strip()]
-    ap = [p.strip() for p in re.split(r"\s*(?:和|与|、|,|，|\+|&)\s*", _strip_latex_wrappers(ans_raw)) if p.strip()]
+    known_enz = re.compile(
+        r"^(?:EcoRI|BamHI|HindIII|SmaI|PstI|SalI|XbaI|KpnI|NotI|XhoI|BglII|NcoI|NdeI|SpeI)$", re.I
+    )
+    ep = [
+        p.strip()
+        for p in re.split(r"\s*(?:和|与|、|,|，|\+|&)\s*", _strip_latex_wrappers(exp_raw))
+        if p.strip()
+    ]
+    ap = [
+        p.strip()
+        for p in re.split(r"\s*(?:和|与|、|,|，|\+|&)\s*", _strip_latex_wrappers(ans_raw))
+        if p.strip()
+    ]
     if ep and ap and all(known_enz.match(x) for x in ep) and all(known_enz.match(x) for x in ap):
         if Counter(x.lower() for x in ep) == Counter(x.lower() for x in ap):
             return _sv_ok("双酶切限制酶组合匹配。", exp_raw, ans_raw)
-        return _sv_fail("hb_restrict_enzyme_rev_cut", details=f"限制酶组合错误（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_restrict_enzyme_rev_cut",
+            details=f"限制酶组合错误（期望 {exp_raw}）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     return None
 
 
@@ -2284,8 +2489,18 @@ def _check_pcr_primer_answer(exp_raw: str, ans_raw: str, zh: bool) -> StemVerify
             if c53_e == c53_a:
                 return _sv_ok("PCR 引物 5'→3' 序列与酶切位点位置完全正确。", exp_raw, ans_raw)
             if c53_e == c53_a[::-1]:
-                return _sv_fail("hb_pcr_primer_dir_err", details="PCR 引物 5'/3' 方向颠倒或酶切位点误加在 3' 端。", expected_answer=exp_raw, zh=zh)
-            return _sv_fail("hb_pcr_primer_dir_err", details="PCR 引物序列或酶切位点加端有误（酶切位点必加在 5' 端）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "hb_pcr_primer_dir_err",
+                    details="PCR 引物 5'/3' 方向颠倒或酶切位点误加在 3' 端。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
+            return _sv_fail(
+                "hb_pcr_primer_dir_err",
+                details="PCR 引物序列或酶切位点加端有误（酶切位点必加在 5' 端）。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     return None
 
 
@@ -2308,7 +2523,12 @@ def _check_concept_rubric_answer(exp_raw: str, ans_raw: str, zh: bool) -> StemVe
         if (neg in e_clean and neg not in a_clean and pos in a_clean) or (
             neg in a_clean and neg not in e_clean and pos in e_clean
         ):
-            return _sv_fail("hb_concept_wording_causal_gap", details="否定极性与核心结论相反。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_concept_wording_causal_gap",
+                details="否定极性与核心结论相反。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     return None
 
 
@@ -2323,26 +2543,75 @@ def _classify_bio_fraction_error(
 ) -> StemVerifyResult:
     if bare_checker == "check_hardy_weinberg" and fe > 0 and fa > 0:
         if fe == Fraction(2 * fa) / (1 + fa):
-            return _sv_fail("hb_hw_carrier_denom", details="正常人群中携带者条件概率应以 (p² + 2pq) 为分母，不能直接用 2pq。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_hw_carrier_denom",
+                details="正常人群中携带者条件概率应以 (p² + 2pq) 为分母，不能直接用 2pq。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     if bare_checker == "check_pedigree_cond_prob":
-        return _sv_fail("hb_pedigree_cond_joint_swap", details="系谱条件概率或患病男孩/男孩患病样本空间有误。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_pedigree_cond_joint_swap",
+            details="系谱条件概率或患病男孩/男孩患病样本空间有误。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     if bare_checker == "check_lethal_renorm":
-        return _sv_fail("hb_lethal_not_renorm", details="纯合致死后未对存活后代重新归一化。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_lethal_not_renorm",
+            details="纯合致死后未对存活后代重新归一化。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     if bare_checker == "check_selfing_vs_random":
-        return _sv_fail("hb_selfing_vs_random", details="自交与自由交配子代基因型频率混淆。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_selfing_vs_random",
+            details="自交与自由交配子代基因型频率混淆。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     if bare_checker == "check_trophic_energy_bounds":
-        return _sv_fail("hb_energy_flow_10_20_pct", details="营养级能量传递效率（10%~20%）或同化量计算错误。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_energy_flow_10_20_pct",
+            details="营养级能量传递效率（10%~20%）或同化量计算错误。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     if bare_checker == "check_mark_recapture":
-        return _sv_fail("hb_mark_recapture_bias", details="标记重捕法 N = M·n/m 计算（注意不得地板除截断）或偏差方向有误。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "hb_mark_recapture_bias",
+            details="标记重捕法 N = M·n/m 计算（注意不得地板除截断）或偏差方向有误。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     if bare_checker == "check_free_dntp_and_isotope":
         if "单链" in question or "互补" in question:
-            return _sv_fail("hb_dna_double_helix_ratio_err", details="DNA 双螺旋与互补单链碱基比例计算错误。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_dna_double_helix_ratio_err",
+                details="DNA 双螺旋与互补单链碱基比例计算错误。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if "标记" in question or "子细胞" in question:
-            return _sv_fail("hb_division_isotope_track_err", details="同位素标记染色体分裂带标子细胞计数错误。", expected_answer=exp_raw, zh=zh)
-        return _sv_fail("hb_free_dntp_formula", details="游离 dNTP 消耗量 (2^n - 1)m 或第 n 轮 2^{n-1}m 计算错误。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_division_isotope_track_err",
+                details="同位素标记染色体分裂带标子细胞计数错误。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
+        return _sv_fail(
+            "hb_free_dntp_formula",
+            details="游离 dNTP 消耗量 (2^n - 1)m 或第 n 轮 2^{n-1}m 计算错误。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
-    code = _CHECKER_TO_CODE.get(raw_bare_checker) or _CHECKER_TO_CODE.get(bare_checker, "hb_concept_wording_causal_gap")
-    return _sv_fail(code, details=f"数值不一致（期望 {fe}，实际 {fa}）。", expected_answer=exp_raw, zh=zh)
+    code = _CHECKER_TO_CODE.get(raw_bare_checker) or _CHECKER_TO_CODE.get(
+        bare_checker, "hb_concept_wording_causal_gap"
+    )
+    return _sv_fail(
+        code, details=f"数值不一致（期望 {fe}，实际 {fa}）。", expected_answer=exp_raw, zh=zh
+    )
 
 
 def _run_specific_bio_checker(
@@ -2356,7 +2625,9 @@ def _run_specific_bio_checker(
     zh: bool,
 ) -> StemVerifyResult | None:
     """Checker-specific deterministic routing BEFORE generic ratio splitting."""
-    code = _CHECKER_TO_CODE.get(raw_bare_checker) or _CHECKER_TO_CODE.get(bare_checker, "hb_concept_wording_causal_gap")
+    code = _CHECKER_TO_CODE.get(raw_bare_checker) or _CHECKER_TO_CODE.get(
+        bare_checker, "hb_concept_wording_causal_gap"
+    )
 
     if bare_checker in ("check_base_pairing", "check_pcr_cycles_and_primer"):
         if bare_checker == "check_pcr_cycles_and_primer":
@@ -2398,20 +2669,48 @@ def _run_specific_bio_checker(
         if ek in _MICROGRAPH_STAGE_ALIASES and ak in _MICROGRAPH_STAGE_ALIASES:
             if _MICROGRAPH_STAGE_ALIASES[ek] == _MICROGRAPH_STAGE_ALIASES[ak]:
                 return _sv_ok("细胞分裂显微时期判定正确。", exp_raw, ans_raw)
-            return _sv_fail("hb_mitosis_meiosis_micrograph", details="分裂显微图像时期判断错误。", expected_answer=exp_raw, zh=zh)
-        if ek in ("母方减i", "母方减ii", "父方减i", "父方减ii") and ak in ("母方减i", "母方减ii", "父方减i", "父方减ii"):
+            return _sv_fail(
+                "hb_mitosis_meiosis_micrograph",
+                details="分裂显微图像时期判断错误。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
+        if ek in ("母方减i", "母方减ii", "父方减i", "父方减ii") and ak in (
+            "母方减i",
+            "母方减ii",
+            "父方减i",
+            "父方减ii",
+        ):
             if ek == ak:
                 return _sv_ok("减数分裂异常来源判定正确。", exp_raw, ans_raw)
-            return _sv_fail("hb_meiosis_non_disjunct", details="减数分裂异常亲本或分裂时期判断错误。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_meiosis_non_disjunct",
+                details="减数分裂异常亲本或分裂时期判断错误。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if bare_checker == "check_logistic_k_half":
-        trend_map = {"增长": "up", "上升": "up", "增加": "up", "下降": "down", "减少": "down", "稳定": "const", "最大值": "max"}
+        trend_map = {
+            "增长": "up",
+            "上升": "up",
+            "增加": "up",
+            "下降": "down",
+            "减少": "down",
+            "稳定": "const",
+            "最大值": "max",
+        }
         e_t = trend_map.get(_strip_latex_wrappers(exp_raw))
         a_t = trend_map.get(_strip_latex_wrappers(ans_raw))
         if e_t and a_t:
             if e_t == a_t:
                 return _sv_ok("种群数量变化趋势判定正确。", exp_raw, ans_raw)
-            return _sv_fail("hb_pop_lambda_vs_growth_rate", details="λ>1 时种群数量持续增长，λ=1 时达最大值。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_pop_lambda_vs_growth_rate",
+                details="λ>1 时种群数量持续增长，λ=1 时达最大值。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if bare_checker == "check_mark_recapture":
         bias_words = {
@@ -2427,7 +2726,12 @@ def _run_specific_bio_checker(
         if eb and ab:
             if eb == ab:
                 return _sv_ok("标记重捕法偏差方向判断正确。", exp_raw, ans_raw)
-            return _sv_fail("hb_mark_recapture_bias", details="标记重捕法偏差方向判断错误。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "hb_mark_recapture_bias",
+                details="标记重捕法偏差方向判断错误。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     # Intervals & numeric tuples (e.g. [2, 4] vs [4, 8])
     et = _parse_numeric_tuple_or_interval(exp_raw)
@@ -2435,8 +2739,17 @@ def _run_specific_bio_checker(
     if et is not None and at is not None:
         if et == at:
             return _sv_ok("区间或数值元组完全匹配。", exp_raw, ans_raw)
-        err_c = "hb_division_isotope_track_err" if bare_checker == "check_free_dntp_and_isotope" else code
-        return _sv_fail(err_c, details=f"区间或数值列表不匹配（期望 {exp_raw}，实际 {ans_raw}）。", expected_answer=exp_raw, zh=zh)
+        err_c = (
+            "hb_division_isotope_track_err"
+            if bare_checker == "check_free_dntp_and_isotope"
+            else code
+        )
+        return _sv_fail(
+            err_c,
+            details=f"区间或数值列表不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Unordered cross / wildcard genotype set
     ep_sc = _parse_genotype_set_or_cross(exp_raw)
@@ -2444,7 +2757,12 @@ def _run_specific_bio_checker(
     if ep_sc is not None and ap_sc is not None:
         if ep_sc == ap_sc:
             return _sv_ok("基因型集合或杂交亲本组合等价匹配。", exp_raw, ans_raw)
-        return _sv_fail(code, details=f"基因型集合或杂交亲本组合不匹配（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            code,
+            details=f"基因型集合或杂交亲本组合不匹配（期望 {exp_raw}）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Single/multi-locus/sex-linked genotype
     ge = _normalize_genotype(exp_raw)
@@ -2452,7 +2770,9 @@ def _run_specific_bio_checker(
     if ge is not None and ga is not None:
         if ge == ga:
             return _sv_ok("基因型等价匹配。", exp_raw, ans_raw)
-        return _sv_fail(code, details=f"基因型不匹配（期望 {ge}，实际 {ga}）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            code, details=f"基因型不匹配（期望 {ge}，实际 {ga}）。", expected_answer=exp_raw, zh=zh
+        )
 
     # Exact Fraction (including scientific notation) with unit/scale awareness
     num_cmp = _compare_numeric_with_unit(exp_norm, ans_norm)
@@ -2467,7 +2787,9 @@ def _run_specific_bio_checker(
                 expected_answer=exp_raw,
                 zh=zh,
             )
-        return _classify_bio_fraction_error(bare_checker, raw_bare_checker, fe_cmp, fa_cmp, question, exp_raw, zh)
+        return _classify_bio_fraction_error(
+            bare_checker, raw_bare_checker, fe_cmp, fa_cmp, question, exp_raw, zh
+        )
 
     if bare_checker == "check_concept_rubric":
         rubric_res = _check_concept_rubric_answer(exp_raw, ans_raw, zh)
@@ -2493,6 +2815,8 @@ def verify_biology_answer(
     """Verify high school biology answers across all 25 canonical + 22 alias checkers."""
     if language:
         zh = language.startswith("zh")
+    if not all(isinstance(v, str) and len(v) <= 4096 for v in (expected, answer)):
+        return None
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
     if not exp_raw or not ans_raw:
@@ -2500,12 +2824,16 @@ def verify_biology_answer(
 
     raw_bare = checker.split(".")[-1].strip() if "." in checker else checker.strip()
     bare_checker = _CHECKER_ALIASES.get(raw_bare, raw_bare)
-    fallback_code = _CHECKER_TO_CODE.get(raw_bare) or _CHECKER_TO_CODE.get(bare_checker, "hb_concept_wording_causal_gap")
+    fallback_code = _CHECKER_TO_CODE.get(raw_bare) or _CHECKER_TO_CODE.get(
+        bare_checker, "hb_concept_wording_causal_gap"
+    )
 
     if distractor_misconceptions:
         for d_key, d_code in distractor_misconceptions.items():
             if ans_raw == d_key or ans_raw.strip("$ ") == d_key.strip("$ "):
-                return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    d_code, details=f"命中干扰项误区 ({d_key})。", expected_answer=exp_raw, zh=zh
+                )
 
     # Choice priority: exact normalized match before ratio/':' splitting (protects compound choices with ':')
     if answer_type == "choice":
@@ -2536,14 +2864,21 @@ def verify_biology_answer(
     if ep_sc is not None and ap_sc is not None:
         if ep_sc == ap_sc:
             return _sv_ok("基因型集合或杂交亲本匹配。", exp_raw, ans_raw)
-        return _sv_fail(fallback_code, details="基因型集合或杂交亲本不匹配。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            fallback_code, details="基因型集合或杂交亲本不匹配。", expected_answer=exp_raw, zh=zh
+        )
 
     ge = _normalize_genotype(exp_raw)
     ga = _normalize_genotype(ans_raw)
     if ge is not None and ga is not None:
         if ge == ga:
             return _sv_ok("基因型匹配。", exp_raw, ans_raw)
-        return _sv_fail(fallback_code, details=f"基因型不匹配（期望 {ge}，实际 {ga}）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            fallback_code,
+            details=f"基因型不匹配（期望 {ge}，实际 {ga}）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # 4. Exact Fraction comparison (incl. scientific notation & unit/scale checks)
     num_cmp = _compare_numeric_with_unit(exp_norm, ans_norm)
@@ -2558,7 +2893,12 @@ def verify_biology_answer(
                 expected_answer=exp_raw,
                 zh=zh,
             )
-        return _sv_fail(fallback_code, details=f"数值不一致（期望 {fe_cmp}，实际 {fa_cmp}）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            fallback_code,
+            details=f"数值不一致（期望 {fe_cmp}，实际 {fa_cmp}）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # 5. Labeled unordered proportional ratio OR numeric ratio ('2/3 Aa : 1/3 aa' == '2Aa:1aa', '8:6' == '4:3')
     le, ne = _parse_labeled_or_unlabeled_ratio(exp_raw)
@@ -2566,12 +2906,26 @@ def verify_biology_answer(
     if le is not None and la is not None:
         if _labeled_ratios_proportional(le, la):
             return _sv_ok("带标签基因型/表型比例分布一致。", exp_raw, ans_raw)
-        ratio_fail_code = _CHECKER_TO_CODE.get(raw_bare) or _CHECKER_TO_CODE.get(bare_checker, "hb_lethal_not_renorm")
-        return _sv_fail(ratio_fail_code, details="带标签比例分布不匹配。", expected_answer=exp_raw, zh=zh)
+        ratio_fail_code = _CHECKER_TO_CODE.get(raw_bare) or _CHECKER_TO_CODE.get(
+            bare_checker, "hb_lethal_not_renorm"
+        )
+        return _sv_fail(
+            ratio_fail_code, details="带标签比例分布不匹配。", expected_answer=exp_raw, zh=zh
+        )
     if ne is not None and na is not None:
         if _ratios_proportional(ne, na):
             return _sv_ok("比例系数等价。", exp_raw, ans_raw)
         return _sv_fail(fallback_code, details="比例关系不匹配。", expected_answer=exp_raw, zh=zh)
+
+    # An invalid numeric answer must not be rescued by removing internal
+    # whitespace or dollar signs in the qualitative text fallback.
+    if _parse_fraction(exp_norm) is not None:
+        return _sv_fail(
+            fallback_code,
+            details="数值表达式格式不合法。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # 6. Exact normalized string match for qualitative / rubric answers
     ce = re.sub(r"[\s$]+", "", exp_raw)
@@ -2700,58 +3054,78 @@ def verify_biology_steps(
             continue
 
         # 2. Active transport misconceptions
-        if "主动运输" in st and ("不需要消耗能量" in st or "不耗能" in st or ("顺浓度梯度" in st and "不耗能" in st)):
-            errors.append({
-                "step_index": idx,
-                "error_type": "hb_transport_energy_carrier",
-                "detail": "主动运输通常逆浓度梯度且需要载体蛋白并消耗能量（ATP）。",
-            })
+        if "主动运输" in st and (
+            "不需要消耗能量" in st or "不耗能" in st or ("顺浓度梯度" in st and "不耗能" in st)
+        ):
+            errors.append(
+                {
+                    "step_index": idx,
+                    "error_type": "hb_transport_energy_carrier",
+                    "detail": "主动运输通常逆浓度梯度且需要载体蛋白并消耗能量（ATP）。",
+                }
+            )
             continue
         if ("K+" in st or "Na+" in st or "静息电位" in st) and "协助扩散" in st and "钠钾泵" in st:
-            errors.append({
-                "step_index": idx,
-                "error_type": "hb_transport_energy_carrier",
-                "detail": "钠钾泵维持离子浓度梯度属于主动运输（耗能），而静息时 K⁺ 外流与动作电位时 Na⁺ 内流属于协助扩散。",
-            })
+            errors.append(
+                {
+                    "step_index": idx,
+                    "error_type": "hb_transport_energy_carrier",
+                    "detail": "钠钾泵维持离子浓度梯度属于主动运输（耗能），而静息时 K⁺ 外流与动作电位时 Na⁺ 内流属于协助扩散。",
+                }
+            )
             continue
 
         # 3. Semiconservative DNA replication (accept 2^3 or 2^{3}, reject 2*3)
-        if ("半保留复制" in q or "DNA复制" in q or "半保留复制" in st) and re.search(r"2\s*\*\s*\d+", st):
-            if not re.search(r"2\s*\^\s*\{?\d+\}?", st) and ("个DNA" in st or "条" in st or "分子" in st):
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "hb_semiconserv_ratio",
-                    "detail": "DNA 半保留复制 n 代后总 DNA 分子数为 2^n（如 2^{3}=8），而非 2n。",
-                })
+        if ("半保留复制" in q or "DNA复制" in q or "半保留复制" in st) and re.search(
+            r"2\s*\*\s*\d+", st
+        ):
+            if not re.search(r"2\s*\^\s*\{?\d+\}?", st) and (
+                "个DNA" in st or "条" in st or "分子" in st
+            ):
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "hb_semiconserv_ratio",
+                        "detail": "DNA 半保留复制 n 代后总 DNA 分子数为 2^n（如 2^{3}=8），而非 2n。",
+                    }
+                )
                 continue
 
         # 4. Multi-chain peptide bond formula (n - m, not n - 1)
         if ("肽链" in q or "肽键" in st) and ("条肽链" in q or "2条" in q or "m条" in q):
             if re.search(r"肽键数\s*=\s*\d+\s*-\s*1\b", st) and "1条" not in q:
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "hb_peptide_bond_water_err",
-                    "detail": "多条肽链脱水缩合时，肽键数 = 氨基酸数 - 肽链条数（n - m），不能一律减 1。",
-                })
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "hb_peptide_bond_water_err",
+                        "detail": "多条肽链脱水缩合时，肽键数 = 氨基酸数 - 肽链条数（n - m），不能一律减 1。",
+                    }
+                )
                 continue
 
         # 5. Mark-recapture bias inversion ("m偏小" -> "N偏小")
-        if ("标记重捕" in q or "标志重捕" in q or "标记脱落" in st or re.search(r"m\s*偏小", st)):
+        if "标记重捕" in q or "标志重捕" in q or "标记脱落" in st or re.search(r"m\s*偏小", st):
             if re.search(r"m\s*偏小.*?(?:N|估算值?).*?偏小", st):
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "hb_mark_recapture_bias",
-                    "detail": "由 N = M·n/m，分母 m 偏小时估算值 N 应偏大，而非偏小。",
-                })
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "hb_mark_recapture_bias",
+                        "detail": "由 N = M·n/m，分母 m 偏小时估算值 N 应偏大，而非偏小。",
+                    }
+                )
                 continue
 
         # 6. Net vs gross photosynthesis inversion ("总光合 = 净光合 - 呼吸")
-        if re.search(r"总光合(?:速率|量|作用)?\s*=\s*净光合(?:速率|量|作用)?\s*[-−－]\s*(?:细胞)?呼吸", st):
-            errors.append({
-                "step_index": idx,
-                "error_type": "hb_net_vs_gross_photo",
-                "detail": "总光合速率 = 净光合速率 + 呼吸速率，不能减去呼吸速率。",
-            })
+        if re.search(
+            r"总光合(?:速率|量|作用)?\s*=\s*净光合(?:速率|量|作用)?\s*[-−－]\s*(?:细胞)?呼吸", st
+        ):
+            errors.append(
+                {
+                    "step_index": idx,
+                    "error_type": "hb_net_vs_gross_photo",
+                    "detail": "总光合速率 = 净光合速率 + 呼吸速率，不能减去呼吸速率。",
+                }
+            )
             continue
 
     if not errors:
