@@ -402,131 +402,224 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
 
 
 def _build_math_func_linear_quad_inv(params: dict[str, Any]) -> str:
-    fn_type = _safe_str(params.get("fn_type"), "quad")
-    if fn_type not in ("coord", "linear", "quad", "inv"):
-        fn_type = "quad"
-    k_val = _safe_float(params.get("k", 2.0), 2.0, lo=-4.0, hi=4.0)
-    b_val = _safe_float(params.get("b", 1.0), 1.0, lo=-6.0, hi=6.0)
-    seg_fn = _seg_group(
+    mode = _safe_str(params.get("fn_type"), "quad")
+    if mode not in ("coord", "linear", "quad", "inv"):
+        mode = "quad"
+    k = round(100 * _safe_float(params.get("k"), 2, lo=-4, hi=4)) / 100
+    b = round(100 * _safe_float(params.get("b"), 1, lo=-6, hi=6)) / 100
+    modes = _seg_group(
         "fn-tab",
-        "切换坐标系与函数图像",
-        [("coord", "坐标平移"), ("linear", "一次函数"), ("quad", "二次函数"), ("inv", "反比例|k|")],
-        fn_type,
+        "选择点或函数",
+        [("coord", "坐标"), ("linear", "一次"), ("quad", "二次"), ("inv", "反比例")],
+        mode,
     )
-    body = f"""<section class="ctrl-bar">
-  {seg_fn}
-  <label for="fn-k">参数 <i class="lk-var">k</i>/<i class="lk-var">a</i>: <strong id="fn-kv">{k_val:.1f}</strong>
-    <input id="fn-k" class="lk-slider" type="range" min="-40" max="40" value="{int(round(k_val * 10))}" aria-label="调节主系数">
+    style = """<style>
+#fn-panel{column-gap:12px}
+#fn-panel .lk-seg{display:flex;flex-wrap:wrap;max-width:100%;gap:3px}
+#fn-panel .lk-seg button{flex:1 1 auto}
+#fn-panel label{display:grid;grid-template-columns:auto auto;justify-content:space-between;
+  align-items:center;min-width:0;flex:1 1 128px;gap:3px;font-variant-numeric:tabular-nums}
+#fn-panel [hidden]{display:none}
+#fn-panel .lk-slider{grid-column:1/-1;width:100%;margin:4px 0;min-width:0}
+#fn-panel strong{color:var(--accent)}
+#fn-kpi{gap:7px;align-items:baseline}
+#fn-kpi .lk-kpi{max-width:100%;white-space:normal;line-height:1.45}
+#fn-svg-note{font-size:14px;line-height:1.55;margin-top:6px;color:var(--text)}
+#fn-scale{font-size:13px;text-align:center;color:var(--text-2);padding-top:4px}
+#fn-tab button{white-space:nowrap}
+@media(max-width:580px){
+  #fn-panel .lk-seg{flex:1 1 100%}
+  #fn-panel .lk-seg button{min-height:36px}
+  .frame:not(.lk-expanded) .ve-svg text{font-size:22px}
+}
+@media(max-width:365px){
+  #fn-panel .lk-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px}
+}
+</style>"""
+    ticks = "".join(
+        f'<text class="ts lk-halo" x="{268 + 20 * t}" y="455" text-anchor="middle">{t}</text>'
+        f'<text class="ts lk-halo" x="35" y="{237 - 20 * t}" text-anchor="end">{t}</text>'
+        for t in (-8, -4, 0, 4, 8)
+    )
+    body = f"""<section class="ctrl-bar" id="fn-panel">
+  {modes}
+  <label for="fn-k">参数 <strong id="fn-kv">{k:.2f}</strong>
+    <input id="fn-k" type="range" class="lk-slider" min="-4" max="4" step="0.01" value="{k:.2f}" aria-label="调整横坐标或系数">
   </label>
-  <button type="button" id="fn-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+  <label for="fn-b" id="fn-b-row">纵坐标 <strong id="fn-bv">{b:.2f}</strong>
+    <input id="fn-b" type="range" class="lk-slider" min="-6" max="6" step="0.01" value="{b:.2f}" aria-label="调整纵坐标或常数项">
+  </label>
+  <label for="fn-u" id="fn-u-row" hidden>取点 x <strong id="fn-uv">2</strong>
+    <input id="fn-u" type="range" class="lk-slider" min="1" max="6" step="0.25" value="2" aria-label="调整反比例曲线上的点的横坐标">
+  </label>
+  <button type="button" id="fn-reset" data-go="reset" aria-label="重置">重置</button>
 </section>
-<div class="lk-kpi-bar"><span class="lk-kpi" id="fn-out">参数 {k_val:.1f}</span></div>
+<div id="fn-kpi" class="lk-kpi-bar">
+  <span class="lk-kpi" id="fn-out">坐标和函数</span>
+  <span class="lk-kpi" id="fn-pt-lbl">P(x, y)</span>
+</div>
+<div id="fn-svg-note" aria-live="polite"></div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="一次二次反比例数形结合坐标系">
-      <title>平面直角坐标系与三大函数图像引擎</title>
-      <desc>展示坐标系象限符号、一次函数斜率截距、二次函数闭区间弧段与反比例矩形面积</desc>
+    <svg class="ve-svg" viewBox="0 0 536 462" role="img" aria-label="等单位长度的平面直角坐标系">
+      <title>坐标与函数图像</title>
+      <desc>横纵轴单位长度相等。观察点的投影、纵截距、抛物线顶点或曲线上的面积关系。</desc>
       {_defs_4layer("mflqi")}
-      <defs><clipPath id="mflqi-plot-clip"><rect x="52" y="28" width="536" height="338" rx="6"/></clipPath></defs>
-      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="640" height="400" rx="10" fill="url(#mflqi-dots)"/>
-      <line x1="60" y1="200" x2="580" y2="200" stroke="var(--border-bright)" stroke-width="1.6" marker-end="url(#mflqi-ah-txt)"/>
-      <line x1="320" y1="368" x2="320" y2="32" stroke="var(--border-bright)" stroke-width="1.6" marker-end="url(#mflqi-ah-txt)"/>
+      <defs>
+        <clipPath id="mflqi-plot-clip"><rect x="48" y="25" width="440" height="412"/></clipPath>
+        <pattern id="fn-grid" x="48" y="31" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M0 20V0H20" fill="none" stroke="var(--border-bright)" stroke-width="1.15"/>
+        </pattern>
+      </defs>
+      <rect width="536" height="462" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <rect x="48" y="31" width="440" height="400" fill="url(#fn-grid)" opacity=".7"/>
       <g data-s="1">
+        <path d="M38 231H498" fill="none" stroke="var(--text-2)" stroke-width="1.8" marker-end="url(#mflqi-ah-txt)"/>
+        <path d="M268 441V21" fill="none" stroke="var(--text-2)" stroke-width="1.8" marker-end="url(#mflqi-ah-txt)"/>
+        {ticks}
+        <text class="th lk-var" x="514" y="237" text-anchor="middle">x</text>
+        <text class="th lk-var" x="291" y="24" text-anchor="middle">y</text>
         <g clip-path="url(#mflqi-plot-clip)">
-          <path id="fn-curve1" fill="none" stroke="var(--accent)" stroke-width="2.4" d="M180 310 Q320 70 460 310"/>
-          <path id="fn-curve2" fill="none" stroke="var(--accent)" stroke-width="2.4" d="" style="display:none"/>
-          <rect id="fn-rect" x="320" y="110" width="84" height="90" fill="url(#mflqi-g-acc)" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="2"/>
+          <rect id="fn-band" x="248" y="25" width="40" height="412" fill="var(--info)" fill-opacity=".12"/>
+          <rect id="fn-rect" x="268" y="171" width="40" height="60" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+          <path id="fn-curve1" stroke="var(--accent)" stroke-width="3.4" fill="none"/>
+          <path id="fn-curve2" stroke="var(--accent)" stroke-width="3.4" fill="none"/>
         </g>
-        <text class="t lk-var lk-halo" x="590" y="205">x</text>
-        <text class="t lk-var lk-halo" x="320" y="22" text-anchor="middle">y</text>
       </g>
       <g data-s="2">
-        <circle id="fn-halo" cx="404" cy="110" r="16" fill="url(#mflqi-halo)"/>
-        <circle id="fn-pt" cx="404" cy="110" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
-        <text class="ve-el lk-halo" id="fn-pt-lbl" x="576" y="22" text-anchor="end">P(x,y)</text>
-      </g>
-      <g data-s="3">
-        <text class="th lk-halo" id="fn-svg-note" x="320" y="384" text-anchor="middle">先定象限与顶点，再核区间极值</text>
+        <path id="fn-rise" fill="none" stroke="var(--info)" stroke-width="2.3" stroke-dasharray="5 4"/>
+        <circle id="fn-end-l" r="5" fill="var(--info)" stroke="var(--surface)" stroke-width="2"/>
+        <circle id="fn-end-r" r="5" fill="var(--info)" stroke="var(--surface)" stroke-width="2"/>
+        <circle id="fn-halo" r="16" fill="url(#mflqi-halo)"/>
+        <circle id="fn-pt" r="6" stroke-width="2.5" stroke="var(--surface)" fill="var(--accent)"/>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>改变首项系数，观察直线的斜率、抛物线的开口或反比例函数所在的象限。系数为零时要重新判断函数类型。</figcaption>
+  <div id="fn-scale">每格 1 个单位，横纵轴等比例。</div>
+  <figcaption><span class="fig-n"></span>拖动滑块，比较点到两轴的距离，或让系数经过零，看看函数类型怎样改变。</figcaption>
   <ol class="ve-cap">
-    <li>点坐标到 <i class="lk-var">x</i> 轴距离为 |<i class="lk-var">y</i>|，到 <i class="lk-var">y</i> 轴距离为 |<i class="lk-var">x</i>|。</li>
-    <li>二次函数在闭区间 [<i class="lk-var">m</i>, <i class="lk-var">n</i>] 上求最值时比较两端点的函数值。若顶点的横坐标在区间内，还要比较顶点的函数值。</li>
-    <li>反比例曲线上任一点向两轴作垂线所得矩形面积恒为 |<i class="lk-var">k</i>|。</li>
+    <li>点到 x 轴的距离为 |y|，到 y 轴的距离为 |x|。点在轴上时，对应的距离为零。</li>
+    <li>对 y = kx + b，横坐标增加 1 时纵坐标增加 k。k = 0 时是常函数。</li>
+    <li>对 y = ax² + c，在标出的区间 [−1, 1] 上比较两个端点和 x = 0 处的函数值。a = 0 时没有抛物线顶点。</li>
+    <li>对 y = k/x，x 不能为零。k 非零时，点与两轴围出的矩形面积为 |k|。k = 0 时，图像是去掉原点的 x 轴。</li>
   </ol>
 </figure>"""
-    js = (
-        "(function(){var t=document.getElementById('fn-tab'),k=document.getElementById('fn-k'),"
-        "kv=document.getElementById('fn-kv'),out=document.getElementById('fn-out'),"
-        "c1=document.getElementById('fn-curve1'),c2=document.getElementById('fn-curve2'),"
-        "rc=document.getElementById('fn-rect'),pt=document.getElementById('fn-pt'),hl=document.getElementById('fn-halo'),"
-        "pl=document.getElementById('fn-pt-lbl'),sn=document.getElementById('fn-svg-note'),"
-        "btn=document.getElementById('fn-reset'),bVal=" + str(b_val) + ",md='" + fn_type + "';"
-        "function px(x){return 320+x*25;}function py(y){return 200-y*25;}"
-        "function clipSeg(x0,y0,x1,y1){var xmin=54,xmax=586,ymin=30,ymax=364;"
-        "function code(x,y){var c=0;if(x<xmin)c|=1;else if(x>xmax)c|=2;if(y<ymin)c|=4;else if(y>ymax)c|=8;return c;}"
-        "var c0=code(x0,y0),c1=code(x1,y1);while(true){if(!(c0|c1))return [x0,y0,x1,y1];if(c0&c1)return null;"
-        "var co=c0?c0:c1,nx=0,ny=0;if(co&8){nx=x0+(x1-x0)*(ymax-y0)/(y1-y0);ny=ymax;}else if(co&4){nx=x0+(x1-x0)*(ymin-y0)/(y1-y0);ny=ymin;}else if(co&2){ny=y0+(y1-y0)*(xmax-x0)/(x1-x0);nx=xmax;}else{ny=y0+(y1-y0)*(xmin-x0)/(x1-x0);nx=xmin;}"
-        "if(co===c0){x0=nx;y0=ny;c0=code(x0,y0);}else{x1=nx;y1=ny;c1=code(x1,y1);}}}"
-        "function upd(){var v=k?(+k.value)/10:2.0;if(kv)kv.textContent=v.toFixed(1);"
-        "pt.setAttribute('fill','var(--accent)');pt.setAttribute('stroke','var(--surface)');hl.style.display='inline';if(c2)c2.style.display='none';if(rc)rc.style.display='none';"
-        "if(md==='coord'){var cx=px(v),cy=py(2.0);if(c1)c1.setAttribute('d','M320 '+cy.toFixed(1)+' L'+cx.toFixed(1)+' '+cy.toFixed(1));"
-        "if(rc){rc.style.display='inline';rc.setAttribute('x',String(Math.min(320,cx)));rc.setAttribute('y',String(Math.min(200,cy)));"
-        "rc.setAttribute('width',String(Math.abs(cx-320)));rc.setAttribute('height',String(Math.abs(200-cy)));}"
-        "if(pt){pt.setAttribute('cx',cx.toFixed(1));pt.setAttribute('cy',cy.toFixed(1));}"
-        "if(hl){hl.setAttribute('cx',cx.toFixed(1));hl.setAttribute('cy',cy.toFixed(1));}"
-        "if(pl){pl.setAttribute('x','576');pl.setAttribute('y','22');pl.textContent='P('+v.toFixed(1)+',2.0)';}"
-        "if(sn)sn.textContent='点坐标距离: |x|='+Math.abs(v).toFixed(1)+' |y|=2.0';"
-        "if(out)out.textContent='坐标定位: P('+v.toFixed(1)+', 2.0) | 到y轴='+Math.abs(v).toFixed(1);}"
-        "else if(md==='linear'){var seg=clipSeg(px(-11),py(-11*v+bVal),px(11),py(11*v+bVal));"
-        "if(c1)c1.setAttribute('d',seg?'M'+seg[0].toFixed(1)+' '+seg[1].toFixed(1)+' L'+seg[2].toFixed(1)+' '+seg[3].toFixed(1):'');"
-        "var iy=py(bVal);if(pt){pt.setAttribute('cx','320');pt.setAttribute('cy',iy.toFixed(1));}"
-        "if(hl){hl.setAttribute('cx','320');hl.setAttribute('cy',iy.toFixed(1));}"
-        "if(pl){pl.setAttribute('x','576');pl.setAttribute('y','22');pl.textContent='(0,'+bVal.toFixed(1)+')';}"
-        "if(sn)sn.textContent=v===0?'常函数 y='+bVal:'y='+v.toFixed(1)+'x'+(bVal>=0?' + ':' − ')+Math.abs(bVal);"
-        "if(out)out.textContent=v===0?'k=0，此时为常函数':'一次函数: 斜率 k='+v.toFixed(1)+' | 纵截距 b='+bVal.toFixed(1);}"
-        "else if(md==='quad'){var a=v,pts=[];"
-        "for(var i=0;i<=800;i++){var x=(i-400)/40,y=a*x*x-1.5,qy=py(y);if(qy>=32&&qy<=362)pts.push((pts.length===0?'M':'L')+px(x).toFixed(1)+' '+qy.toFixed(1));}"
-        "if(c1)c1.setAttribute('d',pts.join(' '));var vy=py(-1.5);if(pt){pt.setAttribute('cx','320');pt.setAttribute('cy',vy.toFixed(1));}"
-        "if(hl){hl.setAttribute('cx','320');hl.setAttribute('cy',vy.toFixed(1));}"
-        "if(pl){pl.setAttribute('x','576');pl.setAttribute('y','22');pl.textContent=a===0?'(0,-1.5)':'顶点(0,-1.5)';}"
-        "if(sn)sn.textContent=a===0?'a=0，图像是水平直线':(a>0?'开口向上':'开口向下')+' y='+a.toFixed(1)+'x²−1.5';"
-        "if(out)out.textContent=a===0?'常函数 y=−1.5，无抛物线顶点':'二次函数: 顶点 (0, -1.5) | 判别式 Δ='+(6*a).toFixed(2);}"
-        "else if(v===0){c1.setAttribute('d','M60 200 L580 200');pt.setAttribute('cx',320);pt.setAttribute('cy',200);"
-        "pt.setAttribute('fill','var(--surface)');pt.setAttribute('stroke','var(--accent)');hl.style.display='none';"
-        "pl.textContent='原点除外';sn.textContent='y=0，x≠0';out.textContent='k=0，y=0/x 不属于反比例函数';}"
-        "else{var kv2=v,pL=[],pR=[];"
-        "for(var i=0;i<=300;i++){var x2=Math.abs(kv2)/6.4+(10-Math.abs(kv2)/6.4)*Math.pow(i/300,2),x1=-x2;"
-        "var yL=py(kv2/x1),yR=py(kv2/x2);"
-        "if(yL>=32&&yL<=362)pL.push((pL.length===0?'M':'L')+px(x1).toFixed(1)+' '+yL.toFixed(1));"
-        "if(yR>=32&&yR<=362)pR.push((pR.length===0?'M':'L')+px(x2).toFixed(1)+' '+yR.toFixed(1));}"
-        "if(c1)c1.setAttribute('d',pL.join(' '));if(c2){c2.style.display='inline';c2.setAttribute('d',pR.join(' '));}"
-        "var pxp=2.0,pyp=kv2/pxp,cx2=px(pxp),cy2=py(pyp);"
-        "if(rc){rc.style.display='inline';rc.setAttribute('x',String(Math.min(320,cx2)));rc.setAttribute('y',String(Math.min(200,cy2)));"
-        "rc.setAttribute('width',String(Math.abs(cx2-320)));rc.setAttribute('height',String(Math.abs(200-cy2)));}"
-        "if(pt){pt.setAttribute('cx',cx2.toFixed(1));pt.setAttribute('cy',cy2.toFixed(1));}"
-        "if(hl){hl.setAttribute('cx',cx2.toFixed(1));hl.setAttribute('cy',cy2.toFixed(1));}"
-        "if(pl){pl.setAttribute('x','576');pl.setAttribute('y','22');pl.textContent='|k|='+Math.abs(kv2).toFixed(1);}"
-        "if(sn)sn.textContent='反比例面积 S=|k|='+Math.abs(kv2).toFixed(1);"
-        "if(out)out.textContent='反比例函数: k='+kv2.toFixed(1)+' | 矩形面积 |k|='+Math.abs(kv2).toFixed(1);}}"
-        "if(t){var btns=t.querySelectorAll('button');for(var i=0;i<btns.length;i++){(function(bt){bt.addEventListener('click',function(){md=bt.getAttribute('data-val')||bt.value;for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j]===bt?'true':'false');}upd();});})(btns[i]);}}"
-        "if(k){k.addEventListener('input',upd);k.addEventListener('change',upd);}"
-        "if(btn)btn.addEventListener('click',function(){md='"
-        + fn_type
-        + "';if(k)k.value='"
-        + str(int(round(k_val * 10)))
-        + "';"
-        "if(t){var btns=t.querySelectorAll('button');for(var j=0;j<btns.length;j++)btns[j].setAttribute('aria-pressed',btns[j].getAttribute('data-val')===md?'true':'false');}upd();});upd();})();"
-    )
+    js = """
+function get(k){return document.getElementById('fn-'+k);}
+function put(k,text){get(k).textContent=text;}
+function attr(k,obj){Object.keys(obj).forEach(function(a){get(k).setAttribute(a,String(obj[a]));});}
+function show(k,on){get(k).style.display=on?'':'none';}
+function px(x){return 268+x*20;}function py(y){return 231-y*20;}
+function xy(x,y){return px(x)+' '+py(y);}
+function mark(k,x,y){attr(k,{cx:px(x),cy:py(y)});}
+function fmt(v){return String(+v.toFixed(4)).replace('-','−');}
+function coef(v){return v===1?'':v===-1?'−':fmt(v);}
+function plus(v){return v===0?'':(v>0?' + ':' − ')+fmt(Math.abs(v));}
+var controls=[get('k'),get('b'),get('u')];
+var choices=Array.from(get('tab').querySelectorAll('button'));
+var start=choices.find(function(btn){return btn.getAttribute('aria-pressed')==='true';});
+var selected=start;
+function branch(k,sign){
+  var d=[],near=Math.abs(k)/10.3;
+  for(var j=0;j<=256;j++){
+    var x=sign*near*Math.pow(11/near,j/256);
+    d.push((j?'L':'M')+xy(x,k/x));
+  }
+  return d.join(' ');
+}
+function label(id,name){
+  var el=get(id);
+  el.parentElement.firstChild.textContent=name+' ';
+  el.setAttribute('aria-label',name);
+}
+function draw(){
+  var mode=selected.value,k=+get('k').value,b=+get('b').value,u=+get('u').value;
+  var point=mode==='coord',line=mode==='linear',quad=mode==='quad',inv=mode==='inv';
+  var hole=inv && k===0;
+  put('kv',k.toFixed(2));put('bv',b.toFixed(2));put('uv',fmt(u));
+  label('k',point?(en?en.horizontal:'横坐标 x'):line?(en?en.slope:'斜率 k'):
+    quad?(en?en.leading:'系数 a'):(en?en.coefficient:'系数 k'));
+  label('b',point?(en?en.vertical:'纵坐标 y'):line?(en?en.intercept:'截距 b'):(en?en.constant:'常数项')+' c');
+  label('u',en?en.point:'取点 x');
+  get('b-row').hidden=inv;get('u-row').hidden=!inv;
+  get('u').disabled=hole;
+  show('band',quad);show('end-l',quad);show('end-r',quad||line);
+  show('rise',line);show('rect',point||inv&&!hole);show('halo',!hole);
+  var x=0,y=b,d='',other='',eq,note,tag;
+  if(point){
+    x=k;eq='P('+fmt(x)+', '+fmt(y)+')';
+    tag=(x===0&&y===0)?'O':x===0?'x = 0':y===0?'y = 0':(x>0?'x > 0':'x < 0')+'  ·  '+(y>0?'y > 0':'y < 0');
+    note=(en?en.toX:'到 x 轴')+'  |y| = '+fmt(Math.abs(y))+'   ·   '+(en?en.toY:'到 y 轴')+'  |x| = '+fmt(Math.abs(x));
+    d='M'+xy(0,y)+'H'+px(x)+'V'+py(0);
+  }else if(line){
+    var l=-11,r=11;
+    if(k!==0){
+      var s=(-10.3-b)/k,t=(10.3-b)/k;
+      l=Math.max(l,Math.min(s,t));r=Math.min(r,Math.max(s,t));
+    }
+    d='M'+xy(l,k*l+b)+'L'+xy(r,k*r+b);
+    attr('rise',{d:'M'+xy(0,b)+'H'+px(1)+'V'+py(b+k)});
+    mark('end-r',1,b+k);
+    eq='y = '+(k===0?fmt(b):coef(k)+'x'+plus(b));
+    tag=k===0?(en?en.constant:'常函数'):'(0, '+fmt(b)+')';
+    note=(en?en.rise:'当 Δx = 1 时，Δy = ')+fmt(k);
+  }else if(quad){
+    var h=k===0?11:Math.min(11,Math.sqrt((10.3-Math.sign(k)*b)/Math.abs(k)));
+    var edge=k*h*h+b;
+    d='M'+xy(-h,edge)+'Q'+xy(0,2*b-edge)+' '+xy(h,edge);
+    mark('end-l',-1,b+k);mark('end-r',1,b+k);
+    eq='y = '+(k===0?fmt(b):coef(k)+'x²'+plus(b));
+    tag=k===0?(en?en.noQuad:'常函数，无顶点'):(en?en.vertex:'顶点')+' (0, '+fmt(b)+')';
+    note=(k===0?'':(k>0?(en?en.up:'开口向上'):(en?en.down:'开口向下'))+'  ·  Δ = '+fmt(-4*k*b)+'  ·  ')+
+      (en?en.bounds:'在 [−1, 1] 上')+'   min = '+fmt(Math.min(b,b+k))+'   max = '+fmt(Math.max(b,b+k));
+  }else if(hole){
+    y=0;d='M'+xy(-11,0)+'H262';other='M274 231H488';
+    eq='y = 0,  x ≠ 0';tag=en?en.open:'不含原点';
+    note=en?en.noInv:'原点用空心圆排除。此时不属于反比例函数。';
+  }else{
+    x=u;y=k/x;d=branch(k,-1);other=branch(k,1);
+    eq='y = '+fmt(k)+'/x,  x ≠ 0';
+    tag=k>0?(en?en.quadrants1:'第一、三象限'):(en?en.quadrants2:'第二、四象限');
+    note='x = '+fmt(x)+'   y '+(Math.abs(+y.toFixed(4)-y)<1e-12?'= ':'≈ ')+fmt(y)+'   ·   '+
+      (en?en.area:'矩形面积')+'  S = |k| = '+fmt(Math.abs(k));
+  }
+  mark('pt',x,y);mark('halo',x,y);
+  attr('pt',{fill:hole?'var(--surface)':'var(--accent)',stroke:hole?'var(--accent)':'var(--surface)'});
+  attr('curve1',{d:d});attr('curve2',{d:other});
+  attr('rect',{x:px(Math.min(0,x)),y:py(Math.max(0,y)),width:20*Math.abs(x),height:20*Math.abs(y)});
+  put('out',eq);put('pt-lbl',tag);put('svg-note',note);
+  choices.forEach(function(btn){
+    btn.setAttribute('aria-pressed',String(btn===selected));
+    btn.setAttribute('role','radio');
+    btn.setAttribute('aria-checked',String(btn===selected));
+    btn.tabIndex=btn===selected?0:-1;
+  });
+}
+choices.forEach(function(btn,i){
+  btn.addEventListener('click',function(){selected=btn;draw();});
+  btn.addEventListener('keydown',function(e){
+    var delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1};
+    if(!delta[e.key])return;
+    e.preventDefault();
+    selected=choices[(i+delta[e.key]+choices.length)%choices.length];
+    draw();selected.focus();
+  });
+});
+controls.forEach(function(control){
+  control.addEventListener('input',draw);control.addEventListener('change',draw);
+});
+get('reset').addEventListener('click',function(){
+  controls.forEach(function(control){control.value=control.defaultValue;});
+  selected=start;draw();
+});
+draw();
+"""
     return _doc(
         register="blueprint",
-        title="坐标系、一次/二次/反比例数形结合引擎",
-        subtitle="观察点到坐标轴的距离、直线截距、抛物线顶点与反比例函数的矩形面积",
-        body_html=body,
-        script_js=js,
+        title="坐标与函数图像",
+        subtitle="选择一个点、一条直线、二次函数或反比例函数，观察图像怎样变化。",
+        body_html=style + body,
+        script_js=_math_script("math_func_linear_quad_inv_v1", js),
     )
 
 

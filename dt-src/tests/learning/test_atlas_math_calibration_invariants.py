@@ -5535,3 +5535,60 @@ def test_junior_u04_coordinate_checkpoints_preserve_axis_order_and_quadrant_sign
                 assert _rational_option(wrong["sign_inversion"]) == 2 * dx - dy
         if unseen:
             assert shifts == {-3, 3} and len(quadrants) == 4
+
+
+@pytest.mark.parametrize(
+    ("mode", "k", "b"),
+    [
+        ("coord", -3.87, 2),
+        ("linear", 0, 6),
+        ("quad", 0, -1.5),
+        ("inv", 0, 1),
+        ("linear", -4, -6),
+        ("inv", 0.01, 1),
+        ("quad", 4.5, 8),
+    ],
+)
+def test_junior_coordinate_lab_keeps_binding_precision_and_the_hole(mode, k, b):
+    tid = "math_func_linear_quad_inv_v1"
+    args = {"fn_type": mode, "k": k, "b": b}
+    for lang in ("zh", "en"):
+        markup = render_visualizer_template(tid, params=args, lang=lang)
+        assert re.findall(r'data-val="(\w+)" aria-pressed="true"', markup) == [mode]
+        for key, v, limit in (("k", k, 4), ("b", b, 6)):
+            attrs = _kit_attrs(markup, "fn-" + key)
+            assert attrs["step"] == "0.01"
+            value = round(100 * min(limit, max(-limit, v))) / 100
+            assert float(attrs["value"]) == value
+            assert float(re.search(rf'id="fn-{key}v">([^<]+)', markup)[1]) == value
+        assert float(_kit_attrs(markup, "fn-u")["min"]) > 0
+        assert "control.value=control.defaultValue" in markup and "selected=start" in markup
+        assert "branch(k,-1)" in markup and "branch(k,1)" in markup
+        assert "x ≠ 0" in markup and "inv && k===0" in markup
+        assert "Math.min(b,b+k)" in markup and "Math.max(b,b+k)" in markup
+        assert all("class=" in t or "fill=" in t for t in re.findall(r"<text\b[^>]*>", markup))
+        if lang == "en":
+            view = _check_kit_copy(_J, tid, markup)
+            names = view["texts"][".lk-seg button"]
+            assert len(names) == len(set(names)) == 4
+            assert "origin" in view["terms"]["noInv"]
+
+
+def test_junior_coordinate_lab_starts_with_the_bound_height_in_each_unit():
+    modes = set()
+    for i in (4, 8, 10, 11, 13):
+        path = _ATLAS / "subjects" / _J / "units" / f"u{i:02}.json"
+        for kc in _load(path)["sub_kcs"]:
+            binding = kc["visualizer_binding"]
+            if binding.get("template_id") != "math_func_linear_quad_inv_v1":
+                continue
+            params = binding["default_params"]
+            mode = params["fn_type"]
+            modes.add(mode)
+            if mode in ("coord", "quad"):
+                assert params.get("b") == {"coord": 2, "quad": -1.5}[mode]
+            markup = render_visualizer_template(binding["template_id"], params=params)
+            assert float(_kit_attrs(markup, "fn-k")["value"]) == params["k"]
+            if mode != "inv":
+                assert float(_kit_attrs(markup, "fn-b")["value"]) == params["b"]
+    assert modes == {"coord", "linear", "quad", "inv"}

@@ -173,6 +173,63 @@
         "noBisect": "The parallel need not bisect the angle",
         "half": "The two half angles add to 90°"
       }
+    },
+    "math_func_linear_quad_inv_v1": {
+      "labels": [
+        "Parameter",
+        "Height",
+        "Point x"
+      ],
+      "texts": {
+        "head title, h1": "Coordinates and graphs",
+        ".kit-sub": "Choose a point, a straight line, a quadratic or a reciprocal curve.",
+        "svg.ve-svg title": "Points and function graphs",
+        "svg.ve-svg desc": "Compare distances to the axes, the y-intercept, the vertex and the area of a rectangle.",
+        "figcaption": "Use the sliders to measure distances to the axes or see what happens as the coefficient passes through zero.",
+        ".ve-cap li": [
+          "The distances to the x-axis and y-axis are |y| and |x|, respectively. A point on an axis has zero distance to that axis.",
+          "For y = kx + b, increasing x by 1 changes y by k. If k = 0, the function is constant.",
+          "For y = ax² + c, compare the two endpoints of the shaded interval [−1, 1] with x = 0. When a = 0 there is no parabola or vertex.",
+          "For y = k/x, x cannot be zero. For nonzero k the rectangle has area |k|. For k = 0 the graph is the x-axis with a hole at the origin."
+        ],
+        ".lk-seg button": [
+          "Point",
+          "Linear",
+          "Quadratic",
+          "Reciprocal"
+        ],
+        "#fn-scale": "Each grid square is 1 unit wide and 1 unit high."
+      },
+      "aria": {
+        "svg.ve-svg": "Cartesian plane with equal axis scales",
+        "#fn-tab": "Choose a point or graph",
+        "#fn-k": "Change the x-coordinate or coefficient",
+        "#fn-b": "Change the y-coordinate or constant term",
+        "#fn-u": "Move the point along the positive x branch"
+      },
+      "terms": {
+        "horizontal": "x-coordinate",
+        "vertical": "y-coordinate",
+        "slope": "Slope k",
+        "leading": "Coefficient a",
+        "constant": "Constant",
+        "intercept": "Intercept b",
+        "coefficient": "Coefficient k",
+        "vertex": "Vertex",
+        "open": "Origin excluded",
+        "point": "Point x",
+        "toX": "To x-axis",
+        "toY": "To y-axis",
+        "noQuad": "Constant function. No vertex.",
+        "noInv": "The graph has a hole at the origin. This is not inverse variation.",
+        "rise": "For Δx = 1, Δy = ",
+        "area": "Rectangle area",
+        "bounds": "On [−1, 1]",
+        "up": "Opens up",
+        "down": "Opens down",
+        "quadrants1": "Quadrants I and III",
+        "quadrants2": "Quadrants II and IV"
+      }
     }
   }
 }

@@ -684,7 +684,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": 4.0
+          "k": 4.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -729,7 +730,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": 3.0
+          "k": 3.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -771,7 +773,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": 1.0
+          "k": 1.0,
+          "b": 2.0
         },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t06.quadrant_bisector"
@@ -901,7 +904,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -4.0
+          "k": -4.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -943,7 +947,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.87
+          "k": -3.87,
+          "b": 2.0
         },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t08.coord_translate"
@@ -986,7 +991,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "quad",
-          "k": 2.0
+          "k": 2.0,
+          "b": -1.5
         }
       },
       "template_quality": "dedicated_verified"
@@ -1026,7 +1032,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.0
+          "k": -3.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -1067,7 +1074,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.74
+          "k": -3.74,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
