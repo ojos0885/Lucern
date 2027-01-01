@@ -3149,6 +3149,50 @@ def test_air_reaction_hints_separate_rates_volumes_and_observations():
         ), q
 
 
+def test_intro_property_distractors_compare_physical_explanations_without_revealing_evidence():
+    cases = {
+        "用金刚石划玻璃": ("韧性大", "断裂"),
+        "用铜制作导线": ("导热性", "热量"),
+        "铁能被加工成铁丝": ("硬度大", "刻划"),
+        "一缕白色的痕迹": ("蒸气", "散射"),
+        "白烟中悬浮的细小固体颗粒": ("炭黑", "黑色"),
+    }
+    seen = set()
+    for sp in _all_chem_questions(JUNIOR):
+        if not sp["sub_kc_id"].startswith(("j_chem.u01.", "j_chem.u02.")):
+            continue
+        if not sp["variant_pool"].get("scenarios"):
+            continue
+        tr = sp["unseen_transfer"]
+        step = tr["steps"][-1]
+        alternatives = [
+            text for key, text in step["options"].items() if key != step["expected_answer"]
+        ]
+        transfer = {
+            "sc": tr["stem_zh"],
+            "ok": tr["final_answer"],
+            "reason": tr["why_zh"],
+            "w1": alternatives[0],
+            "w2": alternatives[1],
+            "w3": alternatives[2],
+        }
+        for sc in [*sp["variant_pool"]["scenarios"], transfer]:
+            qs = re.split("[①②③④]", sc["sc"])[1:]
+            reasons = re.split("[①②③④]", sc["reason"])[1:]
+            for i, q in enumerate(qs):
+                if "灯丝" in q:
+                    assert "未生成新物质" not in q and "组成不变" not in q
+                for term, (negative, point) in cases.items():
+                    if term not in q:
+                        continue
+                    right = re.split("[①②③④]", sc["ok"])[i + 1].strip()
+                    offered = {re.split("[①②③④]", sc[f"w{n}"])[i + 1].strip() for n in range(1, 4)}
+                    assert offered - {right} == {negative}, (q, offered, right, negative)
+                    assert point in reasons[i], (q, reasons[i], point)
+                    seen.add(term)
+    assert seen == cases.keys(), (seen, cases.keys() - seen)
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
