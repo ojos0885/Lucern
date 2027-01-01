@@ -404,8 +404,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_irrational_classify_err",
-        "jm_sqrt_vs_arith_sqrt_sign",
-        "jm_cube_root_neg_forbid"
+        "formula_misapplied",
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -446,9 +447,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_abs_neg_sign_drop",
+        "sign_inversion",
         "jm_irrational_classify_err",
-        "jm_neg_num_order"
+        "domain_boundary_omitted",
+        "jm_abs_neg_sign_drop"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -492,7 +494,7 @@
       "misconception_codes": [
         "jm_abs_neg_sign_drop",
         "jm_paren_minus_partial",
-        "jm_neg_num_order"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -533,9 +535,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_neg_num_order",
+        "domain_boundary_omitted",
         "jm_irrational_classify_err",
-        "jm_sqrt_vs_arith_sqrt_sign"
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -577,8 +580,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_neg_num_order",
+        "sign_inversion",
         "jm_abs_neg_sign_drop",
-        "sign_inversion"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -619,9 +623,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "domain_boundary_omitted",
+        "formula_misapplied",
         "jm_paren_minus_partial",
-        "jm_abs_neg_sign_drop",
-        "jm_cube_root_neg_forbid"
+        "jm_irrational_classify_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",

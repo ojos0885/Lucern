@@ -5238,3 +5238,72 @@ def test_senior_u04_axes_rays_and_quadrant_signs():
                 else:
                     assert _rational_option(answer) == Fraction(y, r)
     assert len(axes) == len(quadrants) == 4
+
+
+def test_junior_u04_radical_order_and_fractional_parts():
+    from math import isqrt
+
+    placements, signs, gaps, comparisons = set(), set(), set(), set()
+    for item in _unit_questions(_J, 4, "t04.s1", "t04.s2", "t04.s3", "t05.s1", "t05.s2", "t05.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        nums = list(map(int, re.findall(r"\d+", st)))
+        if ".boss04" in item["problem_id"]:
+            n = nums[0]
+            m = isqrt(n)
+            assert m * m < n < (m + 1) ** 2
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == m
+            gap = (m + 1) ** 2 - n
+            assert int(b["options"][b["expected_answer"]]) == gap
+            assert "1-s" in st or r"\lvert" in st
+            assert int(ans) == gap + m + int(r"\lvert" in st)
+            assert "平方差" in c["why_zh"] or "(m+1)^2-t^2" in c["action_zh"]
+        elif "无理数" in st:
+            if r"\pi" in st:
+                assert ans == r"$\pi+2$"
+                continue
+            choices = st.split("$")[1].split(",")
+            roots = list(map(int, re.findall(r"\\sqrt\{(\d+)\}", st)))
+            assert len(roots) == 2
+            nonsquares = [n for n in roots if isqrt(n) ** 2 != n]
+            assert len(nonsquares) == 1 and ans == rf"$\sqrt{{{nonsquares[0]}}}$"
+            placements.add(choices.index(ans.strip("$")))
+        elif "对称点" in st:
+            key = st.split("$")[1]
+            signs.add(key.startswith("-"))
+            assert ans == "$" + (key[1:] if key.startswith("-") else "-" + key) + "$"
+        elif "距离是多少" in st:
+            assert ans == r"$2+\pi$"
+        elif "计算" in st:
+            a, lower, b, r = nums
+            assert a == b and lower * lower < a < r * r
+            assert int(ans) == r - lower
+            gaps.add(r - lower)
+        elif "化简" in st:
+            assert ans == "2"
+        elif "比较" in st:
+            options = re.findall(r"\$([^$]+)\$", st)
+            assert len(options) == 2
+
+            def signed_square(value):
+                n = int(re.search(r"\d+", value)[0])
+                return (-1 if value.startswith("-") else 1) * (n if "sqrt" in value else n * n)
+
+            choose = min if "较小" in st else max
+            assert ans.strip("$") == choose(options, key=signed_square)
+            choices = {v.strip("$") for v in item["steps"][-1]["options"].values()}
+            assert set(options) <= choices
+            comparisons.add(("较小" in st, ans.strip("$").startswith("-"), "sqrt" in ans))
+        elif "整数部分" in st:
+            assert int(ans) == 2 * isqrt(nums[0])
+        elif "小数部分" in st:
+            assert int(ans) == isqrt(nums[0]) ** 2
+        elif "相邻整数" in st:
+            assert int(ans) == isqrt(nums[0])
+        else:
+            assert "n-1" in st and int(ans) == 2
+    assert placements == set(range(4))
+    assert signs == {True, False} and gaps == set(range(1, 6))
+    assert len(comparisons) == 4
