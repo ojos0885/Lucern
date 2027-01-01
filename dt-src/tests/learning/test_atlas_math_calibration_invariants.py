@@ -5652,3 +5652,45 @@ def test_senior_u04_coterminal_angles_and_induction():
             counted["reduction"] += 1
     assert counted == {"sum": 41, "turn": 79, "reduction": 237}
     assert len(axes) == 4 and residues == {30, 330}
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_math_step1_repetition_across_units_contexts_and_transfers(subject):
+    specs = list(_bank(subject))
+    # Count each KC once per distinct prompt, including its other contexts.
+    by_prompt = {}
+
+    def record(kc, prompt):
+        prompt = " ".join(prompt.split())
+        assert prompt, kc
+        by_prompt.setdefault(prompt, set()).add(kc)
+
+    specs.extend(z["spec"] for z in _pack(subject, "boss"))
+    if subject == _H:
+        specs.extend(z["spec"] for z in _pack("h_math_part01", "variants"))
+    for spec in specs:
+        kc = spec["sub_kc_id"]
+        t = spec["unseen_transfer"]["steps"][0]
+        record(kc, t["prompt_zh"])
+
+        text = spec["steps"][0]["prompt_zh"]
+        if "{" not in text:
+            record(kc, text)
+            continue
+        for params, env in _instances(spec):
+            record(kc, AtlasRegistry._format_bank_nested(text, params, env))
+    assert not {p: sorted(kcs) for p, kcs in by_prompt.items() if len(kcs) > 2}
+
+
+def test_senior_u04_terminal_ray_scaffolds_track_the_given_sign():
+    spec = next(
+        x for x in _unit_specs_for_review(_H, 4, ("t02.s3",)) if x["problem_id"].endswith("__ctx_b")
+    )
+    for item, condition, result in [
+        (spec, r"\sin\alpha>0", "$y>0$"),
+        (spec["unseen_transfer"], r"\cos\theta<0", "负"),
+    ]:
+        step = item["steps"][0]
+        assert condition in step["prompt_zh"]
+        assert step["options"][step["expected_answer"]] == result
+        assert "OP>0" in step["why_zh"]
