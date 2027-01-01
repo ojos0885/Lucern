@@ -437,45 +437,28 @@ def _jm_m3_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m3_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x0 = rng.choice([3, 4, 5])
-    y0 = rng.choice([1, 2])
-    s = x0 + y0
+    x = rng.choice((3, 4, 5, 6))
+    y = rng.choice((1, 2) if unseen else (-2, -1, 1, 2))
     if unseen:
-        c1 = 2 * x0 + y0
-        c2 = x0 + 2 * y0
-        return kc_spec(
-            stem_zh=f"已知二元一次方程组 $\\begin{{cases}} 2x + y = {c1} \\\\ x + 2y = {c2} \\end{{cases}}$，直接利用两式相加或相减求 $x + y$ 的值为：",
-            stem_en=f"Given $2x+y={c1}$ and $x+2y={c2}$, find $x + y$ directly:",
-            correct_zh=f"${s}$",
-            correct_en=f"${s}$",
-            distractors_zh=[f"${3 * s}$", f"${x0 - y0}$", f"${c1 + c2 - s}$"],
-            distractors_en=[f"${3 * s}$", f"${x0 - y0}$", f"${c1 + c2 - s}$"],
-            explanation_zh=f"两式相加得 $3(x + y) = {c1 + c2}$，两边同除 $3$ 得 $x + y = {s}$。",
-            explanation_en=f"Add both equations: $3(x+y)={c1 + c2} \\implies x+y={s}$.",
-            misc_codes=(
-                "jm_linear_sys_elim_err",
-                "jm_transposition_no_flip",
-                "jm_ineq_neg_no_flip",
-            ),
+        p, q = 2 * x + y, x + 2 * y
+        system = rf"\begin{{cases}}2x+y={p}\\ x+2y={q}\end{{cases}}"
+        return _math_choices(
+            stem_zh=rf"已知 ${system}$，求 $x+y$。",
+            stem_en=rf"Given ${system}$, find $x+y$.",
+            choices=tuple(map(str, (x + y, p + q, p - q, -(x + y)))),
+            explanation_zh=rf"两式相加有 $3x+3y={p}+{q}={p + q}$。提出公因数 $3$，两边同除以 $3$，得 $x+y={x + y}$。",
+            explanation_en=rf"Adding gives $3x+3y={p}+{q}={p + q}$. Factor out $3$ and divide both sides by $3$ to obtain $x+y={x + y}$.",
+            misc_codes=("coefficient_dropped", "jm_linear_sys_elim_err", "sign_inversion"),
         )
-    return kc_spec(
-        stem_zh=f"二元一次方程组 $\\begin{{cases}} x + y = {s} \\\\ 2x - y = {2 * x0 - y0} \\end{{cases}}$ 的解为：",
-        stem_en=f"Solve $\\begin{{cases}} x + y = {s} \\\\ 2x - y = {2 * x0 - y0} \\end{{cases}}$:",
-        correct_zh=f"$x = {x0},\\; y = {y0}$",
-        correct_en=f"$x = {x0},\\; y = {y0}$",
-        distractors_zh=[
-            f"$x = {y0},\\; y = {x0}$",
-            f"$x = {x0 + 1},\\; y = {y0 - 1}$",
-            f"$x = {x0 + 2},\\; y = {s - (x0 + 2)}$",
-        ],
-        distractors_en=[
-            f"$x = {y0},\\; y = {x0}$",
-            f"$x = {x0 + 1},\\; y = {y0 - 1}$",
-            f"$x = {x0 + 2},\\; y = {s - (x0 + 2)}$",
-        ],
-        explanation_zh=f"两式相加消去 $y$ 得 $3x = {3 * x0} \\implies x={x0}$，代回得 $y={s}-{x0}={y0}$。",
-        explanation_en=f"Adding the equations gives $3x = {3 * x0}$, so $x={x0}$ and $y={y0}$.",
-        misc_codes=("jm_linear_sys_elim_err", "jm_transposition_no_flip", "jm_ineq_neg_no_flip"),
+    p, q = x + y, 2 * x - y
+    system = rf"\begin{{cases}}x+y={p}\\ 2x-y={q}\end{{cases}}"
+    return _math_choices(
+        stem_zh=rf"方程组 ${system}$ 的解 $(x,y)$ 是哪一组？",
+        stem_en=rf"Which ordered pair $(x,y)$ solves ${system}$?",
+        choices=tuple(f"({u},{p - u})" for u in (x, y, 3 * x, -x)),
+        explanation_zh=rf"由第一式得 $y={p}-x$。代入第二式得 $2x-({p}-x)={q}$，即 $3x={p + q}$。解得 $x={x}$，回代得 $y={p}-{x}={y}$。检验 $2\cdot {x}-({y})={q}$。",
+        explanation_en=rf"From the first equation $y={p}-x$. Substitution gives $2x-({p}-x)={q}$, so $3x={p + q}$, $x={x}$ and $y={p}-{x}={y}$. Check that $2\cdot {x}-({y})={q}$.",
+        misc_codes=("jm_linear_sys_elim_err", "coefficient_dropped", "sign_inversion"),
     )
 
 
@@ -2778,53 +2761,43 @@ def _jm_u04_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x0, y0 = rng.choice([(2, -1), (3, 2), (-1, 4)])
-    c1 = 2 * x0 + 3 * y0
-    c2 = 3 * x0 - 2 * y0
+    x, y = rng.choice(((2, -1), (3, 2), (-1, 4), (-3, -2), (4, -3)))
     if unseen:
-        # Inverse: given solution (x0, y0) of ax + y = ... and x - by = ..., find parameters (a, b) or a+b!
-        a_p = rng.choice([2, 3])
-        b_p = rng.choice([2, 4])
-        rhs1 = a_p * x0 + y0
-        rhs2 = x0 - b_p * y0
-        return kc_spec(
-            stem_zh=f"已知 $\\begin{{cases}} x = {x0} \\\\ y = {y0} \\end{{cases}}$ 是方程组 $\\begin{{cases}} ax + y = {rhs1} \\\\ x - by = {rhs2} \\end{{cases}}$ 的解，则 $a + b$ 的值为：",
-            stem_en=f"If $(x, y) = ({x0}, {y0})$ solves $ax + y = {rhs1}$ and $x - by = {rhs2}$, find $a + b$:",
-            correct_zh=f"${a_p + b_p}$",
-            correct_en=f"${a_p + b_p}$",
-            distractors_zh=[f"${a_p - b_p}$", f"${-a_p - b_p}$", f"${a_p * b_p + 1}$"],
-            distractors_en=[f"${a_p - b_p}$", f"${-a_p - b_p}$", f"${a_p * b_p + 1}$"],
-            misc_codes=("jm_linear_sys_elim_err", "jm_transposition_no_flip", "sign_inversion"),
-            explanation_zh=f"将 $x={x0}, y={y0}$ 代入得 ${x0}a + ({y0}) = {rhs1} \\implies a={a_p}$，${x0} - ({y0})b = {rhs2} \\implies b={b_p}$，故 $a+b={a_p + b_p}$。",
-            explanation_en=f"Substituting $({x0}, {y0})$ gives $a={a_p}$ and $b={b_p}$, sum ${a_p + b_p}$.",
+        a = rng.choice((2, 3))
+        b = rng.choice((4, 5, 6))
+        p, q = a * x + y, x - b * y
+        system = rf"\begin{{cases}}ax+y={p}\\ x-by={q}\end{{cases}}"
+        pair = rf"(x,y)=({x},{y})"
+        solve_a = rf"a=\frac{{{p}-({y})}}{{{x}}}={a}"
+        solve_b = rf"b=\frac{{{x}-({q})}}{{{y}}}={b}"
+        return _math_choices(
+            stem_zh=rf"已知 ${pair}$ 是方程组 ${system}$ 的解，求 $a+b$。",
+            stem_en=rf"If ${pair}$ solves ${system}$, find $a+b$.",
+            choices=tuple(map(str, (a + b, a - b, -a - b, a * b))),
+            explanation_zh=rf"已知 $x,y$ 均不为零。代入后分别求得 ${solve_a}$，${solve_b}$。所以 $a+b={a + b}$。",
+            explanation_en=rf"Both $x$ and $y$ are nonzero. Substitution gives ${solve_a}$ and ${solve_b}$, so $a+b={a + b}$.",
+            misc_codes=("jm_transposition_no_flip", "sign_inversion", "formula_misapplied"),
             steps_zh=(
-                f"把 $x={x0}, y={y0}$ 代入两个方程",
-                f"解出 $a={a_p}$ 与 $b={b_p}$",
-                f"求得 $a+b={a_p + b_p}$",
+                rf"将 ${pair}$ 代入两个方程。",
+                rf"先求 ${solve_a}$，再求 ${solve_b}$。",
+                rf"相加得 $a+b={a + b}$。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"用加减消元法解二元一次方程组 $\\begin{{cases}} 2x + 3y = {c1} \\\\ 3x - 2y = {c2} \\end{{cases}}$，正确的解是：",
-        stem_en=f"Solve the linear system $2x + 3y = {c1}, 3x - 2y = {c2}$ by elimination:",
-        correct_zh=f"$x = {x0},\\ y = {y0}$",
-        correct_en=f"$x = {x0}, y = {y0}$",
-        distractors_zh=[
-            f"$x = {y0},\\ y = {x0}$",
-            f"$x = {-x0},\\ y = {y0}$",
-            f"$x = {x0},\\ y = {-y0}$",
-        ],
-        distractors_en=[
-            f"$x = {y0}, y = {x0}$",
-            f"$x = {-x0}, y = {y0}$",
-            f"$x = {x0}, y = {-y0}$",
-        ],
-        misc_codes=("jm_linear_sys_elim_err", "jm_paren_minus_partial", "sign_inversion"),
-        explanation_zh=f"①$\\times 2 +$ ②$\\times 3$ 消去 $y$ 得 $13x = {2 * c1 + 3 * c2}$，解得 $x = {x0}$，回代得 $y = {y0}$。",
-        explanation_en=f"Eliminating $y$ via $2\\cdot(1)+3\\cdot(2)$ yields $x = {x0}, y = {y0}$.",
+    p, q = 2 * x + 3 * y, 3 * x - 2 * y
+    system = rf"\begin{{cases}}2x+3y={p}\\ 3x-2y={q}\end{{cases}}"
+    calc = rf"13x=2({p})+3({q})={13 * x}"
+    back = rf"3y={p}-2({x})={3 * y}"
+    return _math_choices(
+        stem_zh=rf"用加减消元法解 ${system}$，求 $(x,y)$。",
+        stem_en=rf"Use elimination to find $(x,y)$ in ${system}$.",
+        choices=tuple(f"({u},{v})" for u, v in ((x, y), (y, x), (-x, y), (x, 3 * y))),
+        explanation_zh=rf"第一式乘 $2$，第二式乘 $3$，相加后 $y$ 项抵消，得 ${calc}$，故 $x={x}$。代回第一式得 ${back}$，故 $y={y}$。",
+        explanation_en=rf"Double the first equation and triple the second. Adding cancels $y$, giving ${calc}$, hence $x={x}$. Substitute into the first equation to get ${back}$, hence $y={y}$.",
+        misc_codes=("jm_linear_sys_elim_err", "sign_inversion", "coefficient_dropped"),
         steps_zh=(
-            "找 $y$ 系数绝对值最小公倍数 $6$，①$\\times 2$ 且 ②$\\times 3$",
-            "两式相加消去 $y$ 求 $x$",
-            f"回代求得 $x={x0}, y={y0}$",
+            r"把两式中 $y$ 的系数分别化成 $6$ 与 $-6$。",
+            rf"相加得 ${calc}$。",
+            rf"代入 $x={x}$，得 ${back}$，所以 $y={y}$。",
         ),
     )
 

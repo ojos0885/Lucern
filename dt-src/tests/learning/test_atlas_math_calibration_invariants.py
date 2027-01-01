@@ -6565,3 +6565,137 @@ def test_senior_u04_triangle_and_wheel_models_keep_their_constraints():
         "quarter": 30,
         "mid": 18,
     }
+
+
+def test_junior_u05_systems_preserve_both_equations_and_all_scaled_constants():
+    from fractions import Fraction
+
+    multipliers = set()
+    for item in _unit_questions(_J, 5, "t01.s1", "t01.s2", "t01.s3", "t02.s1", "t02.s2", "t02.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st = item["stem_zh"]
+        k = item["sub_kc_id"][-6:]
+        result = item["final_answer"]
+        if ".boss" in item["problem_id"]:
+            a, b, c = item["steps"]
+            first = int(a["options"][a["expected_answer"]])
+            second = int(b["options"][b["expected_answer"]])
+            work = c["action_zh"]
+            if ".boss04" in item["problem_id"]:
+                s, d = map(int, re.findall(r"=(\d+)", st)[:2])
+                assert d == first > 0 and 2 * second + d == s
+                if "只保留" in st:
+                    assert int(result) == s - 1 and "交换" in work
+                    assert "前两步" in a["why_zh"]
+                else:
+                    assert int(result) == s * d and r"(y-x)(y+x)" in work
+            else:
+                p, q = map(int, re.findall(r"=(\d+)", st))
+                assert first == 6 and 5 * second == 3 * p - 2 * q
+                assert int(result) == ((p + q) // 5 if "求 $x+y$" in st else p - q)
+                assert "同一顺序" in c["why_zh"] or "相加" in c["why_zh"]
+            continue
+        if k == "t01.s1":
+            if "改写" in st:
+                assert result == "$y=2x-3$"
+            else:
+                a, c = map(int, re.search(r"(\d+)x\+y=(\d+)", st).groups())
+                assert -a + int(result) == c
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(c - a): "jm_transposition_no_flip",
+                        str(a - c): "sign_inversion",
+                        str(c): "formula_misapplied",
+                    },
+                )
+        elif k == "t01.s2":
+            x = int(result)
+            if "y=x+" in st:
+                n, rhs = map(int, re.findall(r"(?:x\+|y=)(\d+)", st))
+                y = x + n
+                assert 2 * x + y == rhs
+                assert (
+                    item["steps"][1]["distractor_misconceptions"][str(y)]
+                    == "domain_boundary_omitted"
+                )
+            else:
+                assert x == 2 * (7 - x) - 2
+        elif k == "t01.s3":
+            if "有序数对" in st:
+                total = int(st.split("x+y=")[1].split("$")[0])
+                assert int(result) == sum(1 for v in range(total + 1) if v > 0 and total - v > 0)
+                assert "不包含零" in item["steps"][1]["why_zh"]
+            else:
+                assert 2 * int(result) + 2 * 3 == 10
+        elif k == "t02.s1":
+            if "最小公倍数" in st:
+                assert int(result) == math.lcm(4, 6)
+            else:
+                a, c, target = map(int, re.search(r"(\d+)x\+2y=(\d+).*?为 \$(-?\d+)", st).groups())
+                factor = target // a
+                assert target == a * factor != 0 and c * factor == int(result)
+                multipliers.add(factor)
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(c): "jm_eq_clear_denom_omit_int",
+                        str(c + factor): "formula_misapplied",
+                        str(-c * factor): "sign_inversion",
+                    },
+                )
+        elif k == "t02.s2":
+            if "cases" in st:
+                a, b, c, d, e, f = map(int, re.findall(r"\d+", st))
+                assert a * e + b * d > 0
+                assert Fraction(result) == Fraction(c * e + b * f, a * e + b * d)
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(Fraction(c * e - b * f, a * e + b * d)): "jm_linear_sys_elim_err",
+                        str(Fraction(c * e, a * e + b * d)): "jm_eq_clear_denom_omit_int",
+                        str(-Fraction(result)): "sign_inversion",
+                    },
+                )
+            else:
+                assert (3 + 1) * int(result) == 13 - 1
+        elif "不单独" in st:
+            a, b, p, c, d, q = map(int, re.findall(r"\d+", st))
+            assert a + c == b + d > 0 and (a + c) * int(result) == p + q
+            assert str(p + q) in item["steps"][1]["options"].values()
+        else:
+            assert 3 * int(result) == 12 - 3
+    assert min(multipliers) < 0 < max(multipliers) and len(multipliers) >= 6
+
+
+def test_junior_u05_elimination_checkpoints_verify_both_equations_in_both_languages():
+    for key in ("j_math.m3.k3", "j_math.u05.t02.s2"):
+        substitution = key.endswith("k3")
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                assert card.correct_zh == card.correct_en
+                assert all(z == e for z, e, _ in card.distractors)
+                codes = {m for z, e, m in card.distractors}
+                assert len(codes) == 3 and "jm_ineq_neg_no_flip" not in codes
+                p, q = map(int, re.findall(r"=(-?\d+)", card.stem_zh))
+                if unseen:
+                    answer = int(card.correct_zh.strip("$"))
+                    if substitution:
+                        assert 3 * answer == p + q
+                    else:
+                        x, y = map(int, re.search(r"=\((-?\d+),(-?\d+)\)", card.stem_zh).groups())
+                        assert x * y != 0 and "不为零" in card.explanation_zh
+                        assert (p - y) % x == (x - q) % y == 0
+                        assert (p - y) // x + (x - q) // y == answer
+                    continue
+                for index, option in enumerate(
+                    (card.correct_zh, *(z for z, e, m in card.distractors))
+                ):
+                    x, y = map(int, re.fullmatch(r"\$\((-?\d+),(-?\d+)\)\$", option).groups())
+                    if substitution:
+                        assert x + y == p
+                        valid = 2 * x - y == q
+                    else:
+                        valid = 2 * x + 3 * y == p and 3 * x - 2 * y == q
+                    assert valid == (index == 0)
