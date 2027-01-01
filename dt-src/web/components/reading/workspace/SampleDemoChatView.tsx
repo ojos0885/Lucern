@@ -472,6 +472,7 @@ export function SampleDemoChatView({
       >
         <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 focus-within:border-[var(--primary)]">
           <input
+            aria-label={t("sampleDemo.inputPlaceholder")}
             type="text"
             data-testid="sample-demo-chat-input"
             value={input}

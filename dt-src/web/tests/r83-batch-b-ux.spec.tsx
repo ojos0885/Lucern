@@ -108,6 +108,7 @@ describe("R83 Batch B reading & citation UX", () => {
 
     const input = screen.getByTestId("pdf-search-input");
     fireEvent.change(input, { target: { value: "Fourier" } });
+    expect(input).toHaveAccessibleName("Search across all pages…");
     await waitFor(() =>
       expect(screen.getByTestId("pdf-search-count").textContent).toBe("1 / 2"),
     );

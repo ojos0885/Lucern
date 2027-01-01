@@ -370,6 +370,7 @@ export function WhiteboardTutorRail({
             {editingMemory ? (
               <div className="space-y-2">
                 <textarea
+                  aria-label={t("whiteboard.coreMemoryTitle")}
                   data-testid="wb-core-memory-input"
                   value={memoryDraft}
                   maxLength={120}
@@ -554,6 +555,7 @@ export function WhiteboardTutorRail({
           >
             <div className="flex items-center gap-2">
               <input
+                aria-label={t("whiteboard.askTutorPlaceholder")}
                 type="text"
                 data-testid="wb-ask-tutor-input"
                 value={question}

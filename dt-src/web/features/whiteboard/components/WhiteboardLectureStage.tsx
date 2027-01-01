@@ -1950,6 +1950,7 @@ function WhiteboardLesson({
           className="mt-2.5 flex flex-wrap items-center gap-2"
         >
           <input
+            aria-label={t("whiteboard.quickCheckPlaceholder")}
             type="text"
             data-testid="wb-quick-check-input"
             value={qcInput}

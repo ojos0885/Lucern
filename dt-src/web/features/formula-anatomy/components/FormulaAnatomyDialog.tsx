@@ -507,6 +507,7 @@ export function FormulaAnatomyDialog({ open, request, onClose }: FormulaAnatomyD
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  aria-label={t("Formula")}
                   type="text"
                   data-testid="formula-manual-input"
                   value={manualLatex}

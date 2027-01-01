@@ -713,6 +713,7 @@ export function WikiConsoleView({
               aria-hidden="true"
             />
             <input
+              aria-label={t("v1_1_wiki.tree.searchPlaceholder")}
               type="text"
               data-testid="wiki-tree-search"
               value={treeQuery}

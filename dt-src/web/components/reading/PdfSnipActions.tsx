@@ -1295,6 +1295,7 @@ export function PdfSnipActions({
                 <span>{t("snip_manual_entry_title")}</span>
               </div>
               <textarea
+                aria-label={t("Question")}
                 data-testid="snip-manual-stem-input"
                 rows={3}
                 value={manualStem}
@@ -1303,6 +1304,7 @@ export function PdfSnipActions({
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-xs text-[var(--foreground)] focus:ring-1 focus:ring-[var(--primary)]"
               />
               <input
+                aria-label={t("Correct answer")}
                 type="text"
                 data-testid="snip-manual-answer-input"
                 value={manualAnswer}

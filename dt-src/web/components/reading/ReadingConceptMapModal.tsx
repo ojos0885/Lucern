@@ -436,6 +436,7 @@ export function ReadingConceptMapModal({
           {!sheetMode && (<>
           <Search size={14} className="shrink-0 text-[var(--muted-foreground)]" aria-hidden="true" />
           <input
+            aria-label={t("concept_map_search_placeholder")}
             type="text"
             data-testid="concept-map-search-input"
             value={query}
