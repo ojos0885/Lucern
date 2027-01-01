@@ -6467,17 +6467,17 @@ def _construction_shape_ok(
     return True
 
 
-def _load_linalg_json(raw: str) -> Any:
+def _load_numeric_json(raw: str) -> Any:
     """Preserve decimal tokens for the bounded scalar parser and reject ambiguous objects."""
 
     def reject_constant(token: str) -> Any:
-        raise ValueError("Nonfinite number in matrix data")
+        raise ValueError("Nonfinite number in numeric data")
 
     def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         obj = {}
         for key, value in pairs:
             if key in obj:
-                raise ValueError("Duplicate field in matrix data")
+                raise ValueError("Duplicate field in numeric data")
             obj[key] = value
         return obj
 
@@ -6668,7 +6668,7 @@ def _verify_linalg_json(
     ctx = problem_context if isinstance(problem_context, dict) else {}
 
     try:
-        ans_obj = _load_linalg_json(ans_raw) if ans_raw.strip().startswith("{") else None
+        ans_obj = _load_numeric_json(ans_raw) if ans_raw.strip().startswith("{") else None
     except Exception:
         ans_obj = None
 
@@ -7610,7 +7610,7 @@ def verify_linalg_answer(
 
     if exp_raw.startswith("{"):
         try:
-            exp_obj = _load_linalg_json(exp_raw)
+            exp_obj = _load_numeric_json(exp_raw)
             if isinstance(exp_obj, dict) and "kind" in exp_obj:
                 return _verify_linalg_json(
                     exp_obj, ans_raw, bare_checker, zh, problem_context=problem_context

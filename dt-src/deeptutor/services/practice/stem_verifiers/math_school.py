@@ -40,6 +40,8 @@ from .univ_stem import (
     _calc_ast_to_sympy,
     _Domain,
     _domain_substitutions,
+    _load_numeric_json,
+    _preprocess_prob_expr,
     _prob_rounded_literal,
     _safe_text_match,
     _simplify_checked,
@@ -5066,6 +5068,101 @@ def _verify_counting_binom_coeff(
     )
 
 
+_PMF_SEPARATORS = (",", "，", ";", "；", "、", "和")
+
+
+def _school_pmf_fields(text: str) -> bool:
+    raw = _strip_outer_latex(text)
+    return raw.startswith("[") or len(_split_top_level(raw, _PMF_SEPARATORS, keep_empty=True)) > 1
+
+
+def _school_pmf_row(raw: str, normalized: str, deadline: float) -> tuple[bool, dict[Any, Any]]:
+    """Return probabilities indexed by explicit outcomes or by column position."""
+    import sympy as sp
+
+    support = None
+    if raw.startswith("{"):
+        data = _load_numeric_json(raw)
+        if not isinstance(data, dict):
+            raise ValueError("Expected a distribution object")
+        prob_keys = data.keys() & {"pmf", "probs", "probabilities"}
+        label_keys = data.keys() & {"values", "x", "xs", "support", "outcomes"}
+        if len(prob_keys) != 1 or len(label_keys) > 1 or data.keys() - (prob_keys | label_keys):
+            raise ValueError("Ambiguous probability columns")
+        cells = data[prob_keys.pop()]
+        if label_keys:
+            support = data[label_keys.pop()]
+            if not isinstance(support, list):
+                raise ValueError("Invalid distribution support")
+    else:
+        text = _strip_outer_latex(normalized)
+        if text.startswith("[") and text.endswith("]"):
+            text = text[1:-1]
+        cells = _split_top_level(text, _PMF_SEPARATORS, keep_empty=True)
+    if (
+        not isinstance(cells, list)
+        or not 1 <= len(cells) <= 64
+        or (support is not None and len(cells) != len(support))
+    ):
+        raise ValueError("Invalid distribution shape")
+
+    def scalar(cell: Any, *, probability: bool) -> Any:
+        if time.monotonic() >= deadline or type(cell) not in (str, int):
+            raise ValueError("Invalid distribution cell")
+        text = str(cell).strip()
+        if probability:
+            text = _preprocess_prob_expr(text)
+        restrictions: _Domain = set()
+        value = _parse_safe_sympy(text, conditions=restrictions)
+        if (
+            value is None
+            or restrictions
+            or not value.is_number
+            or not value.is_finite
+            or not value.is_real
+            or sp.count_ops(value) > 32
+        ):
+            raise ValueError("Expected a finite numeric distribution entry")
+        if value.is_zero and _zero_equiv_blocked("0", text, sp.S.Zero, value):
+            raise ValueError("Extraneous symbol in distribution entry")
+        if probability and (not value.is_nonnegative or not (1 - value).is_nonnegative):
+            raise ValueError("Probability outside [0,1]")
+        return value
+
+    row = {}
+    cost = 0
+    for i, cell in enumerate(cells):
+        outcome = i if support is None else scalar(support[i], probability=False)
+        if outcome in row:
+            raise ValueError("Repeated outcome")
+        value = scalar(cell, probability=True)
+        cost += _est_terms(value)
+        if cost > _MUL_TERM_CAP:
+            raise ValueError("Distribution arithmetic too large")
+        row[outcome] = value
+    if time.monotonic() >= deadline or not _sympy_equiv(sum(row.values()), sp.S.One):
+        raise ValueError("Distribution not normalized")
+    return support is not None, row
+
+
+def _school_pmf_matches(exp_raw: str, ans_raw: str, exp_norm: str, ans_norm: str) -> bool:
+    deadline = time.monotonic() + 0.25
+    try:
+        labeled, expected = _school_pmf_row(exp_raw, exp_norm, deadline)
+        submitted_labeled, submitted = _school_pmf_row(ans_raw, ans_norm, deadline)
+        return (
+            labeled == submitted_labeled
+            and expected.keys() == submitted.keys()
+            and all(
+                time.monotonic() < deadline and _sympy_equiv(value, submitted[outcome])
+                for outcome, value in expected.items()
+            )
+            and time.monotonic() < deadline
+        )
+    except (ValueError, TypeError, ArithmeticError, LookupError, RecursionError):
+        return False
+
+
 def _verify_prob_dist_stats_reg(
     exp_raw: str,
     ans_raw: str,
@@ -5103,88 +5200,22 @@ def _verify_prob_dist_stats_reg(
                 zh=zh,
             )
 
-    # 2. PMF / distribution table sum == 1 check
-    e_obj = _try_parse_json_obj(exp_raw)
-    a_obj = _try_parse_json_obj(ans_raw)
-    if isinstance(e_obj, dict) and isinstance(a_obj, dict) and ("probs" in e_obj or "pmf" in e_obj):
-        ep = e_obj.get("probs") or e_obj.get("pmf") or []
-        ap = a_obj.get("probs") or a_obj.get("pmf") or []
-        if isinstance(ep, list) and isinstance(ap, list):
-            ev_list = [_parse_safe_sympy(str(x), allow_complex_i=allow_complex) for x in ep]
-            av_list = [_parse_safe_sympy(str(x), allow_complex_i=allow_complex) for x in ap]
-            if all(x is not None for x in av_list):
-                try:
-                    total_p = sum(float(x.evalf()) for x in av_list)
-                    if abs(total_p - 1.0) > 1e-4:
-                        return _make_math_fail(
-                            "hm_rv_pmf_sum_not_one",
-                            f"离散型随机变量分布列所有概率之和必须等于 1（当前为 {total_p:g}）。"
-                            if zh
-                            else "PMF probabilities must sum to 1.",
-                            subject_id=subject_id,
-                            bare_checker=raw_bare_checker,
-                            zh=zh,
-                        )
-                except Exception:
-                    pass
-            if (
-                len(ev_list) == len(av_list)
-                and not any(
-                    _zero_equiv_blocked(
-                        str(re_x), str(ra_x), xe, xa, allow_complex_i=allow_complex, question=q_str
-                    )
-                    for re_x, ra_x, xe, xa in zip(ep, ap, ev_list, av_list)
-                )
-                and all(
-                    x is not None and y is not None and _sympy_equiv(x, y)
-                    for x, y in zip(ev_list, av_list)
-                )
-            ):
-                return _sv_ok("分布列概率及归一性验证通过。", exp_raw, ans_raw)
-            return _make_math_fail(
-                "hm_rv_pmf_sum_not_one",
-                "分布列各取值对应概率不匹配。",
-                subject_id=subject_id,
-                bare_checker=raw_bare_checker,
-                zh=zh,
-            )
-
-    if any(k in q_str for k in ("分布列", "PMF")) and any(
-        sep in ans_norm for sep in (",", "，", ";", "；", "、", "和")
+    # 2. A distribution table cannot fall through to unordered root matching.
+    if re.search(r'"(?:probs|pmf|probabilities)"\s*:', exp_raw + " " + ans_raw) or (
+        any(k in q_str for k in ("分布列", "PMF"))
+        and (_school_pmf_fields(exp_norm) or _school_pmf_fields(ans_norm))
     ):
-        aparts = _split_top_level(_strip_outer_latex(ans_norm), _BRANCH_SEPS)
-        eparts = _split_top_level(_strip_outer_latex(exp_norm), _BRANCH_SEPS)
-        av_list = [_parse_safe_sympy(p, allow_complex_i=allow_complex) for p in aparts]
-        ev_list = [_parse_safe_sympy(p, allow_complex_i=allow_complex) for p in eparts]
-        if av_list and all(x is not None for x in av_list):
-            try:
-                total_p = sum(float(x.evalf()) for x in av_list)
-                if abs(total_p - 1.0) > 1e-4:
-                    return _make_math_fail(
-                        "hm_rv_pmf_sum_not_one",
-                        "离散分布列概率之和不等于 1。"
-                        if zh
-                        else "PMF probabilities do not sum to 1.",
-                        subject_id=subject_id,
-                        bare_checker=raw_bare_checker,
-                        zh=zh,
-                    )
-            except Exception:
-                pass
-            if (
-                len(ev_list) == len(av_list)
-                and not any(
-                    _zero_equiv_blocked(
-                        re_p, ra_p, xe, xa, allow_complex_i=allow_complex, question=q_str
-                    )
-                    for re_p, ra_p, xe, xa in zip(eparts, aparts, ev_list, av_list)
-                )
-                and all(
-                    x is not None and y is not None and _sympy_equiv(x, y)
-                    for x, y in zip(ev_list, av_list)
-                )
-            ):
-                return _sv_ok("分布列概率全部匹配且和为 1。", exp_raw, ans_raw)
+        if _school_pmf_matches(exp_raw, ans_raw, exp_norm, ans_norm):
+            return _sv_ok("各取值对应的概率相同且总和为 1。", exp_raw, ans_raw)
+        return _make_math_fail(
+            "hm_rv_pmf_sum_not_one",
+            "请核对各取值对应的概率，确保每项都在 0 到 1 之间且总和为 1。"
+            if zh
+            else "Check the outcomes, individual probabilities and total.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
 
     # 3. Scalar probability / variance / Normal 3-sigma / chi^2 numeric check
     _pe_rhs = re.sub(
