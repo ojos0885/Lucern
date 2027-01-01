@@ -54,7 +54,6 @@ from deeptutor.runtime.agentic.usage import (
 )
 from deeptutor.runtime.stream_bus import StreamBus
 from deeptutor.services.llm import clean_thinking_tags
-from deeptutor.services.llm.types import finish_allows_tools, finish_was_truncated
 from deeptutor.services.llm.capabilities import disable_response_format_at_runtime
 from deeptutor.services.llm.multimodal import should_degrade_to_text, strip_image_parts_inplace
 from deeptutor.services.llm.prompt_cache import create_with_cache_fallback
@@ -72,6 +71,7 @@ from deeptutor.services.llm.stream_progress import (
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
+from deeptutor.services.llm.types import finish_allows_tools, finish_was_truncated
 
 # Bound silent waits independently of valid, ongoing model reasoning.
 _STREAM_OPEN_TIMEOUT_S = DEFAULT_STREAM_OPEN_TIMEOUT_S
@@ -490,7 +490,9 @@ async def run_labeled_step(
         except Exception as exc:
             if kwargs.get("response_format") is not None and is_response_format_unsupported(exc):
                 rf = kwargs.get("response_format")
-                rf_mode = str(rf.get("type") or "json_object") if isinstance(rf, dict) else "json_object"
+                rf_mode = (
+                    str(rf.get("type") or "json_object") if isinstance(rf, dict) else "json_object"
+                )
                 disable_response_format_at_runtime(binding, model, mode=rf_mode)
                 retry_kwargs = dict(kwargs)
                 retry_kwargs.pop("response_format", None)
@@ -551,9 +553,10 @@ async def run_labeled_step(
     # Durable admission runs before create. Give it the connection deadline;
     # the first-output idle clock only applies to an opened stream.
     try:
-        response_stream = await asyncio.wait_for(
-            _create_response_stream(), timeout=open_timeout_s
-        )
+        # Keep provider context and cancellation in the consuming task. On
+        # 3.11 wait_for can lose a disconnect racing a ready child task.
+        async with asyncio.timeout(open_timeout_s):
+            response_stream = await _create_response_stream()
     except asyncio.TimeoutError:
         raise asyncio.TimeoutError(
             "Model connection timed out before a response arrived. Check the model connection and retry."
@@ -572,10 +575,11 @@ async def run_labeled_step(
             elif use_short_final_idle_timeout and label in final_labels and content_acc:
                 timeout = _FINAL_LABEL_IDLE_TIMEOUT_S
             try:
-                if timeout is None:
+                async with asyncio.timeout(timeout):
+                    # A buffered provider can return without suspending. Let
+                    # queued disconnects and expired deadlines run first.
+                    await asyncio.sleep(0)
                     chunk = await stream_iter.__anext__()
-                else:
-                    chunk = await asyncio.wait_for(stream_iter.__anext__(), timeout=timeout)
             except StopAsyncIteration:
                 break
             except asyncio.TimeoutError:
