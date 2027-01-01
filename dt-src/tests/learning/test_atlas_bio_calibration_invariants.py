@@ -4413,6 +4413,23 @@ def test_cell_field_counts_pool_observations_without_weighting_fields_equally():
     assert all(t in why[title] for t in ("分子不变", "大于零", "分母增大"))
 
 
+def test_cell_cycle_hints_ask_for_observations_before_naming_structures():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u04"] == 2345
+    assert not problems["u04"], sorted(problems["u04"])[:6]
+    examples = {
+        "t01.s3": ["分裂状态", "可能性"],
+        "t05.s2": ["移入", "条件"],
+        "t06.s1": ["个体", "指标"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u04." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
