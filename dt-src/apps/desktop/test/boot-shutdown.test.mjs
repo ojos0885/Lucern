@@ -77,3 +77,53 @@ for (const stage of ['recovery', 'services', 'health', 'frontend', 'fallback', '
     else assert.equal(shellRequests.signal.aborted, true);
   });
 }
+
+// Stop at each await before activation. Once publication starts its own
+// identity and transaction checks remain responsible for completing the write.
+const main = readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+const beforeRecovery = main.indexOf("if (existsSync(path.join(userRoot, 'restore-transaction.json')))");
+const afterActivation = main.indexOf('if (!transaction && outcome.fallbackReason', beforeRecovery);
+assert.ok(beforeRecovery > 0 && afterActivation > beforeRecovery);
+
+for (const stage of ['wait for recovery', 'recover', 'idle', 'marker', 'journal', 'check', 'shell', 'appearance', 'ready']) {
+  test('bundled boot respects shutdown at ' + stage, async () => {
+    const { prepareRuntimeTrial } = await import('../src/update-handoff.mjs');
+    const actions = [], late = [];
+    const candidate = { runtimeId: 'signed' };
+    function step(name) {
+      (context.quitting ? late : actions).push(name);
+      if (stage === name) context.quitting = true;
+    }
+    const context = {
+      quitting: false, trialStarted: false, transaction: undefined,
+      userRoot: 'root', runtimeHome: 'home', transactionFile: 'journal', process: { env: {} },
+      path: { join: (...parts) => parts.join('/') },
+      existsSync(name) { return name === 'home' || stage === 'wait for recovery'; },
+      nativeShellReady: { then(done) { step(stage === 'wait for recovery' ? stage : 'shell'); done(); } },
+      app: { getVersion: () => 'test' }, active: { manifest: candidate }, builtIn: null,
+      selection: { source: 'staged', manifest: candidate }, rollbackManifest: null, previousTransaction: null,
+      promotedFromStaging: false, needsBackup: true, status() {}, snapshotIdentity: () => ({}),
+      desktopBackup: { async recover() { step('recover'); return false; } },
+      async requireIdle() { step('idle'); },
+      async backupForUpgrade() { step('snapshot'); },
+      async readJSON() { step('marker'); return null; },
+      async writeJSON(_, record) { step(Object.hasOwn(record, 'beforePreflight') ? 'journal' : 'trial'); },
+      prepareRuntimeTrial,
+      async runStartupSqlitePreflight() { step('check'); return {}; },
+      async resolveSafeModePreflight() { step('resolve'); return {}; },
+      async launchRuntime() { step('launch'); return {}; },
+      buildMenu() { step('menu'); }, publish() { step('publish'); }, watchInterface() { step('watch'); },
+      async refreshInterface() { step('appearance'); },
+      bootOutcome: () => ({}), async commitRuntime() { step('activate'); },
+    };
+    const boot = runInNewContext('(async () => {' + main.slice(beforeRecovery, afterActivation) + '})', context);
+    await boot();
+    assert.deepEqual(late, []);
+    if (stage === 'ready') {
+      assert.deepEqual(actions, [
+        'recover', 'idle', 'snapshot', 'marker', 'journal', 'check', 'resolve', 'trial',
+        'launch', 'shell', 'menu', 'publish', 'watch', 'appearance', 'activate',
+      ]);
+    } else assert.equal(actions.at(-1), stage);
+  });
+}

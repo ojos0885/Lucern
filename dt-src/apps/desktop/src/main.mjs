@@ -1131,13 +1131,17 @@ async function boot(confirmedManifest) {
       await verifyRuntimeFiles(active.destination, builtIn.criticalFiles, process.platform, builtIn);
     }
     if (quitting) return;
-    if (existsSync(path.join(userRoot, 'restore-transaction.json'))) await nativeShellReady;
-    if (await desktopBackup.recover()) return;
+    if (existsSync(path.join(userRoot, 'restore-transaction.json'))) {
+      await nativeShellReady;
+      if (quitting) return;
+    }
+    if (await desktopBackup.recover() || quitting) return;
     if (needsBackup) {
       let identity = {};
       if (existsSync(runtimeHome)) {
         status({ phase: 'starting', step: 'updating' });
         await requireIdle(active);
+        if (quitting) return;
         identity = snapshotIdentity(await backupForUpgrade(active));
       }
       transaction = {
@@ -1152,13 +1156,17 @@ async function boot(confirmedManifest) {
     if (quitting) return;
     const cleanShutdownFile = path.join(runtimeHome, 'data', 'user', '.runtime', 'clean-shutdown.json');
     const cleanShutdown = await readJSON(cleanShutdownFile).catch(() => null);
+    if (quitting) return;
     const needsPreflight = cleanShutdown?.clean !== true || process.env.OPEN_DEEPTUTOR_FORCE_SUBPROCESS_PREFLIGHT === '1' ||
       existsSync(path.join(runtimeHome, 'data', '.quarantine'));
     const launchOptions = await prepareRuntimeTrial({
       transaction, previousTransaction,
       persist: record => writeJSON(transactionFile, record),
       preflight: needsPreflight ? async () => {
+        // Keep the beforePreflight journal if shutdown won the write race.
+        if (quitting) return null;
         const report = await runStartupSqlitePreflight(active);
+        if (quitting) return null;
         const resolved = await resolveSafeModePreflight(active, report);
         return resolved && !quitting ? { ...resolved, preflightDone: true } : null;
       } : null,
@@ -1174,10 +1182,12 @@ async function boot(confirmedManifest) {
       if (quitting) return;
     }
     await nativeShellReady;
+    if (quitting) return;
     buildMenu();
     publish();
     watchInterface();
     await refreshInterface();
+    if (quitting) return;
     // An MSIX layer upgrade uses the legacy seed path. Its new transaction
     // must supersede the previous rollback only after commitRuntime succeeds.
     const expected = (selection.source === 'staged' || (selection.source === 'builtIn' && Boolean(transaction)))
