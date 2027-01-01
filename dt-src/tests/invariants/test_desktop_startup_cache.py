@@ -562,3 +562,36 @@ def test_misdirected_startup_token_cannot_execute_a_different_module(
     finally:
         if isinstance(archive, _WindowsBytecode):
             archive.stream.close()
+
+
+@pytest.mark.parametrize("kind", ["startup", "math"])
+def test_failed_exit_registration_cannot_publish_a_closed_importer(
+    tmp_path, monkeypatch, windows_startup_archives, kind
+):
+    desktop, create, opened, registered = windows_startup_archives
+    name = f"_desktop_{kind}.zip"
+    payload = json.dumps(
+        {"magic": util.MAGIC_NUMBER.hex(), "optimize": sys.flags.optimize, "modules": {}}
+    )
+    path = create(payload, name)
+    activate = desktop.enable if kind == "startup" else desktop.enable_math
+    before = list(sys.meta_path)
+
+    def reject(close):
+        raise MemoryError("cannot allocate shutdown callback")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(desktop.atexit, "register", reject)
+        with pytest.raises(MemoryError, match="shutdown callback"):
+            activate(str(tmp_path))
+    assert sys.meta_path == before
+    assert len(opened) == 1 and opened[0].fp is None
+    assert registered == []
+    path.rename(path.with_suffix(".old"))
+    create(payload, name)
+    activate(str(tmp_path))
+    assert len(opened) == 2 and opened[1].fp is not None
+    assert len(sys.meta_path) == len(before) + 1
+    assert len(registered) == 1
+    registered[0]()
+    assert opened[1].fp is None

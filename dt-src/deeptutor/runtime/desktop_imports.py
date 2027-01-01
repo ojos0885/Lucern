@@ -180,7 +180,13 @@ def _enable_archive(core, basename):
                 return
             sys.meta_path.insert(sys.meta_path.index(machinery.PathFinder), finder)
             if pending_stream is not None:
-                atexit.register(pending_stream.close)
+                try:
+                    atexit.register(pending_stream.close)
+                except BaseException:
+                    # The finally block closes this ZIP. A closed finder must
+                    # not intercept future imports or block a later retry.
+                    sys.meta_path.remove(finder)
+                    raise
                 pending_stream = None
         finally:
             _imp.release_lock()
