@@ -3259,6 +3259,39 @@ def test_oxide_classification_and_conversion_conditions_exclude_competing_readin
     assert seen == {"Mn", "Si", "Cl", "由+4升至+6", "硫的化合价升高", "C", "Ca", "Zn"}
 
 
+def test_bisulfate_dissociation_distinguishes_the_melt_from_the_aqueous_approximation():
+    topic = "h_chem.u01.t03"
+    k = topic + ".s3"
+    seen = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, topic):
+        if "硫酸氢钠" in q:
+            if "熔融" in q:
+                assert "忽略受热分解" in q and "模型" in q
+                assert a == ("熔融时保留该氢原子" if "是否" in q else "硫酸氢根")
+            else:
+                assert "稀水溶液" in q and "完全电离近似" in q and a == "硫酸根"
+            seen.add(a)
+        if "碳酸氢根" in q and "进一步电离" in q:
+            assert "水中" in q and a == "继续电离用可逆符号"
+            seen.add(a)
+    assert seen == {"硫酸根", "硫酸氢根", "熔融时保留该氢原子", "继续电离用可逆符号"}
+    for row in _pack(HIGH, "variants"):
+        s = row["spec"]
+        if not s["sub_kc_id"].startswith(topic + "."):
+            continue
+        p = s["variant_pool"].get("params", {})
+        if "review_by_follow" in p:
+            for q, wrong in zip(
+                p["review_by_follow"][0], p["alternative_by_follow"][0], strict=True
+            ):
+                if "硫酸氢钠" in q and "稀水溶液" in q:
+                    assert wrong == "硫酸氢根"
+    note = next(row for row in _pack(HIGH, "feynman") if row["sub_kc_id"] == k)
+    assert "受热分解" in note["intuition_30s_zh"] and "平衡" in note["boundary_counterexample_zh"]
+    cue = offline_tutor_store.get_misconception_branch(k, "hc_electrolyte_self_ion")["socratic_zh"]
+    assert "熔融" in cue and "稀水溶液" in cue
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
